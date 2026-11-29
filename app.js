@@ -1113,6 +1113,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 407, f: '29/11/2026', t: [{ x: '🏷️ Inventario: siempre abre valorizado al precio asignado de cada sucursal (su lista; Matriz a Subdistribuidor). «Costo de compra» se puede elegir en «Valorizar a», pero ya no se queda guardado para la siguiente vez.', p: 'ver_costos' }] },
     { v: 406, f: '29/11/2026', t: [{ x: '🧾 Cortes quincenales: siempre el día 15 y el último del mes (ya no se recorren al viernes). Cada venta cuenta en la fecha de su nota, aunque la nota se haya editado después.', p: 'dashboard' }] },
     { v: 405, f: '29/11/2026', t: [{ x: '📅 Cortes quincenales: botón «Cambiar fechas» para mover el periodo de un corte (p. ej. empezar el día siguiente a una nota que ya se pagó aparte). Se recalcula, no deja cruzar fechas con otro corte y el siguiente automático arranca donde terminó éste.', p: 'dashboard' }] },
     { v: 404, f: '29/11/2026', t: [{ x: '✏️ Cortes quincenales: el dueño puede ajustar el costo de cada producto del corte (precio acordado con el gerente) con su motivo; los ajustes son solo para ese corte, se ven marcados con ✏️ y la lista de referencia, se respetan al recalcular, y luego «✔ Aprobar y enviar» lo deja aprobado sin esperar la autorización del gerente.', p: 'dueno' }] },
@@ -8177,11 +8178,11 @@ const App = (() => {
     ({ exist: invExist, cad: invCad, mov: invMov, kardex: invKardex, costos: invCostos })[tab]();
   };
   function invExist() {
-    if (S.invVal === undefined) { try { S.invVal = localStorage.getItem('invVal') || 'lista'; } catch (e) { S.invVal = 'lista'; } }
+    if (S.invVal === undefined) { S.invVal = 'lista'; try { localStorage.removeItem('invVal'); } catch (e) {} }   // siempre abre al precio asignado de cada sucursal
     const cats = [...new Set((D().productos || []).map(p => p.categoria).filter(Boolean))].sort();
     ($('#iCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label class="f-clave">🏬 Sucursal<select id="ieSuc">${U().todasSucursales ? optsSuc(sucFiltro(), false, 'Todas') : optsSuc(sucTrabajo())}</select></label>
       <label>Buscar<input id="ieTxt" placeholder="Producto, clave, laboratorio"></label><label>Categoría<select id="ieCat">${opts(cats.map(c => [c, c]), '', 'Todas')}</select></label>
-      ${puede('ver_costos') && !valGer() ? `<label>💲 Valorizar a<select id="ieVal" onchange="App.invCambiarVal(this.value)"><option value="lista">Precio de cada sucursal (Matriz: Subdistribuidor)</option><option value="costo" ${invModo() === 'costo' ? 'selected' : ''}>${U().costoLista ? 'Costo de lista' : 'Costo de compra'}</option></select></label>` : ''}
+      ${puede('ver_costos') && !valGer() ? `<label>💲 Valorizar a<select id="ieVal" onchange="App.invCambiarVal(this.value)"><option value="lista">Precio asignado a cada sucursal (Matriz: Subdistribuidor)</option><option value="costo" ${invModo() === 'costo' ? 'selected' : ''}>${U().costoLista ? 'Costo de lista' : 'Costo de compra'}</option></select></label>` : ''}
       <label class="check fijo"><input type="checkbox" id="ieMin"> Bajo mínimo</label><button class="btn fijo" onclick="App.actualizarStock()">⟳ Actualizar</button><button class="btn fijo" onclick="App.excelInventario()">📊 Exportar a Excel</button></div></div><div class="espacio"></div><div id="ieRes"></div>`;
     ['#ieSuc', '#ieTxt', '#ieCat', '#ieMin'].forEach(s => enlazarFiltro(s, pintarExist));
     pintarExist();
@@ -8191,7 +8192,7 @@ const App = (() => {
   const invModo = () => !valGer() && S.invVal === 'costo' ? 'costo' : 'lista';
   /** Precio unitario para valorizar una existencia de la sucursal `sid`, según el modo elegido (precio de la sucursal o costo). */
   const invValU = (p, sid) => invModo() === 'costo' ? invCosto(p) : Number(((p || {}).precios || {})[listaValSuc(sid)]) || 0;
-  function invCambiarVal(v) { S.invVal = v; try { localStorage.setItem('invVal', v); } catch (e) {} pintarExist(); }
+  function invCambiarVal(v) { S.invVal = v; pintarExist(); }
   /** Costo unitario para valorizar: costo real de compra (promedio) si se conoce; si no, el costo de lista. */
   const invCosto = p => { const c = S.costosReales && S.costosReales.productos && S.costosReales.productos[p.id]; return (c && c.costoReal) || p.costo || 0; };
   function invCargarCR() {
