@@ -1354,3 +1354,4 @@ tr.resaltar td{background:var(--aviso-suave,#fbefc9)!important;font-weight:600}
 .nu-imp-enc { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; } .nu-imp-enc b { font-size: 18px; }
 @media (max-width: 600px) { .nu-tabs { grid-template-columns: repeat(2, 1fr); } .nu-ing { grid-template-columns: 1fr 64px 52px 52px; } .nu-op-tit { flex-direction: column; } .nu-op-cost { text-align: left; } }
 .nu-gr summary { cursor: pointer; font-weight: 700; }
+.kpi.clic.on { border-color: var(--marca); box-shadow: 0 0 0 2px var(--marca) inset; }
