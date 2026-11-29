@@ -218,7 +218,7 @@ const App = (() => {
     clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', mal ? 5000 : 2800);
   }
   const cargando = v => $('#cargando').classList.toggle('oculto', !v);
-  function modal(titulo, html) { $('#modalTit').textContent = titulo; $('#modalCuerpo').innerHTML = html; accionesArriba($('#modalCuerpo')); $('#modal').classList.remove('oculto'); if (html.indexOf('data-arch=') >= 0) setTimeout(() => cargarArchs($('#modalCuerpo')), 0); }
+  function modal(titulo, html) { $('#modalTit').textContent = titulo; ($('#modalCuerpo') || {}).innerHTML = html; accionesArriba($('#modalCuerpo')); $('#modal').classList.remove('oculto'); if (html.indexOf('data-arch=') >= 0) setTimeout(() => cargarArchs($('#modalCuerpo')), 0); }
   /** En las fichas y detalles (ventanas sin campos para capturar), los botones de acción que van al final se muestran arriba, siempre a la vista. */
   function accionesArriba(c) {
     try {
@@ -230,7 +230,7 @@ const App = (() => {
     } catch (e) {}
   }
 
-  function cerrarModal() { if (S.lector) detenerEscaner(); $('#modal').classList.add('oculto'); $('#modalCuerpo').innerHTML = ''; }
+  function cerrarModal() { if (S.lector) detenerEscaner(); $('#modal').classList.add('oculto'); ($('#modalCuerpo') || {}).innerHTML = ''; }
   function tabla(cols, filas, opc) {
     opc = opc || {};
     if (!filas.length) return `<div class="vacio">${esc(opc.vacio || 'Sin registros')}</div>`;
@@ -841,7 +841,7 @@ const App = (() => {
   }
   function pintarMenu() {
     const u = U();
-    $('#menu').innerHTML = `<div class="cab">${logoPantalla() || '<b>🐾 Interés Veterinario®</b>'}<small>${esc(u.nombre)} · ${esc(u.rolNombre || u.rol)}</small></div>
+    ($('#menu') || {}).innerHTML = `<div class="cab">${logoPantalla() || '<b>🐾 Interés Veterinario®</b>'}<small>${esc(u.nombre)} · ${esc(u.rolNombre || u.rol)}</small></div>
       <nav>${menuOrdenado().map(m => { if (m.tit) return `<div class="menu-tit">${esc(m.tit)}</div>`; const solo = GRUPOS[m.id] && tabsGrupo(m.id).length === 1 ? MENU.find(x => x.id === tabsGrupo(m.id)[0].v) : null, e = solo || m;
         return `<button class="${S.vista === m.id || grupoDe(S.vista) === m.id ? 'activo' : ''}" onclick="App.ir('${m.id}')"><span>${m.id === 'calc' ? ICO_CALC : e.i}</span>${esc(m.id === 'autorizar' && !puede('dueno') ? (facM() ? 'Solicitudes de factura' : 'Mis solicitudes') : e.t)}${m.id === 'anotaciones' && S.obsNuevas ? `<b class="menu-num">${S.obsNuevas}</b>` : ''}${m.id === 'autorizar' && S.autN ? `<b class="menu-num">${S.autN}</b>` : ''}</button>`; }).join('')}</nav>
       <div class="pie"><div class="con-avatar">${avatarSuc(sucTrabajo())}${u.todasSucursales ? `<label style="flex:1">Sucursal de trabajo<select onchange="App.cambiarSuc(this.value)">${optsSuc(sucTrabajo())}</select></label>` : `<span>Sucursal: <b>${esc(sucNom(u.sucursal))}</b></span>`}</div>
@@ -915,7 +915,7 @@ const App = (() => {
     if (g) { S.ultGrupo = S.ultGrupo || {}; S.ultGrupo[g] = m.id === 'productos' ? 'productos:' + (S.tabProd || 'cat') : m.id; }
     S.charts.forEach(c => c.destroy()); S.charts = [];
     $('#titulo').textContent = g && tabsGrupo(g).length > 1 ? GRUPOS[g].t : m.t; menu(false); pintarMenu(); pintarSubnav();
-    $('#vista').innerHTML = ''; quitarAvisoCache();
+    ($('#vista') || {}).innerHTML = ''; quitarAvisoCache();
     (V[m.id] || V.inicio)();
     if (m.id === 'config' && !puede('dueno')) $('#titulo').textContent = 'Mi cuenta';
     if (m.id === 'autorizar' && !puede('dueno')) $('#titulo').textContent = facM() ? 'Solicitudes de factura' : 'Mis solicitudes';
@@ -1113,6 +1113,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 403, f: '29/11/2026', t: [{ x: '🛠️ Corrección de errores reportados: ya no salen avisos de error cuando te cambias de pantalla antes de que termine de cargar (Sucursales, Gastos, Comisiones, Configuración, Inicio…), y funcionan los botones «Marcar servicio» y «Vista previa del corte».', p: '' }] },
     { v: 402, f: '27/11/2026', t: [{ x: '🌾 Dietas: las premezclas del catálogo ya se pueden marcar aunque no tengan composición (cuentan solo su costo y sus kilos); desde ahí mismo puedes tocar «capturarla».', p: 'dueno' }] },
     { v: 400, f: '27/11/2026', t: [{ x: '🌾 Dietas: ahora capturas «Peso inicial» y «Peso final» de cada etapa (la engorda y la crianza van por etapas con cambio de alimento); los requerimientos se calculan con el peso promedio y se muestran los días de la etapa. Nueva etapa «Vaca de desecho en engorda (3 meses a rastro)». En premezclas solo salen premixes y premezclas, incluidas las medicadas (sin inyectables).', p: 'dueno' }] },
     { v: 398, f: '27/11/2026', t: [{ x: '🥣 Formulación de dietas: nuevo modo «Concentrado por batch» (como las fórmulas por tonelada de 15 %, 17 %, 20 % de proteína): pones la proteína objetivo, NDT, grasa, Ca y P y el tamaño del batch, y salen hasta 3 opciones con kg por batch y costo. Nuevos ingredientes: pollinaza, harina de palmiste y maíz planta con grano. Cada ingrediente tiene ahora «mín %» además de «máx %».', p: 'dueno' }] },
@@ -1389,7 +1390,7 @@ const App = (() => {
     const suc = sucTrabajo();
     const dias = (D().config || {}).diasCaducidad || 120;
     const alerta = (D().stock || []).filter(s => s.s === suc && s.q > 0 && diasA(s.c) !== null && diasA(s.c) <= dias).sort((a, b) => diasA(a.c) - diasA(b.c));
-    $('#vista').innerHTML = `<div class="tarjeta"><h3>Hola, ${esc(U().nombre)} 👋</h3><p class="muted">Sucursal ${esc(sucNom(suc))}</p>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><h3>Hola, ${esc(U().nombre)} 👋</h3><p class="muted">Sucursal ${esc(sucNom(suc))}</p>
       <div class="fila">${puede('ventas') ? '<button class="btn primario fijo" onclick="App.ir(\'venta\')">🛒 Nueva venta</button>' : ''}
       ${puede('cobranza') ? '<button class="btn fijo" onclick="App.ir(\'cobranza\')">💵 Cobranza</button>' : ''}
       ${puede('inventario') ? '<button class="btn fijo" onclick="App.ir(\'inventario\')">🏷️ Inventario</button>' : ''}
@@ -1426,7 +1427,7 @@ const App = (() => {
   V.dashboard = () => {
     const h = hoyISO(), ini = h.slice(0, 8) + '01', u = U(), y = +h.slice(0, 4), m = +h.slice(5, 7);
     S.dashSel = S.dashSel || { anios: [y], sem: [], tri: [], mes: [m] };
-    $('#vista').innerHTML = `<div class="tarjeta dash-per" id="dPer"><div class="dper-cuerpo">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta dash-per" id="dPer"><div class="dper-cuerpo">
       <div class="dash-top">${u.todasSucursales ? `<select id="dSuc" onchange="App.dashSucCambio()" title="Sucursal">${optsSuc('', false, 'Todas las sucursales')}</select>` : ''}
         <button class="btn fijo" onclick="App.dashRefrescar()" title="Volver a leer los datos del servidor">⟳ Actualizar</button><button class="btn fijo" onclick="App.excelDashboard()">📊 Excel</button></div>
       <div class="dash-atajos"><button type="button" class="dchip" onclick="App.dashAtajo('mes')">Este mes</button><button type="button" class="dchip" onclick="App.dashAtajo('mesAnt')">Mes anterior</button><button type="button" class="dchip" onclick="App.dashAtajo('anio')">Este año</button><button type="button" class="dchip" onclick="App.dashAtajo('anioAnt')">Año anterior</button></div>
@@ -1529,7 +1530,7 @@ const App = (() => {
     if (!cub || !$('#dash')) return;
     const claves = dashClaves(), est = $('#dEstado');
     if (est && !/actualizando|preparando/.test(est.textContent)) est.textContent = 'Datos al ' + new Date(cub.generado).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-    if (!claves.length) { $('#dash').innerHTML = '<div class="vacio">Ese periodo todavía no llega.</div>'; return; }
+    if (!claves.length) { ($('#dash') || {}).innerHTML = '<div class="vacio">Ese periodo todavía no llega.</div>'; return; }
     const T = dashSuma(cub, claves), cu = cub.conUtil, k0 = snap ? snap.kpi : {};
     const fin = claves[claves.length - 1], ufin = new Date(+fin.slice(0, 4), +fin.slice(5, 7), 0), hoy = hoyISO();
     const desde = claves[0] + '-01', hasta = (ufin.toISOString().slice(0, 10) > hoy ? hoy : ufin.toISOString().slice(0, 10));
@@ -1674,13 +1675,13 @@ const App = (() => {
     if (!mets.some(m => m[0] === S.dashMet)) S.dashMet = 'v';
     const met = S.dashMet, val = m => !m ? null : met === 'v' ? m.v : met === 'u' ? m.v - (m.cos || 0) : met === 'c' ? (m.cmp || 0) : m.n;
     const fmt = v => met === 'n' ? nf(v) : tickMoneda(Math.round(v)), fmtT = v => met === 'n' ? nf(v) : $$(v);
-    $('#cxSeg').innerHTML = mets.map(m => `<button type="button" class="${m[0] === met ? 'on' : ''}" onclick="App.dashMet('${m[0]}')">${m[1]}</button>`).join('');
+    ($('#cxSeg') || {}).innerHTML = mets.map(m => `<button type="button" class="${m[0] === met ? 'on' : ''}" onclick="App.dashMet('${m[0]}')">${m[1]}</button>`).join('');
     const celda = (y, mm) => (y === x.A && !x.ok.includes(mm)) ? null : val(x.obj(y, mm).m);
     const vals = []; x.filas.forEach(y => x.ms.forEach(mm => { const v = celda(y, mm); if (v) vals.push(Math.abs(v)); }));
     const mx = Math.max(1, ...vals);
     const td = (v, ast) => v === null ? '<td class="muted">—</td>' : `<td style="background:rgba(66,133,224,${(Math.max(0, v) / mx * .8 + .06).toFixed(2)});${v / mx > .55 ? 'color:#fff;' : ''}font-weight:600">${fmt(v)}${ast ? '*' : ''}</td>`;
     const tot = y => (y === x.A ? x.ok : x.okB).reduce((s, mm) => s + (val(x.obj(y, mm).m) || 0), 0);
-    $('#cxMapa').innerHTML = `<table class="cx-mapa"><thead><tr><th></th>${x.ms.map(mm => `<th>${DM[mm - 1]}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+    ($('#cxMapa') || {}).innerHTML = `<table class="cx-mapa"><thead><tr><th></th>${x.ms.map(mm => `<th>${DM[mm - 1]}</th>`).join('')}<th>Total</th></tr></thead><tbody>
       ${x.filas.map(y => `<tr class="${y === x.A ? 'cx-a' : y === x.B ? 'cx-b' : ''}"><th>${y}</th>${x.ms.map(mm => td(celda(y, mm), x.dia && y !== x.A && mm === x.hM)).join('')}<td><b>${fmtT(dr2(tot(y)))}</b></td></tr>`).join('')}
       <tr class="cx-cambio"><th>Cambio</th>${x.ms.map(mm => x.ok.includes(mm) ? `<td>${chipDelta(celda(x.A, mm) || 0, celda(x.B, mm) || 0, met === 'c')}</td>` : '<td></td>').join('')}<td>${chipDelta(tot(x.A), tot(x.B), met === 'c')}</td></tr></tbody></table>${x.dia ? `<p class="muted peq" style="margin:4px 0 0">* ${DM[x.hM - 1]}: del 1 al ${x.dia} en los años anteriores, para compararlo justo contra lo que va del mes.</p>` : ''}`;
   }
@@ -1751,7 +1752,7 @@ const App = (() => {
   }
   async function cargarDashboard() {   /* 📅 rango exacto de fechas: lo calcula el servidor */
     const p = { desde: $('#dDesde').value, hasta: $('#dHasta').value, sucursal: dashSuc() };
-    let r; try { r = await pedir('dashboard', p); } catch (e) { if ($('#dash')) $('#dash').innerHTML = '<div class="vacio">El tablero requiere conexión.</div>'; return; }
+    let r; try { r = await pedir('dashboard', p); } catch (e) { if ($('#dash')) ($('#dash') || {}).innerHTML = '<div class="vacio">El tablero requiere conexión.</div>'; return; }
     S.dashModo = 'rango'; const est = $('#dEstado'); if (est) est.textContent = 'Rango exacto: ' + fechaCorta(p.desde) + ' – ' + fechaCorta(p.hasta);
     document.querySelectorAll('#dChips .dchip.on').forEach(b => b.classList.remove('on'));
     pintarDash(r, p);
@@ -1781,7 +1782,7 @@ const App = (() => {
       <div class="kpi"><small>Por pagar del periodo</small><b>${k.comprasSaldo === undefined ? '…' : $$(k.comprasSaldo || 0)}</b><span>${k.comprasSaldo === undefined ? '' : (k.comprasConSaldo || 0) + ' ' + (k.comprasConSaldo === 1 ? 'orden' : 'órdenes') + ' con saldo'}</span></div>
       <div class="kpi clic" onclick="App.desglose('cxp')" title="Ver el desglose"><small>Cuentas por pagar (total)</small><b>${$$(k.cxp)}</b><span>${k.cxpOrdenes || 0} ${k.cxpOrdenes === 1 ? 'orden' : 'órdenes'}${k.cxpVencido > 0.009 ? ` · <b class="txt-mal">vencido ${$$(k.cxpVencido)}</b>` : ' · nada vencido'}</span></div>
       </div></div>`;
-    $('#dash').innerHTML = `<div class="kpis">
+    ($('#dash') || {}).innerHTML = `<div class="kpis">
       ${kpi('Ventas netas (sin IVA)', $$(k.ventas), k.notas + ' notas · ticket ' + $$(k.ticket), 'ventas')}
       ${kpi('Cobrado en el periodo', $$(k.cobrado), 'Ventas con IVA ' + $$(k.ventasConIva), 'cobrado')}
       ${kpi('Por cobrar', $$(k.cxc), 'Vencido ' + $$(k.cxcVencida), 'cxc')}
@@ -1999,7 +2000,7 @@ const App = (() => {
       const ord = { actual: (a, b) => b.impA - a.impA, anterior: (a, b) => b.impB - a.impB, sube: (a, b) => (b.impA - b.impB) - (a.impA - a.impB), baja: (a, b) => (a.impA - a.impB) - (b.impA - b.impB), pct: (a, b) => (delta(b.impA, b.impB) || 9e9) - (delta(a.impA, a.impB) || 9e9) };
       l.sort(ord[f.orden]);
       const tA = l.reduce((t, x) => t + x.impA, 0), tB = l.reduce((t, x) => t + x.impB, 0);
-      $('#cpRes').innerHTML = `<p class="muted peq" style="margin:0 0 6px">${nf(l.length)} productos · ${yA}: <b>${$$(tA)}</b> · ${yB}: <b>${$$(tB)}</b> ${chipDelta(tA, tB)}</p>
+      ($('#cpRes') || {}).innerHTML = `<p class="muted peq" style="margin:0 0 6px">${nf(l.length)} productos · ${yA}: <b>${$$(tA)}</b> · ${yB}: <b>${$$(tB)}</b> ${chipDelta(tA, tB)}</p>
         <div class="tabla-cont" style="max-height:60vh"><table class="cmp-tabla"><thead><tr><th>Producto</th><th class="num">Piezas ${yA}</th><th class="num">Piezas ${yB}</th><th class="num">Venta ${yA}</th><th class="num">Venta ${yB}</th><th class="num">Diferencia</th><th class="num">Cambio</th>${r.verUtil ? `<th class="num">Utilidad ${yA}</th><th class="num">Utilidad ${yB}</th>` : ''}</tr></thead>
         <tbody>${l.slice(0, 600).map(x => `<tr><td class="cmp-prod">${esc(x.nombre)}<small class="muted"> · ${esc(x.id)}${x.rA ? ' · #' + x.rA : ''}</small></td><td class="num">${nf(x.cantA)}</td><td class="num muted">${nf(x.cantB)}</td>
           <td class="num"><b>${$$(x.impA)}</b></td><td class="num muted">${$$(x.impB)}</td><td class="num ${x.impA - x.impB >= 0 ? 'ok-txt' : 'error'}">${(x.impA - x.impB >= 0 ? '+' : '') + $$(x.impA - x.impB)}</td><td class="num">${chipDelta(x.impA, x.impB)}</td>
@@ -2152,7 +2153,7 @@ const App = (() => {
     v.estatus = v.estatus || 'Pendiente'; v.idFlete = v.idFlete || ENVIO_DEFAULT; v.guia = v.guia || '';
     const paqs = cat.paqueterias && cat.paqueterias.length ? cat.paqueterias : [{ id: ENVIO_DEFAULT, nombre: 'Entrega física' }];
     const ed = !!v.editId, vse = (D().config || {}).ventaSinExist || {};
-    $('#vista').innerHTML = `
+    ($('#vista') || {}).innerHTML = `
       ${vse.vigente ? `<div class="filtro-activo">⚠️ Venta sin existencia permitida${vse.hasta ? ' hasta el ' + esc(fechaCorta(vse.hasta)) : ''}: si el sistema no tiene piezas, la nota se guarda y la existencia queda en negativo para cuadrarla en el inventario físico.</div>` : ''}
       ${ed ? `<div class="tarjeta" style="border-color:var(--aviso);background:var(--aviso-suave)"><div class="fila"><div style="flex:3 1 260px">✏️ <b>Editando la nota ${esc(v.editFolio)}${v.editCliNom ? ' de ' + esc(v.editCliNom) : ''}</b> <span class="etq av">NO es venta nueva</span><br><small class="muted">Al guardar se reemplazan sus productos y condiciones; se conservan folio, fecha y cobros. Si estaba entregada, el inventario se ajusta solo.</small></div>
         <button class="btn fijo" onclick="App.limpiarVenta()">Salir sin guardar</button></div></div>` : ''}
@@ -2326,7 +2327,7 @@ const App = (() => {
     const v = S.venta, t = calcVenta(v);
     document.querySelectorAll('#vLineas .linea[data-i]').forEach(r => { const i = +r.dataset.i, sp = r.querySelector('[data-iva]');
       r.querySelector('[data-imp]').innerHTML = $$(t.imps[i]) + (t.cums[i] ? ' <small class="cum-lin" title="Regalo de cumpleaños">🎂 −' + $$(t.cums[i]) + '</small>' : ''); if (sp) sp.textContent = $$(t.ivas[i]); });
-    $('#vTot').innerHTML = `<div><span>Subtotal</span><span>${$$(t.sub)}</span></div>
+    ($('#vTot') || {}).innerHTML = `<div><span>Subtotal</span><span>${$$(t.sub)}</span></div>
       ${t.desc ? `<div><span>Descuentos</span><span>−${$$(t.desc)}</span></div>` : ''}${t.cum ? `<div class="cum-tot"><span>🎂 Regalo de cumpleaños ${t.cumInfo.pct} % (al ${esc(t.cumInfo.hasta)})</span><span>−${$$(t.cum)}</span></div>` : ''}${t.descPC ? `<div><span>Pronto pago</span><span>−${$$(t.descPC)}</span></div>` : ''}
       ${t.cumInfo && t.cumInfo.est === 'franja' ? `<div class="aviso-mal peq" style="display:block">🎂 Cumpleaños vigente al ${esc(t.cumInfo.hasta)}, pero tiene notas con más de ${t.cumInfo.sano} días (${esc(t.cumInfo.notas)} · ${$$(t.cumInfo.tot)}): sus compras no llevan el regalo. Si liquida esas notas completas dentro de su periodo, al cobrarlas se le bonifica el ${t.cumInfo.pct} %.</div>`
         : t.cumInfo && t.cumInfo.est === 'moroso' ? `<div class="aviso-mal peq" style="display:block">🎂 Cumpleaños vigente, pero tiene notas con más de ${t.cumInfo.moroso} días (${esc(t.cumInfo.notas)}): no aplica ningún regalo hasta que se ponga al corriente.</div>`
@@ -3244,12 +3245,12 @@ const App = (() => {
     let hd = pngDe(im, 1400, 1, 1400); if (hd.uri.length > 2.6e6) hd = pngDe(im, 1000, 1, 1000);
     S.logoNuevo = { logo: logo.uri, marca: marca.uri, marcaW: marca.w, marcaH: marca.h, logoHd: hd.uri.length < 3.9e6 ? hd.uri : '' };
     if (Math.max(im.width, im.height) < 900) toast('⚠️ La imagen mide ' + im.width + '×' + im.height + ' px: en el portafolio impreso se verá algo borrosa. Si tienes el archivo original más grande (1000 px o más), úsalo.', true);
-    $('#lgNuevo').innerHTML = `<div><small class="muted">Nuevo</small><div class="logo-caja"><img src="${logo.uri}" alt=""></div></div>
+    ($('#lgNuevo') || {}).innerHTML = `<div><small class="muted">Nuevo</small><div class="logo-caja"><img src="${logo.uri}" alt=""></div></div>
       <div><small class="muted">Así se verá la marca de agua en el PDF</small><div class="logo-hoja"><img src="${marca.uri}" alt=""><span></span><span></span><span></span><span></span><span></span></div></div>`;
-    $('#lgAcc').innerHTML = `<button class="btn" onclick="App.cancelarLogo()">Cancelar</button><button class="btn primario" onclick="App.guardarLogo()">✔ Usar este logotipo</button>`;
+    ($('#lgAcc') || {}).innerHTML = `<button class="btn" onclick="App.cancelarLogo()">Cancelar</button><button class="btn primario" onclick="App.guardarLogo()">✔ Usar este logotipo</button>`;
     input.value = '';
   }
-  function cancelarLogo() { S.logoNuevo = null; $('#lgNuevo').innerHTML = ''; $('#lgAcc').innerHTML = ''; }
+  function cancelarLogo() { S.logoNuevo = null; ($('#lgNuevo') || {}).innerHTML = ''; ($('#lgAcc') || {}).innerHTML = ''; }
   async function guardarLogo() {
     const n = S.logoNuevo; if (!n) return;
     if (!confirm('¿Cambiar el logotipo de la empresa? Se usará en la app y en todos los PDF que se generen a partir de ahora. El anterior se guarda en "_versiones anteriores (no usar)".')) return;
@@ -3329,7 +3330,7 @@ const App = (() => {
     const sub = `<div class="pestanas">${sb('lista', 'Devoluciones registradas')}${sb('nueva', '+ Nueva devolución')}</div>`;
     if (S.devSub === 'nueva') return formDevolucion(barra + sub);
     const h = hoyISO(), f = alDia(S.fdev || (S.fdev = { desde: h.slice(0, 8) + '01', hasta: h, hastaHoy: h, texto: '', sucursal: '' }));
-    $('#vista').innerHTML = barra + sub + `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = barra + sub + `<div class="tarjeta no-imprimir"><div class="fila">
       <label>Desde<input type="date" id="dvDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="dvHasta" value="${f.hasta}"></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="dvSuc">${optsSuc(f.sucursal || '', false, 'Todas')}</select></label>` : ''}
       <label>Buscar<input id="dvTxt" placeholder="Folio, nota, cliente, factura o UUID" value="${esc(f.texto)}"></label>
@@ -3344,10 +3345,10 @@ const App = (() => {
   }
   async function cargarDev() {
     S.fdev = marcarHoy({ desde: $('#dvDesde').value, hasta: $('#dvHasta').value, texto: $('#dvTxt').value.trim(), sucursal: $('#dvSuc') ? $('#dvSuc').value : '' });
-    let r; try { r = await pedir('listarDevoluciones', S.fdev); } catch (e) { if ($('#lDev')) $('#lDev').innerHTML = '<div class="vacio">Consultar devoluciones requiere conexión.</div>'; return; }
+    let r; try { r = await pedir('listarDevoluciones', S.fdev); } catch (e) { if ($('#lDev')) ($('#lDev') || {}).innerHTML = '<div class="vacio">Consultar devoluciones requiere conexión.</div>'; return; }
     if (!$('#lDev')) return;
     S.lista = r.devoluciones; const k = r.kpi, ver = k.total !== null;
-    $('#lDev').innerHTML = `<div class="kpis"><div class="kpi"><small>Devoluciones</small><b>${nf(k.num)}</b><span>${nf(k.piezas)} piezas regresaron al inventario</span></div>
+    ($('#lDev') || {}).innerHTML = `<div class="kpis"><div class="kpi"><small>Devoluciones</small><b>${nf(k.num)}</b><span>${nf(k.piezas)} piezas regresaron al inventario</span></div>
       ${ver ? `<div class="kpi"><small>Importe devuelto</small><b>${$$(k.total)}</b><span>con IVA</span></div><div class="kpi"><small>Reembolsos</small><b>${$$(k.reembolso)}</b><span>de lo que ya habían pagado</span></div>` : ''}</div>` +
       tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Nota', h: x => esc(x.nota) }, { t: 'Cliente', h: x => esc(x.cliente) },
         { t: 'Factura / documento', cls: 'ocultar-movil', h: x => x.facturas ? `${esc(x.facturas)}<br><small class="muted">${esc(x.docTipo || '')}</small>` : '<small class="muted">Sin factura</small>' },
@@ -3359,7 +3360,7 @@ const App = (() => {
   function formDevolucion(barra) {
     const P = S.devPrep;
     if (!P) {
-      $('#vista').innerHTML = barra + `<div class="tarjeta"><h3 style="margin-top:0">¿Qué nota se devuelve?</h3>
+      ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta"><h3 style="margin-top:0">¿Qué nota se devuelve?</h3>
         <div class="fila"><label>Buscar nota<input id="dvBus" placeholder="Folio (ej. No/Rem-0622), cliente o RFC"></label><button class="btn primario fijo" onclick="App.buscarNotaDev()">Buscar</button></div>
         <p class="muted" style="margin-top:6px">Solo aparecen notas facturadas o pagadas. Las demás se cancelan desde la propia nota.</p></div><div class="espacio"></div><div id="dvRes"></div>`;
       $('#dvBus').onkeydown = e => { if (e.key === 'Enter') buscarNotaDev(); };
@@ -3367,7 +3368,7 @@ const App = (() => {
       return;
     }
     const d = P.nota, conPago = d.cobrado > 0.009;
-    $('#vista').innerHTML = barra + `<div class="tarjeta">
+    ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">Devolución de la nota ${esc(d.folio)}</h3>
         <span class="muted">${esc(d.fecha)} · ${esc(d.razon || d.cliente)}${d.rfc ? ' · RFC ' + esc(d.rfc) : ''} · ${esc(d.sucursal.nombre || '')}</span></div>
         <div style="text-align:right"><small class="muted">Folio de la devolución</small><div><b>${esc(P.folio)}</b></div></div></div>
@@ -3394,7 +3395,7 @@ const App = (() => {
     const t = $('#dvBus').value.trim(); if (t.length < 2) return toast('Escribe al menos 2 letras del folio o del cliente', true);
     let r; try { r = await pedir('notasDevolucion', { texto: t }); } catch (e) { return; }
     S.devRes = r;
-    $('#dvRes').innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Nota', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Cliente', h: x => esc(x.cliente) },
+    ($('#dvRes') || {}).innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Nota', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Cliente', h: x => esc(x.cliente) },
       { t: 'Estado', h: x => (x.facturada ? '<span class="etq av">Facturada</span> ' : '') + (x.pagada ? '<span class="etq ok">Pagada</span>' : '') + (!x.puede ? '<small class="muted">Sin factura ni pago completo: cancélala desde la nota</small>' : '') },
       { t: 'Factura', cls: 'ocultar-movil', h: x => esc(x.facturas || '') }, { t: 'Total', num: 1, h: x => $$(x.total) }], r, { clic: 'App.elegirNotaDevI', vacio: 'No encontré notas con ese texto' });
   }
@@ -3476,7 +3477,7 @@ const App = (() => {
     const h = hoyISO();
     if (!S.fcot) S.fcot = { desde: h.slice(0, 8) + '01', hasta: h, hastaHoy: h, estado: '', texto: '' };
     const f = alDia(S.fcot);
-    $('#vista').innerHTML = barra + `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta no-imprimir"><div class="fila">
       <label>Desde<input type="date" id="fDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="fHasta" value="${f.hasta}"></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="fSuc">${optsSuc('', false, 'Todas')}</select></label>` : ''}
       <label>Buscar<input id="fTxt" placeholder="Folio o cliente" value="${esc(f.texto)}"></label>
@@ -3490,10 +3491,10 @@ const App = (() => {
   async function cargarCotizaciones() {
     S.fcot = marcarHoy({ desde: $('#fDesde').value, hasta: $('#fHasta').value, estado: $('#fEstC').value, texto: $('#fTxt').value.trim() });
     const p = Object.assign({ sucursal: $('#fSuc') ? $('#fSuc').value : '' }, S.fcot);
-    let r; try { r = await pedir('listarCotizaciones', p); } catch (e) { $('#lCot').innerHTML = '<div class="vacio">Consultar cotizaciones requiere conexión.</div>'; return; }
+    let r; try { r = await pedir('listarCotizaciones', p); } catch (e) { ($('#lCot') || {}).innerHTML = '<div class="vacio">Consultar cotizaciones requiere conexión.</div>'; return; }
     if (!$('#lCot')) return;   // ya se cambió de pestaña
     S.lista = r.cotizaciones; const k = r.kpi;
-    $('#lCot').innerHTML = `<div class="kpis">
+    ($('#lCot') || {}).innerHTML = `<div class="kpis">
       <div class="kpi"><small>Cotizado</small><b>${$$(k.cotizado)}</b><span>${nf(k.total)} cotizaciones</span></div>
       <div class="kpi"><small>Abiertas</small><b>${nf(k.abiertas)}</b><span>${$$(k.montoAbierto)} por cerrar</span></div>
       <div class="kpi"><small>Vendidas</small><b>${nf(k.vendidas)}</b><span>conversión ${k.conversion}% · ${$$(k.montoVendido)}</span></div>
@@ -3506,7 +3507,7 @@ const App = (() => {
     if (!S.cot || (D().permitidas || []).indexOf(S.cot.suc) < 0) S.cot = LS.get('borrador_cot', null) || cotNueva();
     if ((D().permitidas || []).indexOf(S.cot.suc) < 0) S.cot = cotNueva();
     const v = S.cot, c = v.cli ? cliente(v.cli) : null, ed = !!v.editId;
-    $('#vista').innerHTML = barra + `
+    ($('#vista') || {}).innerHTML = barra + `
       ${ed ? `<div class="tarjeta" style="border-color:var(--aviso);background:var(--aviso-suave)"><div class="fila"><div style="flex:3 1 260px">✏️ <b>Editando la cotización ${esc(v.editFolio)}</b></div><button class="btn fijo" onclick="App.limpiarCot()">Salir sin guardar</button></div></div>` : ''}
       <div class="tarjeta"><div class="fila">
         <div class="fijo folio" id="cFolio">${ed ? `<span class="folio-et">Cotización · editando</span><b>${esc(v.editFolio)}</b><small>${esc(sucNom(v.suc))}</small>` : ''}</div>
@@ -3571,7 +3572,7 @@ const App = (() => {
     document.querySelectorAll('#cLineas .linea[data-i]').forEach(r => { const i = +r.dataset.i, sp = r.querySelector('[data-iva]'), ds = r.querySelector('[data-dsc]');
       r.querySelector('[data-imp]').textContent = $$(t.brutos[i]); if (sp) sp.textContent = $$(t.ivas[i]); if (ds) ds.textContent = t.descs[i] ? '−' + $$(t.descs[i]) : ''; });
     const h = totalesHtml(t.sub, t.desc, t.iva, t.total);
-    $('#cTot').innerHTML = `<div class="gran"><span>Total</span><span>${$$(t.total)}</span></div>`; if ($('#cTotLin')) $('#cTotLin').innerHTML = h;
+    ($('#cTot') || {}).innerHTML = `<div class="gran"><span>Total</span><span>${$$(t.total)}</span></div>`; if ($('#cTotLin')) ($('#cTotLin') || {}).innerHTML = h;
   }
   function limpiarCot() {
     if (S.cot && S.cot.lineas.length && !confirm(S.cot.editId ? '¿Salir sin guardar los cambios?' : '¿Descartar la cotización en captura?')) return;
@@ -3739,7 +3740,7 @@ const App = (() => {
     if (tab === 'dev') return vistaDevoluciones(barra);
     if (tab === 'prod') {   /* 📦 ventas por producto y, dentro de cada producto, por presentación */
       const f = S.fvProd || { desde: h.slice(0, 8) + '01', hasta: h };
-      $('#vista').innerHTML = `${barra}<div class="tarjeta"><div class="fila">
+      ($('#vista') || {}).innerHTML = `${barra}<div class="tarjeta"><div class="fila">
         <label>Desde<input type="date" id="vpDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="vpHasta" value="${f.hasta}"></label>
         ${U().todasSucursales ? `<label>Sucursal<select id="vpSuc">${optsSuc(f.suc || '', false, 'Todas')}</select></label>` : ''}
         <button class="btn primario fijo" onclick="App.ventasProd()">Actualizar</button></div>
@@ -3749,7 +3750,7 @@ const App = (() => {
       return ventasProd();
     }
     if (tab === 'util') {
-      $('#vista').innerHTML = `${barra}
+      ($('#vista') || {}).innerHTML = `${barra}
         <div class="tarjeta"><div class="fila">
         <label>Desde<input type="date" id="fDesde" value="${ini}"></label><label>Hasta<input type="date" id="fHasta" value="${h}"></label>
         ${U().todasSucursales ? `<label>Sucursal<select id="fSuc">${optsSuc(sucFiltro(), false, 'Todas')}</select></label>` : ''}
@@ -3764,7 +3765,7 @@ const App = (() => {
     }
     const vc = S.ventasCli;   // historial de un cliente (desde su ficha): todas las fechas y todas las sucursales
     const vs = S.ventasSuc; S.ventasSuc = null;   // desde Sucursales: esa sucursal, todas las fechas
-    $('#vista').innerHTML = barra + (vc ? `<div class="filtro-activo">🧾 Mostrando solo las ventas de <b>${esc(vc.nombre)}</b> (todas las sucursales)<button class="btn chico" onclick="App.quitarFiltroCliente()">✕ Quitar filtro</button></div>` : '') + `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = barra + (vc ? `<div class="filtro-activo">🧾 Mostrando solo las ventas de <b>${esc(vc.nombre)}</b> (todas las sucursales)<button class="btn chico" onclick="App.quitarFiltroCliente()">✕ Quitar filtro</button></div>` : '') + `<div class="tarjeta"><div class="fila">
       <label>Desde<input type="date" id="fDesde" value="${vc || vs ? '' : ini}"></label><label>Hasta<input type="date" id="fHasta" value="${vc || vs ? '' : h}"></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="fSuc">${optsSuc(vc ? '' : vs || sucFiltro(), false, 'Todas')}</select></label>` : ''}
       <label>Buscar<input id="fTxt" placeholder="Folio o cliente" value="${esc(vc ? '' : S.filtroVentas || '')}"></label>
@@ -3779,7 +3780,7 @@ const App = (() => {
   };
   async function buscarVentas() {
     const nq = S.qVentas = (S.qVentas || 0) + 1;   // solo cuenta la búsqueda más reciente
-    if ($('#lVentas')) $('#lVentas').innerHTML = '<div class="vacio">Buscando…</div>';
+    if ($('#lVentas')) ($('#lVentas') || {}).innerHTML = '<div class="vacio">Buscando…</div>';
     try {
       let l = await pedir('listarVentas', { desde: $('#fDesde').value, hasta: $('#fHasta').value, sucursal: $('#fSuc') ? $('#fSuc').value : '', texto: $('#fTxt').value, conSaldo: $('#fSaldo').checked, idCliente: S.ventasCli ? S.ventasCli.id : '' });
       if (nq !== S.qVentas || !$('#lVentas')) return;
@@ -3793,7 +3794,7 @@ const App = (() => {
       const kfV = S.kfV || '', kc = k => `kpi kpi-clic${kfV === k ? ' kpi-activo' : ''}" onclick="App.kFiltro('V','${k}')" title="${kfV === k ? 'Quitar el filtro' : 'Ver solo estas notas en la lista'}`;
       const lv = kfV === 'cob' ? l.filter(x => x.cobrado > 0.009 && x.estatus !== 'Cancelado') : kfV === 'saldo' ? l.filter(x => x.saldo > 0.009 && x.estatus !== 'Cancelado') : kfV === 'fac' ? l.filter(x => (x.montoFac || 0) > 0.009) : l;
       S.lista = lv;
-      $('#lVentas').innerHTML = `<div class="kpis">
+      ($('#lVentas') || {}).innerHTML = `<div class="kpis">
         <div class="${kc('')}"><small>${S.ventasCli && !$('#fDesde').value && !$('#fHasta').value ? 'Ventas históricas del cliente' : 'Ventas del periodo'}</small><b>${$$(tot)}</b><span>${vivas.length} ${vivas.length === 1 ? 'nota' : 'notas'}${l.length > vivas.length ? ' · ' + (l.length - vivas.length) + ' canceladas' : ''}</span></div>
         <div class="${kc('cob')}"><small>Cobrado de esas notas</small><b>${$$(cob)}</b><span>${tot > 0 ? Math.round(cob / tot * 100) + ' % del total' : '—'}</span></div>
         <div class="${kc('saldo')}"><small>Por cobrar del periodo</small><b>${$$(sal)}</b><span>${conSal} ${conSal === 1 ? 'nota' : 'notas'} con saldo</span></div>
@@ -3808,7 +3809,7 @@ const App = (() => {
         { t: 'Pago', h: x => x.estatus === 'Cancelado' || x.estatus === 'Devuelto' ? '—' : x.saldo > 0.009 ? '<span class="etq saldo">Con saldo</span>' : x.saldo < -0.009 ? '<span class="etq av">Saldo a favor</span>' : '<span class="etq ok">Pagada</span>' }
       ], lv, { clic: 'App.abrirVenta' });
       if (puede('cobranza')) totalCxC();
-    } catch (e) { if (nq === S.qVentas && $('#lVentas')) $('#lVentas').innerHTML = `<div class="vacio">${e.red ? 'Consultar ventas requiere conexión.' : 'No se pudo consultar: ' + esc(e.message || '')}</div>`; }
+    } catch (e) { if (nq === S.qVentas && $('#lVentas')) ($('#lVentas') || {}).innerHTML = `<div class="vacio">${e.red ? 'Consultar ventas requiere conexión.' : 'No se pudo consultar: ' + esc(e.message || '')}</div>`; }
   }
   /** 📊 Notas de venta a Excel (lo que está en pantalla, con sus filtros) + resumen por sucursal y por mes. */
   async function excelVentas() {
@@ -3877,7 +3878,7 @@ const App = (() => {
     return `<span class="etq ${c}" ${d > 30 && d <= 90 ? 'style="background:#fde3d4;color:#a8441a"' : ''}>${d} días vencido</span>`;
   }
   function vistaEdoCta(barra) {
-    $('#vista').innerHTML = barra + `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta"><div class="fila">
       <label>Desde<input type="date" id="eDesde" value=""></label><label>Hasta<input type="date" id="eHasta" value=""></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="eSuc">${optsSuc('', false, 'Todas')}</select></label>` : ''}
       <label>Antigüedad<select id="eTramo"><option value="">Todas</option><option value="vencido">Solo vencidas</option><option value="corriente">Al corriente</option>
@@ -3901,7 +3902,7 @@ const App = (() => {
       const pct = x => T.saldo > 0 ? Math.round(x / T.saldo * 100) : 0;
       const barra = T.saldo > 0 ? `<div class="ec-barra">${r.tramos.filter(t => T.tramos[t.k] > 0.009).map(t => `<div title="${esc(t.t)}: ${$$(T.tramos[t.k])}" onclick="App.filtrarTramo('${t.k}')" style="flex:${T.tramos[t.k]};background:${COL_TRAMO[t.k]}"></div>`).join('')}</div>
         <div class="ec-leyenda">${r.tramos.map(t => `<button onclick="App.filtrarTramo('${t.k}')" class="${$('#eTramo').value === t.k ? 'activo' : ''}"><i style="background:${COL_TRAMO[t.k]}"></i>${esc(t.t)} <b>${$$(T.tramos[t.k])}</b> <span>${pct(T.tramos[t.k])} %</span></button>`).join('')}</div>` : '';
-      $('#lEC').innerHTML = `<div class="kpis">
+      ($('#lEC') || {}).innerHTML = `<div class="kpis">
         <div class="kpi"><small>Por cobrar</small><b>${$$(T.saldo)}</b><span>${T.clientes} ${T.clientes === 1 ? 'cliente' : 'clientes'} · ${T.notas} ${T.notas === 1 ? 'nota' : 'notas'}</span></div>
         <div class="kpi kpi-clic" onclick="App.filtrarTramo('vencido')"><small>Vencido</small><b style="color:var(--peligro)">${$$(T.vencido)}</b><span>${pct(T.vencido)} % del saldo</span></div>
         <div class="kpi kpi-clic" onclick="App.filtrarTramo('corriente')"><small>Por vencer</small><b>${$$(T.porVencer)}</b><span>${pct(T.porVencer)} % del saldo</span></div>
@@ -3914,7 +3915,7 @@ const App = (() => {
         { t: 'Último pago', cls: 'ocultar-movil', h: x => x.ultimoPago ? `${esc(x.ultimoPago.fecha)}<br><small class="muted">${$$(x.ultimoPago.monto)} · hace ${x.ultimoPago.dias} d</small>` : '<span class="muted">Sin pagos</span>' },
         { t: '', h: x => `<span style="white-space:nowrap"><button class="btn chico" title="PDF del estado de cuenta" onclick="event.stopPropagation();App.pdfEdoCta('${esc(x.idCliente)}')">📄 PDF</button> <button class="btn chico" title="Recordatorio por WhatsApp" onclick="event.stopPropagation();App.recordatorioEC('${esc(x.idCliente)}')">💬</button></span>` }
       ], l, { clic: 'App.abrirEdoCta', vacio: 'No hay saldos pendientes con esos filtros 🎉' });
-    } catch (e) { if ($('#lEC')) $('#lEC').innerHTML = '<div class="vacio">Consultar estados de cuenta requiere conexión.</div>'; }
+    } catch (e) { if ($('#lEC')) ($('#lEC') || {}).innerHTML = '<div class="vacio">Consultar estados de cuenta requiere conexión.</div>'; }
   }
   function filtrarTramo(k) { const s = $('#eTramo'); if (!s) return; s.value = s.value === k ? '' : k; buscarEdoCta(); }
   async function cargarEC(idCliente) {
@@ -3986,7 +3987,7 @@ const App = (() => {
     document.querySelectorAll('#peNotas tr').forEach(tr => { const x = P.notas[+tr.dataset.i], m = tr.querySelector('[data-chk]').checked ? r2(Number(tr.querySelector('[data-m]').value) || 0) : 0;
       if (m > 0) { apl += m; n++; } if (m > x.saldo + 0.009) exc = x.folio; });
     apl = r2(apl); const dif = r2(monto - apl);
-    $('#peRes').innerHTML = `<div class="fila" style="justify-content:space-between"><span>Aplicado a ${n} ${n === 1 ? 'nota' : 'notas'}</span><b>${$$(apl)}</b></div>
+    ($('#peRes') || {}).innerHTML = `<div class="fila" style="justify-content:space-between"><span>Aplicado a ${n} ${n === 1 ? 'nota' : 'notas'}</span><b>${$$(apl)}</b></div>
       ${Math.abs(dif) > 0.009 ? `<div class="fila" style="justify-content:space-between;color:var(--aviso-fuerte)"><span>${dif > 0 ? 'Sobra (no se aplica: quedaría como saldo a favor fuera de la app)' : 'Falta: el monto recibido es menor a lo aplicado'}</span><b>${$$(Math.abs(dif))}</b></div>` : ''}
       ${exc ? `<div style="color:var(--peligro-fuerte)">La nota ${esc(exc)} no puede recibir más que su saldo.</div>` : ''}`;
     P.ok = n > 0 && !exc && dif > -0.009;
@@ -4127,7 +4128,7 @@ const App = (() => {
     const h = hoyISO(), ini = h.slice(0, 8) + '01';
     S.tabFact = S.tabFact || 'facturas';
     const sb = (id, n) => `<button class="${S.tabFact === id ? 'activo' : ''}" onclick="App.subFact('${id}')">${n}</button>`;
-    $('#vista').innerHTML = barra + `<div class="pestanas">${sb('facturas', 'Facturas')}${sb('pend', 'Por facturar')}${sb('piezas', '🔢 Piezas sin facturar')}${sb('revisar', 'Marcadas SI sin factura')}${facM() ? sb('rep', '💳 Complementos de pago') + sb('serv', '🛎️ Servicios') : ''}</div>
+    ($('#vista') || {}).innerHTML = barra + `<div class="pestanas">${sb('facturas', 'Facturas')}${sb('pend', 'Por facturar')}${sb('piezas', '🔢 Piezas sin facturar')}${sb('revisar', 'Marcadas SI sin factura')}${facM() ? sb('rep', '💳 Complementos de pago') + sb('serv', '🛎️ Servicios') : ''}</div>
       <div class="tarjeta no-imprimir" ${S.tabFact === 'rep' || S.tabFact === 'serv' ? 'style="display:none"' : ''}><div class="fila">
       <label>Desde<input type="date" id="fDesde" value="${ini}"></label><label>Hasta<input type="date" id="fHasta" value="${h}"></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="fSuc">${optsSuc('', false, 'Todas')}</select></label>` : ''}
@@ -4154,7 +4155,7 @@ const App = (() => {
         { t: 'Total', num: 1, h: x => { try { return $$(servTot(x.conceptos, x.retIsr, x.retIva).total); } catch (e) { return ''; } } }, { t: 'Última', h: x => x.ultima ? esc(x.ultima) + '<br><small class="muted">' + esc(x.ultimaFecha) + '</small>' : '<span class="muted">—</span>' },
         { t: '', h: x => `${tb ? `<button class="btn chico primario" onclick="App.formServicio('${esc(x.id)}')">🧾 Facturar de nuevo</button> ` : ''}<button class="btn chico" onclick="App.borrarPlantillaServ('${esc(x.id)}')">✕</button>` }], r.plantillas, { vacio: 'Sin plantillas. Al hacer una factura de servicio, dale “Guardar como plantilla”.' })}</div>
       ${(r.candidatas || []).length ? `<div class="tarjeta"><h4 style="margin:0 0 6px">➕ ¿Una factura subida es de un servicio?</h4><p class="muted peq" style="margin:0 0 6px">Facturas sin notas ligadas (p. ej. consultas a VYQ subidas por XML). Pásala a Servicios para darle su folio interno y registrar su cobro.</p>
-        <div class="fila"><select id="servCand" style="flex:1">${opts(r.candidatas.map(x => [x.id, x.sf + ' · ' + x.fecha + ' · ' + x.receptor + ' · ' + $$(x.total)]), '', '— Elige la factura —')}</select><button class="btn fijo" onclick="App.marcarServicio($('#servCand').value)">Pasar a Servicios</button></div></div>` : ''}
+        <div class="fila"><select id="servCand" style="flex:1">${opts(r.candidatas.map(x => [x.id, x.sf + ' · ' + x.fecha + ' · ' + x.receptor + ' · ' + $$(x.total)]), '', '— Elige la factura —')}</select><button class="btn fijo" onclick="App.marcarServicio(document.querySelector('#servCand').value)">Pasar a Servicios</button></div></div>` : ''}
       <div class="tarjeta"><h4 style="margin:0 0 6px">🧾 Facturas de servicio</h4>${tabla([{ t: 'Factura', h: x => `${x.folio ? `<b class="etq">${esc(x.folio)}</b><br>` : ''}<a href="javascript:void(0)" onclick="App.verFactura('${esc(x.id)}')"><b>${esc(x.sf)}</b></a>${x.estado === 'Cancelada' ? ' <span class="etq mal">Cancelada</span>' : ''}<br><small class="muted">${esc(x.fecha)}</small>` },
         { t: 'Receptor', h: x => `${esc(x.receptor)}<br><small class="muted">${esc(x.rfc)}</small>` }, { t: 'Total', num: 1, h: x => $$(x.total) + (x.cobrado > 0.009 && x.saldo > 0.009 ? `<br><small class="muted">saldo ${$$(x.saldo)}</small>` : '') }, { t: 'Método', h: x => esc(x.metodo) },
         { t: 'Cobro', h: x => x.estado === 'Cancelada' ? '' : `${x.cobro === 'Cobrada' ? '<span class="etq ok">Cobrada</span>' : x.cobro === 'Parcial' ? '<span class="etq av">Parcial</span>' : '<span class="etq av">Por cobrar</span>'}${x.cobros.length ? `<br><small class="muted">${x.cobros.map(c => esc(c.fecha) + ' · ' + $$(c.monto) + (c.forma ? ' · ' + esc(c.forma) : '') + (c.comps || []).map(u => ` <a href="${esc(u)}" target="_blank" rel="noopener" title="Comprobante">📎</a>`).join('')).join('<br>')}</small>` : x.legado ? '<br><small class="muted">se marcó sola al timbrar (PUE): captura el cobro real</small>' : ''}${x.saldo > 0.009 || x.legado ? ` <button class="btn chico primario" onclick="App.cobroServForm('${esc(x.id)}')">💵 ${x.legado ? 'Capturar el cobro' : 'Registrar cobro'}</button>` : ''}` },
@@ -4338,14 +4339,14 @@ const App = (() => {
   async function cancelarRepPrueba(fmId) { try { const r = await pedir('cancelarComplemento', { fmId: fmId, motivo: '02' }); toast('Prueba: ' + (r.estado || 'enviada')); cerrarModal(); } catch (e) {} }
   async function cargarFacturacion() {
     const p = { desde: $('#fDesde').value, hasta: $('#fHasta').value, sucursal: $('#fSuc') ? $('#fSuc').value : '', texto: $('#fTxt').value, cuadre: $('#fCuadre') ? $('#fCuadre').value : '' };
-    $('#lFact').innerHTML = '<div class="vacio">Cargando…</div>';
+    ($('#lFact') || {}).innerHTML = '<div class="vacio">Cargando…</div>';
     if (S.tabFact === 'rep') return cargarComplementos();
     if (S.tabFact === 'serv') return cargarServicios();
     if (S.tabFact === 'facturas') {
-      let r; try { r = await pedir('facturas', p); } catch (e) { if ($('#lFact')) $('#lFact').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+      let r; try { r = await pedir('facturas', p); } catch (e) { if ($('#lFact')) ($('#lFact') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
       if (!$('#lFact')) return;
       S.lista = r.facturas;
-      $('#lFact').innerHTML = `<div class="kpis"><div class="kpi"><small>Facturas vigentes</small><b>${nf(r.totales.facturas)}</b><span>${r.totales.canceladas ? '+ ' + nf(r.totales.canceladas) + ' cancelada(s) en la lista' : ''}</span></div>
+      ($('#lFact') || {}).innerHTML = `<div class="kpis"><div class="kpi"><small>Facturas vigentes</small><b>${nf(r.totales.facturas)}</b><span>${r.totales.canceladas ? '+ ' + nf(r.totales.canceladas) + ' cancelada(s) en la lista' : ''}</span></div>
         <div class="kpi"><small>Total facturado</small><b>${$$(r.totales.total)}</b><span>según XML · solo vigentes</span></div>${r.totales.canceladas ? `
         <div class="kpi"><small>🚫 Canceladas (no suman)</small><b>${$$(r.totales.montoCanceladas)}</b><span>${nf(r.totales.canceladas)} factura(s)${r.totales.sustituidas ? ' · ' + nf(r.totales.sustituidas) + ' sustituida(s) por otra' : ''}</span></div>` : ''}
         <div class="kpi"><small>Asignado a notas</small><b>${$$(r.totales.asignado)}</b><span></span></div></div>` +
@@ -4358,10 +4359,10 @@ const App = (() => {
       return;
     }
     if (S.tabFact === 'piezas') return cargarPiezas(p);
-    let r; try { r = await pedir('porFacturar', Object.assign(p, { revisar: S.tabFact === 'revisar' })); } catch (e) { if ($('#lFact')) $('#lFact').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    let r; try { r = await pedir('porFacturar', Object.assign(p, { revisar: S.tabFact === 'revisar' })); } catch (e) { if ($('#lFact')) ($('#lFact') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     if (!$('#lFact')) return;
     S.lista = r.notas;
-    $('#lFact').innerHTML = (S.tabFact === 'revisar' ? '<p class="muted">Notas con <b>Facturado? = SI</b> (o Parcial) pero sin una factura ligada. Ábrelas y asigna su factura.</p>' :
+    ($('#lFact') || {}).innerHTML = (S.tabFact === 'revisar' ? '<p class="muted">Notas con <b>Facturado? = SI</b> (o Parcial) pero sin una factura ligada. Ábrelas y asigna su factura.</p>' :
       `<div class="kpis"><div class="kpi"><small>Notas por facturar</small><b>${nf(r.totales.notas)}</b><span></span></div><div class="kpi"><small>Monto por facturar</small><b>${$$(r.totales.porFacturar)}</b><span>con IVA</span></div></div>`) +
       tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Nota', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Cliente', h: x => `${esc(x.cliente || '')}<br><small class="muted">${esc(x.rfc || '')}</small>` },
         { t: 'Sucursal', cls: 'ocultar-movil', h: x => esc(sucNom(x.suc)) }, { t: 'Total', num: 1, h: x => $$(x.total) + (x.nc ? `<br><small class="muted">N/C −${$$(x.nc)}</small>` : '') }, { t: 'Facturado', num: 1, h: x => x.facturado ? $$(x.facturado) : '—' },
@@ -4369,11 +4370,11 @@ const App = (() => {
         r.notas, { clic: 'App.abrirVenta', vacio: S.tabFact === 'revisar' ? 'Todo en orden ✔' : 'Todo facturado ✔' });
   }
   async function cargarPiezas(p) {
-    let r; try { r = await pedir('piezasPorFacturar', p); } catch (e) { if ($('#lFact')) $('#lFact').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    let r; try { r = await pedir('piezasPorFacturar', p); } catch (e) { if ($('#lFact')) ($('#lFact') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     if (!$('#lFact')) return;
     S.lista = r.filas; S.piezasRep = r;
     const t = r.totales;
-    $('#lFact').innerHTML = `<div class="kpis"><div class="kpi"><small>Piezas vendidas</small><b>${nf(t.vendidas)}</b><span>notas del periodo desde el ${esc(fechaTxt(r.desde))}</span></div>
+    ($('#lFact') || {}).innerHTML = `<div class="kpis"><div class="kpi"><small>Piezas vendidas</small><b>${nf(t.vendidas)}</b><span>notas del periodo desde el ${esc(fechaTxt(r.desde))}</span></div>
       <div class="kpi" style="border-color:var(--ok)"><small>✔ Facturadas</small><b>${nf(t.facturadas)}</b><span>${t.vendidas ? (t.facturadas / t.vendidas * 100).toFixed(1) + '%' : ''}</span></div>
       <div class="kpi" style="border-color:#c9473d"><small>⚠️ Sin facturar</small><b>${nf(t.pendientes)}</b><span>${nf(t.notas)} notas</span></div>
       ${t.sobran ? `<div class="kpi" style="border-color:#d99a1e"><small>Facturadas sin nota</small><b>${nf(t.sobran)}</b><span>sobran en facturas del periodo</span></div>` : ''}</div>
@@ -4583,13 +4584,13 @@ const App = (() => {
   /* ---------- UTILIDAD POR NOTA (solo el dueño) ---------- */
   const claseMg = m => m < 10 ? 'mal' : m < 20 ? 'av' : 'ok';
   async function buscarUtilidad() {
-    $('#lUtil').innerHTML = '<div class="vacio">Calculando…</div>';
+    ($('#lUtil') || {}).innerHTML = '<div class="vacio">Calculando…</div>';
     let r;
     try { r = await pedir('utilidadVentas', { desde: $('#fDesde').value, hasta: $('#fHasta').value, sucursal: $('#fSuc') ? $('#fSuc').value : '', texto: $('#fTxt').value }); }
-    catch (e) { $('#lUtil').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    catch (e) { ($('#lUtil') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     S.lista = r.notas;
     const t = r.totales, etC = r.valLista ? 'Costo (precio ' + esc(r.valLista) + ')' : 'Costo real';
-    $('#lUtil').innerHTML = `${r.valLista ? `<p class="muted peq">💲 El costo de cada producto es su precio de la lista <b>${esc(r.valLista)}</b> (lo que tu sucursal paga a Matriz).</p>` : ''}<div class="kpis"><div class="kpi"><small>Venta neta</small><b>${$$(t.venta)}</b><span>${nf(t.notas)} notas</span></div>
+    ($('#lUtil') || {}).innerHTML = `${r.valLista ? `<p class="muted peq">💲 El costo de cada producto es su precio de la lista <b>${esc(r.valLista)}</b> (lo que tu sucursal paga a Matriz).</p>` : ''}<div class="kpis"><div class="kpi"><small>Venta neta</small><b>${$$(t.venta)}</b><span>${nf(t.notas)} notas</span></div>
       <div class="kpi"><small>${etC}</small><b>${$$(t.costo)}</b><span></span></div>
       <div class="kpi"><small>Utilidad</small><b>${$$(t.utilidad)}</b><span>Margen ${t.margen}%</span></div></div>` +
       tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Cliente', k: 'cliente' }, { t: 'Sucursal', cls: 'ocultar-movil', h: x => esc(sucNom(x.suc)) },
@@ -4633,7 +4634,7 @@ const App = (() => {
     const tb = (id, n) => `<button class="${tab === id ? 'activo' : ''}" onclick="App.vistaGastos('${id}')">${n}</button>`;
     if (tab === 'reglas') return vistaReglasGasto();
     if (tab === 'creditos') return vistaCreditos();
-    $('#vista').innerHTML = `<div class="pestanas">${pestanasGas(tab)}</div>
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${pestanasGas(tab)}</div>
       <div class="tarjeta no-imprimir"><div class="fila">
         <label>Desde<input type="date" id="gDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="gHasta" value="${f.hasta}"></label>
         <label>Sucursal<select id="gSuc">${opts(D().sucursales || [], f.sucursal || '', 'Todas')}</select></label>
@@ -4664,13 +4665,13 @@ const App = (() => {
   const puedeCred = () => !!(puede('dueno') || esContador());
   async function vistaCreditos() {
     S.tabGas = 'creditos';
-    $('#vista').innerHTML = `<div class="pestanas">${pestanasGas('creditos')}</div><div id="crRes"><div class="vacio">Cargando…</div></div>`;
-    try { S.cred = await pedir('creditos', {}); } catch (e) { $('#crRes').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${pestanasGas('creditos')}</div><div id="crRes"><div class="vacio">Cargando…</div></div>`;
+    try { S.cred = await pedir('creditos', {}); } catch (e) { ($('#crRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     pintarCreditos();
   }
   function pintarCreditos() {
     const L = (S.cred || {}).creditos || [];
-    $('#crRes').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><h3 style="flex:1 1 260px;margin:0">🚗 Créditos y su corrida financiera</h3>
+    ($('#crRes') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><h3 style="flex:1 1 260px;margin:0">🚗 Créditos y su corrida financiera</h3>
         ${puedeCred() ? '<button class="btn primario fijo" onclick="App.formCredito()">+ Nuevo crédito</button>' : ''}</div>
       <p class="muted">Sube el PDF de la corrida (tabla de pagos) que te dio la financiera. La app la liga a cada cargo mensual: la factura de intereses del acreedor y el cargo del estado de cuenta. En cada uno aparece 📑 para abrir la corrida.</p></div>` +
       (L.length ? L.map((c, i) => `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:3 1 280px"><h3 style="margin:0">${esc(c.nombre)}</h3>
@@ -4772,7 +4773,7 @@ const App = (() => {
       <div class="acciones">${c.id ? `<button class="btn peligro" onclick="App.quitarCredito('${esc(c.id)}')">Quitar</button>` : ''}<button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" id="crBtn" onclick="App.guardarCredito()">💾 Guardar</button></div>`);
   }
   async function crLeerPdf(f) {
-    if (!f) return; $('#crPrev').innerHTML = '<div class="vacio">Leyendo la corrida…</div>';
+    if (!f) return; ($('#crPrev') || {}).innerHTML = '<div class="vacio">Leyendo la corrida…</div>';
     try { const ls = await lineasPdf(f); S.crPdf = leerCorrida(ls); S.crPdf.file = f;
       if (S.crPdf.filas.length) { const t = tablaCorrida(); if (!$('#crPlazo').value) $('#crPlazo').value = t.length; if (!$('#crPago').value && t[0]) $('#crPago').value = t[0].pago; if (!$('#crIni').value && t[0] && t[0].fecha) $('#crIni').value = t[0].fecha;
         if (!$('#crMonto').value && t.length) $('#crMonto').value = Math.round((t[0].saldo ? t[0].saldo + t[0].capital : t.reduce((a, x) => a + x.capital, 0)) * 100) / 100; }
@@ -4792,7 +4793,7 @@ const App = (() => {
   /** Pestaña de reglas: grupo de cada categoría / proveedor, tasa de depreciación, meses a repartir y criterios generales de depreciación. */
   async function vistaReglasGasto() {
     S.tabGas = 'reglas';
-    $('#vista').innerHTML = `<div class="pestanas">${pestanasGas('reglas')}</div>
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${pestanasGas('reglas')}</div>
       <div class="tarjeta"><h3>🏗️ Criterios generales de depreciación</h3>
         <p class="muted">Se aplican a todas las inversiones (activo fijo). Cada activo se puede ajustar aparte en la pestaña <b>Inversiones</b> (✏️).</p>
         <div id="gDepCfg"><div class="vacio">Cargando…</div></div></div>
@@ -4801,8 +4802,8 @@ const App = (() => {
         Las reglas por <b>Emisor</b> (el nombre del proveedor contiene…) tienen prioridad sobre las de <b>Categoría</b>. "Depreciación % anual" vacía = la sugerida (vehículos 25 %, cómputo 30 %, mobiliario y equipo 10 %).</p>
         <div id="cfGrupos"><div class="vacio">Cargando…</div></div></div>`;
     cargarGrupos();
-    let c; try { c = await pedir('configDepreciacion', {}); } catch (e) { $('#gDepCfg').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
-    $('#gDepCfg').innerHTML = `<div class="fila" style="align-items:flex-end">
+    let c; try { c = await pedir('configDepreciacion', {}); } catch (e) { ($('#gDepCfg') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    ($('#gDepCfg') || {}).innerHTML = `<div class="fila" style="align-items:flex-end">
         <label>Empieza a depreciarse<select id="dcIni">${opts([['siguiente', 'El mes siguiente a la compra (criterio fiscal)'], ['mismo', 'El mismo mes de la compra']], c.inicio)}</select></label>
         <label>Tope de automóviles (monto máximo depreciable, sin IVA)<input type="number" id="dcTope" min="0" step="1000" value="${c.topeAutos || ''}" placeholder="0 = sin tope (p. ej. 175000)"></label>
         <button class="btn primario fijo" onclick="App.guardarCfgDepr()">Guardar</button></div>
@@ -4830,8 +4831,8 @@ const App = (() => {
   function leerFiltrosGas() { S.fgas = marcarHoy({ desde: $('#gDesde').value, hasta: $('#gHasta').value, sucursal: $('#gSuc').value, grupo: $('#gGrupo').value, categoria: $('#gCat').value, texto: $('#gTxt').value.trim() }); return S.fgas; }
   async function cargarGastos() {
     const f = leerFiltrosGas();
-    $('#gRes').innerHTML = '<div class="vacio">Cargando…</div>';
-    try { S.datGas = await pedir('gastos', f); S.datGasKey = JSON.stringify(f); } catch (e) { $('#gRes').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    ($('#gRes') || {}).innerHTML = '<div class="vacio">Cargando…</div>';
+    try { S.datGas = await pedir('gastos', f); S.datGasKey = JSON.stringify(f); } catch (e) { ($('#gRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     if (!S.catsGas || S.catsGas.length !== S.datGas.categorias.length) { S.catsGas = S.datGas.categorias; const sel = $('#gCat'); if (sel) sel.innerHTML = '<option value="">Todas</option>' + S.catsGas.map(c => `<option ${c === f.categoria ? 'selected' : ''}>${esc(c)}</option>`).join(''); }
     pintarGastos();
   }
@@ -4935,8 +4936,8 @@ const App = (() => {
         { t: 'Categorías', k: 'cats', cls: 'ocultar-movil' }, { t: 'Grupo', k: 'grupo' }, { t: 'Facturas', num: 1, h: x => nf(x.n) }, { t: 'Sin IVA', num: 1, h: x => $$(x.monto) }], r.emisores) + '</div>';
     }
     if (!$('#gRes')) return;   /* el usuario ya se fue a otra pantalla mientras cargaba */
-    $('#gRes').innerHTML = html;
-    if ($('#gAviso')) $('#gAviso').innerHTML = r.porClasificar ? `<div class="tarjeta aviso-cl" style="border-left:4px solid var(--aviso);margin-top:8px">🏷️ Hay <b>${nf(r.porClasificar)}</b> factura(s) <b>POR CLASIFICAR</b> (llegaron de un proveedor nuevo). <button class="btn chico" onclick="App.vistaGastos('clasificar')">Clasificar</button></div>` : '';
+    ($('#gRes') || {}).innerHTML = html;
+    if ($('#gAviso')) ($('#gAviso') || {}).innerHTML = r.porClasificar ? `<div class="tarjeta aviso-cl" style="border-left:4px solid var(--aviso);margin-top:8px">🏷️ Hay <b>${nf(r.porClasificar)}</b> factura(s) <b>POR CLASIFICAR</b> (llegaron de un proveedor nuevo). <button class="btn chico" onclick="App.vistaGastos('clasificar')">Clasificar</button></div>` : '';
     if (tab === 'resumen') {
       barras('gcOp', r.resumen.filter(x => x.grupo === 'Operación').map(x => ({ nombre: x.cat, valor: x.monto })), css('--aviso'), true);
       barras('gcGrupo', [{ nombre: 'Operación', valor: t.operacion }, { nombre: 'Depreciación', valor: t.depreciacion }, { nombre: 'Financieros', valor: t.financiero }, { nombre: 'Inversiones', valor: t.inversion }, { nombre: 'Excluidos', valor: t.excluir }], css('--s1'), true);
@@ -4976,7 +4977,7 @@ const App = (() => {
     const sel = [...document.querySelectorAll('.flChk')].filter(x => x.checked), tot = sel.reduce((a, x) => a + (+x.dataset.v || 0), 0);
     document.querySelectorAll('.fl-parte').forEach(x => { x.textContent = ''; });
     sel.forEach(x => { const m = tot ? r.factura.monto * (+x.dataset.v || 0) / tot : r.factura.monto / sel.length; const t = document.querySelector('.fl-parte[data-id="' + x.value + '"]'); if (t) t.textContent = 'flete ' + $$(m) + (x.dataset.v > 0 ? ' (' + (m / x.dataset.v * 100).toFixed(1) + '%)' : ''); });
-    $('#flRes').innerHTML = sel.length ? `${sel.length} documento(s) · mercancía ${$$(tot)} · flete ${$$(r.factura.monto)} = <b>${tot ? (r.factura.monto / tot * 100).toFixed(1) : '—'}%</b> sobre su valor` : '<span class="muted">Marca al menos una orden.</span>';
+    ($('#flRes') || {}).innerHTML = sel.length ? `${sel.length} documento(s) · mercancía ${$$(tot)} · flete ${$$(r.factura.monto)} = <b>${tot ? (r.factura.monto / tot * 100).toFixed(1) : '—'}%</b> sobre su valor` : '<span class="muted">Marca al menos una orden.</span>';
   }
   async function fleteGuardar(quitar) {
     const r = S.flete; if (!r) return;
@@ -4996,10 +4997,10 @@ const App = (() => {
   async function vistaPorClasificar(conPestanas) {
     S.tabGas = 'clasificar';
     const tb = (id, n) => `<button class="${id === 'clasificar' ? 'activo' : ''}" onclick="App.vistaGastos('${id}')">${n}</button>`;
-    $('#vista').innerHTML = (conPestanas ? `<div class="pestanas">${pestanasGas('clasificar')}</div>` : '') +
+    ($('#vista') || {}).innerHTML = (conPestanas ? `<div class="pestanas">${pestanasGas('clasificar')}</div>` : '') +
       `<div class="tarjeta"><div class="fila"><div style="flex:3 1 280px"><b>🏷️ Facturas de gastos por clasificar</b><br><small class="muted">Llegaron de proveedores nuevos (por correo o subidas) y no se les pudo poner concepto. Elige el rubro › concepto de cada una; si marcas "todas de este proveedor", también se usa para las que lleguen después de ese mismo RFC. Mientras no tengan concepto cuentan como gastos de operación. Si es una <b>compra</b> a un proveedor (mercancía), toca "🧾 Es compra": se pasa a Compras y deja de contar como gasto.</small></div>
         <label>Buscar<input id="pcTxt" placeholder="Proveedor o RFC"></label></div></div><div class="espacio"></div><div id="pcRes"><div class="vacio">Cargando…</div></div>`;
-    let r; try { r = S.porClasif = await pedir('gastosPorClasificar', {}); } catch (e) { if ($('#pcRes')) $('#pcRes').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    let r; try { r = S.porClasif = await pedir('gastosPorClasificar', {}); } catch (e) { if ($('#pcRes')) ($('#pcRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     S.catsGas = S.catsGas && S.catsGas.length ? S.catsGas : r.categorias.map(c => c.cat);
     if (r.movidas && r.movidas.length) toast('🧾 ' + r.movidas.length + ' factura(s) de proveedores del catálogo se pasaron a Compras');
     $('#pcTxt').oninput = () => pintarPorClasificar();
@@ -5060,14 +5061,14 @@ const App = (() => {
   const chipGrupo = g => `<span class="etq gq-${g === 'Operación' ? 'op' : g === 'Financiero' ? 'fin' : g === 'Inversión' ? 'inv' : 'exc'}">${esc(g)}</span>`;
   async function vistaCatalogoGasto() {
     S.tabGas = 'catalogo';
-    $('#vista').innerHTML = `<div class="pestanas">${pestanasGas('catalogo')}</div><div id="ctgRes"><div class="vacio">Cargando…</div></div>`;
-    try { S.ctg = await pedir('catalogoGasto', {}); } catch (e) { $('#ctgRes').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${pestanasGas('catalogo')}</div><div id="ctgRes"><div class="vacio">Cargando…</div></div>`;
+    try { S.ctg = await pedir('catalogoGasto', {}); } catch (e) { ($('#ctgRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     pintarCatalogoGasto();
   }
   function pintarCatalogoGasto() {
     const C = S.ctg, ed = C.edita, rubs = [];
     C.conceptos.forEach(c => { if (!rubs.some(r => r.rubro === c.rubro)) rubs.push({ rubro: c.rubro, icono: c.icono }); });
-    $('#ctgRes').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:3 1 260px"><h3 style="margin:0">🗂️ Catálogo de gastos</h3>
+    ($('#ctgRes') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:3 1 260px"><h3 style="margin:0">🗂️ Catálogo de gastos</h3>
         <small class="muted">Cada factura o gasto sin factura lleva un <b>concepto</b>, y cada concepto pertenece a un <b>rubro</b>. Cada concepto se clasifica para la contabilidad en tres formas: su <b>renglón del estado de resultados</b> (venta, administración, financiero, costo de venta, inversión o excluir), si es <b>fijo o variable</b> y si es <b>directo o indirecto</b> (los indirectos de Matriz se reparten entre las sucursales según su % de ventas).${ed ? ' Toca un concepto para editarlo, moverlo de rubro o quitarlo; ✏️ junto al rubro le cambia el nombre.' : ''}</small></div>
         ${ed ? `<button class="btn primario fijo" onclick="App.formConceptoGasto('', '__nuevo')">➕ Rubro</button><button class="btn fijo" onclick="App.formConceptoGasto('')">➕ Concepto</button>` : ''}</div></div>` +
       `<div class="ctg-rejilla">` + rubs.map(R => { const cs = C.conceptos.filter(c => c.rubro === R.rubro), act = cs.filter(c => c.activo), gs = [...new Set(act.map(c => c.grupo))], fs = [...new Set(act.map(c => FUNC_CORTO[c.func] || c.func).filter(Boolean))];
@@ -5142,7 +5143,7 @@ const App = (() => {
     S.tabGas = 'manual';
     const h = hoyISO(), f = alDia(S.fgas || (S.fgas = { desde: h.slice(0, 8) + '01', hasta: h, hastaHoy: h, grupo: '', categoria: '', texto: '' }));
     const todas = puede('dueno') || (U().todasSucursales);
-    $('#vista').innerHTML = `<div class="pestanas">${pestanasGas('manual')}</div>
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${pestanasGas('manual')}</div>
       <div class="tarjeta no-imprimir"><div class="fila">
         <label>Desde<input type="date" id="gmDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="gmHasta" value="${f.hasta}"></label>
         ${todas ? `<label>Sucursal<select id="gmSuc">${opts(D().sucursales || [], f.sucursal || '', 'Todas')}</select></label>` : ''}
@@ -5157,10 +5158,10 @@ const App = (() => {
   async function cargarGastosManuales() {
     const p = { desde: $('#gmDesde').value, hasta: $('#gmHasta').value, sucursal: $('#gmSuc') ? $('#gmSuc').value : '' };
     S.fgas = Object.assign(S.fgas || {}, { desde: p.desde, hasta: p.hasta });
-    $('#gmRes').innerHTML = '<div class="vacio">Cargando…</div>';
-    try { S.gm = await pedir('gastosManuales', p); } catch (e) { $('#gmRes').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    ($('#gmRes') || {}).innerHTML = '<div class="vacio">Cargando…</div>';
+    try { S.gm = await pedir('gastosManuales', p); } catch (e) { ($('#gmRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     const L = S.gm.gastos, repTxt = x => x.repetir ? `<span class="etq">🔁 ${esc((REPETIR_G.find(r => r[0] === x.repetir) || ['', x.repetir])[1].toLowerCase())}${x.hasta ? ' hasta ' + esc(x.hasta) : ''}</span><br><small class="muted">${nf(x.veces)} ${x.veces === 1 ? 'vez' : 'veces'} en el periodo</small>` : '';
-    $('#gmRes').innerHTML = `<div class="tarjeta"><p class="muted">${nf(L.length)} gasto(s) · <b>${$$(S.gm.total)}</b> en el periodo${S.gm.soloSuc ? ' · ' + esc(sucNom(S.gm.soloSuc)) : ''}</p>` +
+    ($('#gmRes') || {}).innerHTML = `<div class="tarjeta"><p class="muted">${nf(L.length)} gasto(s) · <b>${$$(S.gm.total)}</b> en el periodo${S.gm.soloSuc ? ' · ' + esc(sucNom(S.gm.soloSuc)) : ''}</p>` +
       tabla([{ t: 'Fecha', h: x => (x.repetir ? '<small class="muted">desde </small>' : '') + esc(x.fecha) + (x.repetir ? '<br>' + repTxt(x) : '') }, { t: 'Concepto', h: x => `<b>${esc(x.concepto)}</b><br><small class="muted">${esc(x.icono)} ${esc(x.rubro)}</small>` },
         { t: 'Descripción', h: x => esc(x.desc) + (x.forma ? `<br><small class="muted">${esc(x.forma)}</small>` : '') }, { t: 'Sucursal', cls: 'ocultar-movil', h: x => esc(x.suc === 'PRORRATEO' ? 'Prorrateo' : sucNom(x.suc)) },
         { t: 'Importe', num: 1, h: x => $$(x.monto) + (x.iva ? `<br><small class="muted">+ IVA ${$$(x.iva)}</small>` : '') },
@@ -5341,7 +5342,7 @@ const App = (() => {
     const tot = { nuevas: 0, duplicadas: 0, omitidas: 0, porClasificar: 0, detalle: [] }, fallidos = [];
     for (let i = 0; i < lotes.length; i++) {
       if (!$('#fgProg')) break;   // se cerró la ventana
-      $('#fgProg').innerHTML = `<p class="muted">Subiendo grupo ${i + 1} de ${lotes.length} · ✔ ${nf(tot.nuevas)} nuevas · = ${nf(tot.duplicadas)} ya estaban · ✕ ${nf(tot.omitidas)} omitidas${fallidos.length ? ' · ⚠️ ' + fallidos.length + ' grupo(s) con error' : ''}</p>
+      ($('#fgProg') || {}).innerHTML = `<p class="muted">Subiendo grupo ${i + 1} de ${lotes.length} · ✔ ${nf(tot.nuevas)} nuevas · = ${nf(tot.duplicadas)} ya estaban · ✕ ${nf(tot.omitidas)} omitidas${fallidos.length ? ' · ⚠️ ' + fallidos.length + ' grupo(s) con error' : ''}</p>
         <div style="height:6px;background:var(--borde);border-radius:3px"><div style="height:6px;width:${Math.round(i / lotes.length * 100)}%;background:var(--marca);border-radius:3px"></div></div>`;
       let r = null;
       for (let intento = 0; intento < 2 && !r; intento++) {
@@ -5388,9 +5389,9 @@ const App = (() => {
   }
   async function correoGastos() {
     modal('✉️ Comprobantes por correo', '<div class="vacio">Cargando…</div>');
-    let e; try { e = await pedir('estadoCorreoGastos', {}); } catch (x) { $('#modalCuerpo').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    let e; try { e = await pedir('estadoCorreoGastos', {}); } catch (x) { ($('#modalCuerpo') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     const fh = s => s ? new Date(s).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }) : 'nunca';
-    $('#modalCuerpo').innerHTML = `<p>${e.activo ? '🟢 <b>Revisión automática activa</b> (cada hora)' : '⚪ <b>Revisión automática apagada</b> — se activa desde el editor de Apps Script (función <code>activarCorreoGastos</code>).'}</p>
+    ($('#modalCuerpo') || {}).innerHTML = `<p>${e.activo ? '🟢 <b>Revisión automática activa</b> (cada hora)' : '⚪ <b>Revisión automática apagada</b> — se activa desde el editor de Apps Script (función <code>activarCorreoGastos</code>).'}</p>
       <p class="muted">Correo que se revisa: <b>${esc(e.correo)}</b> · facturas desde ${esc(e.desde || 'el día 1 del mes')} · última revisión: ${esc(fh(e.ultima))}</p>
       ${e.gmail ? '' : '<p class="error">Falta habilitar el servicio Gmail en el proyecto.</p>'}
       <details style="margin:8px 0"><summary><b>Cómo mandar aquí las facturas de otro correo</b> (p. ej. manolocaaf@gmail.com)</summary><ol class="peq" style="margin:6px 0 0 18px;line-height:1.5">
@@ -5416,7 +5417,7 @@ const App = (() => {
     const h = hoyISO();
     if (!S.fsuc) S.fsuc = { desde: h.slice(0, 8) + '01', hasta: h, hastaHoy: h };
     alDia(S.fsuc);
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Desde<input type="date" id="sDesde" value="${S.fsuc.desde}"></label><label>Hasta<input type="date" id="sHasta" value="${S.fsuc.hasta}"></label>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Desde<input type="date" id="sDesde" value="${S.fsuc.desde}"></label><label>Hasta<input type="date" id="sHasta" value="${S.fsuc.hasta}"></label>
       <button class="btn primario fijo" onclick="App.cargarSucursales()">Actualizar</button><button class="btn fijo" onclick="App.verGestiones()">👥 Cambio de encargado</button>
       <button class="btn fijo" onclick="App.sucElegir('liq')">📦 Liquidación de consignación</button><button class="btn fijo" onclick="App.limitesReporte()">🛡️ Compras por volumen</button></div></div><div class="espacio"></div><div id="sRes"><div class="vacio">Cargando…</div></div>`;
     agregarMesAnio('sDesde', 'sHasta', cargarSucursales);
@@ -5424,8 +5425,8 @@ const App = (() => {
   };
   async function cargarSucursales() {
     S.fsuc = marcarHoy({ desde: $('#sDesde').value, hasta: $('#sHasta').value });
-    $('#sRes').innerHTML = '<div class="vacio">Calculando…</div>';
-    try { S.datSuc = await pedir('sucursalesResumen', S.fsuc); } catch (e) { $('#sRes').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    ($('#sRes') || {}).innerHTML = '<div class="vacio">Calculando…</div>';
+    try { S.datSuc = await pedir('sucursalesResumen', S.fsuc); } catch (e) { ($('#sRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     pintarSucursales();
   }
   /* ---------- ➕ ALTA / ⚙️ CONFIGURACIÓN DE SUCURSAL, 📦 LIQUIDACIÓN DE CONSIGNACIÓN Y 🛡️ COMPRAS POR VOLUMEN ---------- */
@@ -5437,9 +5438,9 @@ const App = (() => {
   function sucElegido(acc) { const id = $('#seSuc').value; cerrarModal(); if (acc === 'liq') liquidacion(id); else sucForm(id); }
   async function sucForm(id) {
     modal(id ? '⚙️ Configurar sucursal' : '➕ Nueva sucursal', '<div class="vacio">Cargando…</div>');
-    let r; try { r = S.sucCfg = await pedir('sucursalCfg', { suc: id || '' }); } catch (e) { $('#modalCuerpo').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    let r; try { r = S.sucCfg = await pedir('sucursalCfg', { suc: id || '' }); } catch (e) { ($('#modalCuerpo') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     const s = r.suc || {}, L = r.limites; S.limProd = (L.productos || []).slice();
-    $('#modalCuerpo').innerHTML = `${id ? `<p class="muted peq">Series: notas <b>${esc(s.serie)}</b> · traspasos <b>${esc(s.trasp)}</b> · órdenes de compra <b>${esc(s.oc)}</b> (no se cambian porque ya tienen folios).</p>` : '<p class="muted peq">Con la clave se arman solas sus series de notas, cotizaciones, traspasos, ajustes, mermas y órdenes de compra; sus folios empiezan en 1.</p>'}
+    ($('#modalCuerpo') || {}).innerHTML = `${id ? `<p class="muted peq">Series: notas <b>${esc(s.serie)}</b> · traspasos <b>${esc(s.trasp)}</b> · órdenes de compra <b>${esc(s.oc)}</b> (no se cambian porque ya tienen folios).</p>` : '<p class="muted peq">Con la clave se arman solas sus series de notas, cotizaciones, traspasos, ajustes, mermas y órdenes de compra; sus folios empiezan en 1.</p>'}
       <div class="rejilla"><label>Nombre<input id="sfNom" value="${esc(s.nombre || '')}" placeholder="p. ej. AGL-Candelaria"></label>
         ${id ? '' : '<label>Clave (serie de sus notas)<input id="sfClave" maxlength="8" style="text-transform:uppercase" placeholder="p. ej. AGC"></label><label>Nombre corto (para traspasos y compras)<input id="sfCorto" maxlength="10" placeholder="p. ej. Cand"></label>'}
         <label>Tipo de operación<select id="sfTipo">${opts(r.tipos, s.tipo && r.tipos.indexOf(s.tipo) >= 0 ? s.tipo : /consig/i.test(s.tipo || '') ? 'Ventas a Consignación' : 'Sucursal')}</select></label>
@@ -5478,9 +5479,9 @@ const App = (() => {
   }
   async function liquidacion(suc) {
     const h = hoyISO(), f = S.fliq = S.fliq || { desde: h.slice(0, 8) + '01', hasta: h }; if (suc) f.suc = suc;
-    $('#sRes').innerHTML = '<div class="vacio">Calculando…</div>';
-    let r; try { r = S.liq = await pedir('liquidacionConsig', f); } catch (e) { $('#sRes').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
-    $('#sRes').innerHTML = `<div class="tarjeta"><h3 style="margin:0 0 8px">📦 Liquidación de consignación · ${esc(r.nombre)}</h3><div class="fila" style="align-items:flex-end">
+    ($('#sRes') || {}).innerHTML = '<div class="vacio">Calculando…</div>';
+    let r; try { r = S.liq = await pedir('liquidacionConsig', f); } catch (e) { ($('#sRes') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#sRes') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin:0 0 8px">📦 Liquidación de consignación · ${esc(r.nombre)}</h3><div class="fila" style="align-items:flex-end">
         <label>Desde<input type="date" id="lqD" value="${f.desde}"></label><label>Hasta<input type="date" id="lqH" value="${f.hasta}"></label><button class="btn primario fijo" onclick="App.liqVer()">Ver</button><button class="btn fijo" onclick="window.print()">🖨️ Imprimir</button></div>
         <p class="muted peq">Lo que vendió la sucursal de tus productos del ${esc(r.desde)} al ${esc(r.hasta)}, a su lista <b>${esc(r.lista)}</b> (lo que te debe), y el inventario tuyo que sigue allá.</p></div>
       <div class="kpis"><div class="kpi"><small>Te debe (a su lista)</small><b class="ok-txt">${$$(r.adeudo)}</b><span>${nf(r.piezas)} piezas · ${nf(r.notas)} notas</span></div>
@@ -5492,10 +5493,10 @@ const App = (() => {
   function liqVer() { S.fliq = Object.assign(S.fliq || {}, { desde: $('#lqD').value, hasta: $('#lqH').value }); liquidacion(); }
   async function limitesReporte() {
     const h = hoyISO(), f = S.flim = S.flim || { desde: h.slice(0, 8) + '01', hasta: h, suc: '' };
-    $('#sRes').innerHTML = '<div class="vacio">Cargando…</div>';
-    let r; try { r = await pedir('limitesVolumen', f); } catch (e) { $('#sRes').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#sRes') || {}).innerHTML = '<div class="vacio">Cargando…</div>';
+    let r; try { r = await pedir('limitesVolumen', f); } catch (e) { ($('#sRes') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     const RS = { Bloqueado: 'mal', Autorizado: 'av', 'Sin conexión': '' };
-    $('#sRes').innerHTML = `<div class="tarjeta"><h3 style="margin:0 0 8px">🛡️ Compras arriba del límite</h3><div class="fila" style="align-items:flex-end">
+    ($('#sRes') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin:0 0 8px">🛡️ Compras arriba del límite</h3><div class="fila" style="align-items:flex-end">
         <label>Sucursal<select id="lmS">${opts(D().sucursales || [], f.suc || '', 'Todas')}</select></label><label>Desde<input type="date" id="lmD" value="${f.desde}"></label><label>Hasta<input type="date" id="lmH" value="${f.hasta}"></label><button class="btn primario fijo" onclick="App.limVer()">Ver</button></div>
         <p class="muted peq">Cada vez que alguien quiso llevar más de lo permitido: si se detuvo, si el vendedor continuó (con su motivo) o si fue una venta sin conexión.</p></div>
       <div class="tarjeta">${tabla([{ t: 'Fecha', h: x => esc(x.fecha) + `<br><small class="muted">${esc(sucNom(x.suc))}</small>` }, { t: 'Cliente', h: x => `<b>${esc(x.cliente)}</b><br><small class="muted">${x.socio === 'SI' ? 'socio' : x.socio === 'Público' ? 'público en general' : 'no socio'}</small>` },
@@ -5647,7 +5648,7 @@ const App = (() => {
     if (!confirm('¿Quitar esta firma del convenio?')) return;
     try { const x = await pedir('firmaConvenio', { suc: S.conv.suc.id, rol: rol, quitar: true }); S.conv.firmas = x.firmas; const el = $('#cvFirmas'); if (el) el.innerHTML = convFirmasHtml(); convRefrescar(x.estado); toast('✔ Firma quitada'); } catch (e) {}
   }
-  function convRefrescar(est) { if (S.conv) S.conv.estado = est; if ($('#cvFirm')) $('#cvFirm').checked = /Vigente|Por vencer|Vencido/.test(est.estado || ''); if ($('#cvEst')) $('#cvEst').innerHTML = convEtq(est) + (convVenceTxt(est) ? ` <small class="muted">${esc(convVenceTxt(est))}</small>` : ''); if (S.convEst && S.conv) { S.convEst[S.conv.suc.id] = Object.assign({}, S.convEst[S.conv.suc.id] || {}, est); convMapa(Object.values(S.convEst)); } LS.del('convres_' + (U().id || '')); S.convRes = null; resumenConvenios(); }
+  function convRefrescar(est) { if (S.conv) S.conv.estado = est; if ($('#cvFirm')) $('#cvFirm').checked = /Vigente|Por vencer|Vencido/.test(est.estado || ''); if ($('#cvEst')) ($('#cvEst') || {}).innerHTML = convEtq(est) + (convVenceTxt(est) ? ` <small class="muted">${esc(convVenceTxt(est))}</small>` : ''); if (S.convEst && S.conv) { S.convEst[S.conv.suc.id] = Object.assign({}, S.convEst[S.conv.suc.id] || {}, est); convMapa(Object.values(S.convEst)); } LS.del('convres_' + (U().id || '')); S.convRes = null; resumenConvenios(); }
   async function convFirma() {
     const f = $('#cvFirm').checked, fe = $('#cvFecF').value;
     if (f && !fe) return toast('Escribe la fecha en que se firmó', true);
@@ -5744,8 +5745,8 @@ const App = (() => {
   function cierreSuc(id) { S.cierreSuc = id; cerrarModal(); ir('cierresuc'); }
   V.cierresuc = async () => {
     const id = S.cierreSuc; if (!id) return ir('config');
-    $('#vista').innerHTML = '<div class="vacio">Revisando la sucursal…</div>';
-    let r; try { r = S.cierreRes = await pedir('cierreSucursal', { suc: id }); } catch (e) { $('#vista').innerHTML = `<div class="vacio">${/desconocida/i.test(e.message || '') ? 'Se activa con el servidor 234.' : esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#vista') || {}).innerHTML = '<div class="vacio">Revisando la sucursal…</div>';
+    let r; try { r = S.cierreRes = await pedir('cierreSucursal', { suc: id }); } catch (e) { ($('#vista') || {}).innerHTML = `<div class="vacio">${/desconocida/i.test(e.message || '') ? 'Se activa con el servidor 234.' : esc(e.message || 'Requiere conexión')}</div>`; return; }
     const cerrada = r.cierre && r.cierre.estado === 'Cerrada', ic = x => x.ok === true ? '✅' : x.ok === false ? '⚠️' : 'ℹ️';
     const guia = `<details class="tarjeta cierre-guia" ${cerrada ? '' : 'open'}><summary><b>📖 Guía del cierre: cómo cerrar una relación comercial con una sucursal</b></summary>
       <ol>
@@ -5772,7 +5773,7 @@ const App = (() => {
         <label>Acuerdos y observaciones (salen en el acta)<textarea id="csNot" rows="3" placeholder="Fechas de pago, mercancía entregada, compromisos…"></textarea></label>
         ${(r.items.find(x => x.clave === 'existencia') || {}).ok === false ? '<label class="check"><input type="checkbox" id="csFor"> Cerrar aunque quede existencia en la sucursal</label>' : ''}
         <div class="acciones" style="justify-content:flex-start"><button class="btn peligro" onclick="App.cerrarSucursal()">🔚 Cerrar sucursal</button></div></div>`;
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><h2 style="margin:0;flex:1">🔚 Cierre de ${esc(r.nombre)}</h2><button class="btn fijo" onclick="App.ir('config')">← Configuración</button></div>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><h2 style="margin:0;flex:1">🔚 Cierre de ${esc(r.nombre)}</h2><button class="btn fijo" onclick="App.ir('config')">← Configuración</button></div>
         <p class="muted" style="margin:6px 0 0">${esc(r.tipo || 'Sucursal')}${cerrada ? ' · <b class="error">Cerrada</b>' : r.pendientes ? ' · ' + r.pendientes + ' pendiente' + (r.pendientes === 1 ? '' : 's') : ' · lista para cerrar'}</p></div>
       ${guia}<div class="tarjeta"><h3>✅ Lista de revisión</h3>${lista}${cerrada ? '<p class="muted peq">Así estaban los pendientes hoy; el acta guarda cómo quedaron al momento del cierre.</p>' : '<p class="muted peq">Cuando resuelvas algo, vuelve a esta pantalla y se actualiza sola.</p>'}</div>${pie}`;
   };
@@ -5806,13 +5807,13 @@ const App = (() => {
   }
   V.revacunas = async () => {
     const f = S.fvac = S.fvac || { suc: U().todasSucursales ? '' : U().sucursal, ver: 'semana' };
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila" style="align-items:flex-end">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila" style="align-items:flex-end">
         ${U().todasSucursales ? `<label>Sucursal<select id="vcSuc" onchange="App.vacFiltro()"><option value="">Todas</option>${optsSuc(f.suc)}</select></label>` : ''}
         <label>Mostrar<select id="vcVer" onchange="App.vacFiltro()"><option value="semana" ${f.ver === 'semana' ? 'selected' : ''}>Esta semana (por avisar)</option><option value="proximos" ${f.ver === 'proximos' ? 'selected' : ''}>Próximas 4 semanas</option><option value="protegidos" ${f.ver === 'protegidos' ? 'selected' : ''}>Ganado protegido</option><option value="vencidos" ${f.ver === 'vencidos' ? 'selected' : ''}>Vencidos (sin revacunar)</option><option value="avisados" ${f.ver === 'avisados' ? 'selected' : ''}>Ya avisados</option></select></label>
         ${puede('dueno') ? '<button class="btn fijo" onclick="App.vacReglas()">⚙️ Esquemas de vacunas</button>' : ''}</div>
         <p class="muted peq">Cada venta de una vacuna genera sola sus avisos: <b>30 y 15 días</b> antes de la revacunación (el refuerzo de 21 días, 7 días antes) y <b>cada 2 meses</b> para vacunar a las crías nacidas. Si el cliente vuelve a comprar la vacuna, el ciclo empieza de nuevo.</p></div>
       <div class="espacio"></div><div id="vcRes"><div class="vacio">Calculando…</div></div>`;
-    let r; try { r = S.vac = await pedir('revacunaciones', { sucursal: f.suc }); } catch (e) { $('#vcRes').innerHTML = `<div class="vacio">${/desconocida/i.test(e.message || '') ? 'Se activa con el servidor 233.' : esc(e.message || 'Requiere conexión')}</div>`; return; }
+    let r; try { r = S.vac = await pedir('revacunaciones', { sucursal: f.suc }); } catch (e) { ($('#vcRes') || {}).innerHTML = `<div class="vacio">${/desconocida/i.test(e.message || '') ? 'Se activa con el servidor 233.' : esc(e.message || 'Requiere conexión')}</div>`; return; }
     vacPintar();
   };
   function vacFiltro() { S.fvac = { suc: $('#vcSuc') ? $('#vcSuc').value : S.fvac.suc, ver: $('#vcVer').value }; V.revacunas(); }
@@ -5823,7 +5824,7 @@ const App = (() => {
     S.vacLista = l;
     const kp = (v, tit, n, sub, cls) => `<div class="kpi kpi-clic ${ver === v ? 'kpi-activo' : ''}" onclick="App.vacVer('${v}')" title="Ver la lista"><small>${tit}</small><b class="${cls || ''}">${nf(n)}</b><span>${sub}</span></div>`;
     const TIT = { semana: '📣 Por avisar esta semana', proximos: '🗓️ Próximas 4 semanas', protegidos: '🛡️ Ganado protegido (al día)', vencidos: '⚠️ Vencidos sin revacunar', avisados: '✔ Ya avisados' };
-    $('#vcRes').innerHTML = `<div class="kpis">${kp('semana', 'Por avisar esta semana', t.semana, 'ganaderos')}${kp('proximos', 'Próximas 4 semanas', t.proximos, 'avisos')}
+    ($('#vcRes') || {}).innerHTML = `<div class="kpis">${kp('semana', 'Por avisar esta semana', t.semana, 'ganaderos')}${kp('proximos', 'Próximas 4 semanas', t.proximos, 'avisos')}
         ${kp('protegidos', 'Ganado protegido', t.protegidos, 'clientes × vacuna al día')}${kp('vencidos', 'Vencidos', t.vencidos, 'sin revacunar (90 días)', t.vencidos ? 'error' : '')}</div>
       <div class="tarjeta" id="vcLista"><h3 style="margin-top:0">${TIT[ver] || ''} <small class="muted" style="font-weight:400">· ${nf(l.length)}</small></h3>${l.length ? l.map((x, i) => `<div class="vac-fila">
           <div class="vac-inf"><b>${esc(x.nombre)}</b>${x.rancho ? ` <small class="muted">· ${esc(x.rancho)}</small>` : ''}<br>
@@ -5864,9 +5865,9 @@ const App = (() => {
   /* ---------- 🤝 ASOCIACIÓN: productos de terceros (catálogo, entradas, regresos y liquidación) ---------- */
   V.asociacion = () => {
     const A = asocCfgs(), l = Object.keys(A);
-    if (!l.length) { $('#vista').innerHTML = '<div class="vacio">Ninguna sucursal tiene activados los productos de la asociación. Se activan en ⚙️ Configuración › 🏬 Sucursales (toca la sucursal › Configurar sucursal).</div>'; return; }
+    if (!l.length) { ($('#vista') || {}).innerHTML = '<div class="vacio">Ninguna sucursal tiene activados los productos de la asociación. Se activan en ⚙️ Configuración › 🏬 Sucursales (toca la sucursal › Configurar sucursal).</div>'; return; }
     if (l.indexOf(S.asocSuc) < 0) S.asocSuc = l.indexOf(sucTrabajo()) >= 0 ? sucTrabajo() : l.indexOf(U().sucursal) >= 0 ? U().sucursal : l[0];
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila" style="align-items:flex-end">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila" style="align-items:flex-end">
         ${l.length > 1 ? `<label>Sucursal<select id="asSuc" onchange="App.asocSucursal(this.value)">${l.map(k => `<option value="${esc(k)}" ${k === S.asocSuc ? 'selected' : ''}>${esc(sucNom(k))} · ${esc(A[k].nombre)}</option>`).join('')}</select></label>` : ''}
         <button class="btn primario fijo" onclick="App.asocProd()">➕ Producto</button><button class="btn fijo" onclick="App.asocMov('entrada')">📥 Entrada</button>
         <button class="btn fijo" onclick="App.asocMov('salida')">📤 Regreso</button><button class="btn fijo" onclick="App.asocLiq()">🧾 Liquidación</button></div>
@@ -5876,10 +5877,10 @@ const App = (() => {
   };
   function asocSucursal(v) { S.asocSuc = v; V.asociacion(); }
   async function asocCargar() {
-    let r; try { r = S.asoc = await pedir('asociacion', { suc: S.asocSuc }); } catch (e) { if ($('#asRes')) $('#asRes').innerHTML = `<div class="vacio">${/desconocida/i.test(e.message || '') ? 'Se activa con el servidor 232.' : esc(e.message || 'Requiere conexión')}</div>`; return; }
+    let r; try { r = S.asoc = await pedir('asociacion', { suc: S.asocSuc }); } catch (e) { if ($('#asRes')) ($('#asRes') || {}).innerHTML = `<div class="vacio">${/desconocida/i.test(e.message || '') ? 'Se activa con el servidor 232.' : esc(e.message || 'Requiere conexión')}</div>`; return; }
     if (!$('#asRes')) return;
     const act = r.productos.filter(x => x.activo), pz = act.reduce((t, x) => t + Math.max(0, x.exist), 0), val = act.reduce((t, x) => t + Math.max(0, x.exist) * x.precio, 0);
-    $('#asRes').innerHTML = `<div class="kpis"><div class="kpi"><small>Productos</small><b>${nf(act.length)}</b><span>activos</span></div><div class="kpi"><small>Existencia</small><b>${nf(pz)}</b><span>piezas</span></div>
+    ($('#asRes') || {}).innerHTML = `<div class="kpis"><div class="kpi"><small>Productos</small><b>${nf(act.length)}</b><span>activos</span></div><div class="kpi"><small>Existencia</small><b>${nf(pz)}</b><span>piezas</span></div>
         <div class="kpi"><small>Valor a precio de venta</small><b>${$$(val)}</b><span>comisión vigente ${nf(r.cfg.comision)} %</span></div></div>
       <div class="tarjeta"><h3>🤝 Catálogo de ${esc(r.cfg.nombre)}</h3>${tabla([{ t: 'Producto', h: x => `<b>${esc(x.nombre)}</b><br><small class="muted">${esc(x.id)} · ${esc(x.unidad)}${x.activo ? '' : ' · <span class="error">inactivo</span>'}</small>` },
         { t: 'Precio', num: 1, h: x => $$(x.precio) }, { t: 'Existencia', num: 1, h: x => `<b>${nf(x.exist)}</b>` }], r.productos, { clic: 'App.asocProdIdx', vacio: 'Aún no hay productos: agrégalos con ➕ Producto' })}</div>`;
@@ -5917,10 +5918,10 @@ const App = (() => {
   }
   async function asocLiq() {
     const h = hoyISO(), f = S.fasl = S.fasl || { desde: h.slice(0, 8) + '01', hasta: h }; f.suc = S.asocSuc;
-    $('#asRes').innerHTML = '<div class="vacio">Calculando…</div>';
-    let r; try { r = await pedir('liquidacionAsoc', f); } catch (e) { $('#asRes').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#asRes') || {}).innerHTML = '<div class="vacio">Calculando…</div>';
+    let r; try { r = await pedir('liquidacionAsoc', f); } catch (e) { ($('#asRes') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     const t = r.totales;
-    $('#asRes').innerHTML = `<div class="tarjeta"><h3 style="margin:0 0 8px">🧾 Liquidación a ${esc(r.asoc)} · ${esc(r.nombre)}</h3><div class="fila no-imprimir" style="align-items:flex-end">
+    ($('#asRes') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin:0 0 8px">🧾 Liquidación a ${esc(r.asoc)} · ${esc(r.nombre)}</h3><div class="fila no-imprimir" style="align-items:flex-end">
         <label>Desde<input type="date" id="alD" value="${f.desde}"></label><label>Hasta<input type="date" id="alH" value="${f.hasta}"></label><button class="btn primario fijo" onclick="App.asocLiqVer()">Ver</button><button class="btn fijo" onclick="window.print()">🖨️ Imprimir</button><button class="btn fijo" onclick="App.asocCargar()">← Catálogo</button></div>
         <p class="muted peq">Notas del ${esc(r.desde)} al ${esc(r.hasta)}. Se entrega lo <b>cobrado</b> menos tu comisión (el % vigente cuando se vendió); lo que falta por cobrar se entrega cuando el cliente pague.</p></div>
       <div class="kpis"><div class="kpi"><small>Vendido</small><b>${$$(t.importe)}</b><span>${nf(t.piezas)} piezas · ${nf(t.notas)} notas</span></div>
@@ -5936,9 +5937,9 @@ const App = (() => {
   /* ---------- CAMBIO DE ENCARGADO / REAPERTURA (solo el dueño): la sucursal y su histórico siguen; cambia la gestión ---------- */
   async function verGestiones(suc) {
     modal('👥 Cambio de encargado', '<div class="vacio">Cargando…</div>');
-    let r; try { r = await pedir('gestionesSucursal', { suc: suc || S.gestSuc || '' }); } catch (e) { $('#modalCuerpo').innerHTML = `<div class="vacio">${/desconocida/i.test(e.message || '') ? 'Se activa con el servidor 181.' : esc(e.message || 'Requiere conexión')}</div>`; return; }
+    let r; try { r = await pedir('gestionesSucursal', { suc: suc || S.gestSuc || '' }); } catch (e) { ($('#modalCuerpo') || {}).innerHTML = `<div class="vacio">${/desconocida/i.test(e.message || '') ? 'Se activa con el servidor 181.' : esc(e.message || 'Requiere conexión')}</div>`; return; }
     S.gest = r; S.gestSuc = r.suc;
-    if (!r.suc) { $('#modalCuerpo').innerHTML = '<div class="vacio">No hay sucursales además de Matriz.</div>'; return; }
+    if (!r.suc) { ($('#modalCuerpo') || {}).innerHTML = '<div class="vacio">No hay sucursales además de Matriz.</div>'; return; }
     const e = r.estado, h = hoyISO(), act = (r.gestiones || []).find(g => g.estatus === 'Activa'), sucAct = r.sucursales.find(x => x.id === r.suc) || {};
     const usu = e.usuarios.filter(u => u.activo), inact = e.usuarios.filter(u => !u.activo);
     const otros = (r.otrosUsuarios || []).concat(inact.map(u => ({ id: u.id, nombre: u.nombre, suc: r.suc, activo: false })));
@@ -5946,7 +5947,7 @@ const App = (() => {
     if (e.piezas > 0) aviso.push(`Todavía hay <b>${nf(e.piezas)} piezas</b> (${$$(e.inventario)}) en la sucursal: quedan a cargo del nuevo gerente. Si no, regrésalas a Matriz con un traspaso antes del cambio.`);
     if (e.negativos) aviso.push(`${nf(e.negativos)} renglones de inventario en negativo: conviene ajustarlos antes.`);
     if (e.conteosAbiertos) aviso.push(`${nf(e.conteosAbiertos)} conteo(s) de inventario abiertos.`);
-    $('#modalCuerpo').innerHTML = `
+    ($('#modalCuerpo') || {}).innerHTML = `
       <label>Sucursal<select id="geSuc" onchange="App.verGestiones(this.value)">${r.sucursales.map(x => `<option value="${esc(x.id)}" ${x.id === r.suc ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>
       <p class="muted peq">La sucursal sigue siendo la misma (mismo histórico y mismos folios). Lo que cambia es la <b>gestión</b>: el nuevo personal ve sus ventas, cobros y tablero <b>desde cero</b>, a partir de la fecha de inicio. La <b>cartera pendiente</b> de la gestión anterior la cobra el nuevo gerente (la puede cobrar y facturar, pero no modificar esas notas). Tú sigues viendo todo.</p>
       <div class="kpis">
@@ -6002,7 +6003,7 @@ const App = (() => {
     S.charts.forEach(c => c.destroy()); S.charts = [];
     S.lista = L;
     const kpi = (t, v, s, dg, ex) => `<div class="kpi${dg ? ' clic' : ''}"${dg ? ` onclick="App.desglose('${dg}',${esc(JSON.stringify(Object.assign({ sucursal: '', claves: null, desde: S.fsuc.desde, hasta: S.fsuc.hasta, valLista: S.datSuc.valuacion === 'lista' ? 1 : 0 }, ex || {})))})" title="Ver el desglose"` : ''}><small>${t}</small><b>${v}</b><span>${s || ''}</span></div>`;
-    $('#sRes').innerHTML = `<div class="kpis">
+    ($('#sRes') || {}).innerHTML = `<div class="kpis">
       ${kpi('Ventas netas', $$(T.ventas), nf(T.notas) + ' notas · ' + r.periodo.dias + ' días', 'ventas')}
       ${kpi('Utilidad bruta', $$(T.utilidadBruta), 'margen ' + pctTxt(T.margenBruto), 'utilidad')}
       ${kpi('Contribución de sucursales', $$(T.contribucion), 'después de mermas, gastos y depreciación')}
@@ -6056,7 +6057,7 @@ const App = (() => {
   /* ---------- COBRANZA ---------- */
   V.cobranza = (barra) => {
     const h = hoyISO(), ini = h.slice(0, 8) + '01';
-    $('#vista').innerHTML = (barra || '') + `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = (barra || '') + `<div class="tarjeta"><div class="fila">
       <label>Desde<input type="date" id="cDesde" value="${ini}"></label><label>Hasta<input type="date" id="cHasta" value="${h}"></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="cSuc">${optsSuc('', false, 'Todas')}</select></label>` : ''}
       <label>Forma de pago<select id="cForma">${opts((D().catalogos || {}).formasPago || [], '', 'Todas')}</select></label>
@@ -6080,7 +6081,7 @@ const App = (() => {
       const lb = !kfB ? l : kfB === 'fac' ? l.filter(x => !x.nc && x.porReportar === 0) : kfB === 'pend' ? l.filter(x => x.porReportar > 0) : kfB === 'nc' ? l.filter(x => x.nc) : kfB === 'ppd' ? l.filter(x => /PPD/.test(x.metodoFac || '')) : l.filter(x => 'f:' + (x.forma || 'Sin forma') === kfB);
       S.lista = lb;
       const fac = l.reduce((a, x) => a + (x.montoFac || 0), 0), pend = l.reduce((a, x) => a + (x.porReportar || 0), 0), sinM = l.filter(x => x.montoFac === null), ppd = l.filter(x => /PPD/.test(x.metodoFac || '')), ncs = l.filter(x => x.nc), ncT = ncs.reduce((a, x) => a + x.monto, 0);
-      $('#lCob').innerHTML = `<div class="kpis"><div class="${kcB('')}"><small>Total cobrado</small><b>${$$(tot)}</b><span>${l.length} ${l.length === 1 ? 'cobro' : 'cobros'}</span></div>
+      ($('#lCob') || {}).innerHTML = `<div class="kpis"><div class="${kcB('')}"><small>Total cobrado</small><b>${$$(tot)}</b><span>${l.length} ${l.length === 1 ? 'cobro' : 'cobros'}</span></div>
         <div class="${kcB('fac')}" style="border-color:var(--ok)"><small>✔ Ya facturado</small><b>${$$(fac)}</b><span>${tot - ncT ? (fac / (tot - ncT) * 100).toFixed(1) + '% de lo cobrado (sin N/C)' : ''}</span></div>
         <div class="${kcB('pend')}" style="border-color:#c9473d"><small>⚠️ Por reportar (sin factura)</small><b>${$$(pend)}</b><span>${nf(l.filter(x => x.porReportar > 0).length)} cobros${sinM.length ? ' · ' + sinM.length + ' en parte sin montos (revisar)' : ''}</span></div>
         ${ncs.length ? `<div class="${kcB('nc')}"><small>Notas de crédito</small><b>${$$(ncT)}</b><span>${ncs.length} · no son ingreso, no se facturan</span></div>` : ''}
@@ -6095,7 +6096,7 @@ const App = (() => {
         { t: '📎', h: x => x.adj ? `<span title="${x.adj} comprobante(s)">📎${x.adj > 1 ? x.adj : ''}</span>` : '<span class="muted" title="Sin comprobante">—</span>' },
         { t: 'Nota del cobro', cls: 'ocultar-movil', k: 'nota' }
       ], lb, { clic: 'App.abrirCobro', vacio: 'No hay cobros en ese periodo' });
-    } catch (e) { if ($('#lCob')) $('#lCob').innerHTML = '<div class="vacio">Consultar cobros requiere conexión.</div>'; }
+    } catch (e) { if ($('#lCob')) ($('#lCob') || {}).innerHTML = '<div class="vacio">Consultar cobros requiere conexión.</div>'; }
   }
   /** Excel de cobros con su facturación (para el contador / cierre fiscal del mes). */
   async function excelCobros() {
@@ -6239,7 +6240,7 @@ const App = (() => {
     const suma = sel.reduce((a, x) => a + x.porReportar, 0), notas = new Set(sel.map(x => x.idVenta)).size;
     const total = ex ? ex.total : fac === '' && $('#glTot').value ? +$('#glTot').value : null, previo = ex ? ex.asignado : 0;
     const dif = total === null ? null : total - previo - suma;
-    $('#glRes').innerHTML = sel.length ? `${sel.length} cobro(s) de ${notas} nota(s) · seleccionado <b>${$$(suma)}</b>${previo ? ' · ya ligado antes ' + $$(previo) : ''}${total !== null ? ` · factura ${$$(total)} → diferencia <b class="${Math.abs(dif) > 1 ? 'txt-mal' : ''}">${$$(dif)}</b> ${Math.abs(dif) <= 1 ? '✔ cuadra' : dif > 0 ? '(la factura ampara más de lo marcado)' : '(marcaste más de lo que ampara la factura)'}` : ''}` : '<span class="muted">Marca los cobros que ampara la factura.</span>';
+    ($('#glRes') || {}).innerHTML = sel.length ? `${sel.length} cobro(s) de ${notas} nota(s) · seleccionado <b>${$$(suma)}</b>${previo ? ' · ya ligado antes ' + $$(previo) : ''}${total !== null ? ` · factura ${$$(total)} → diferencia <b class="${Math.abs(dif) > 1 ? 'txt-mal' : ''}">${$$(dif)}</b> ${Math.abs(dif) <= 1 ? '✔ cuadra' : dif > 0 ? '(la factura ampara más de lo marcado)' : '(marcaste más de lo que ampara la factura)'}` : ''}` : '<span class="muted">Marca los cobros que ampara la factura.</span>';
   }
   function glMarcar(si) { document.querySelectorAll('.gl-c').forEach(el => { if (!si || el.style.display !== 'none') el.querySelector('.glChk').checked = !!si; }); glSuma(); }
   async function glGuardar() {
@@ -6342,7 +6343,7 @@ const App = (() => {
     tab = tab || 'lista';
     if (tab === 'pagos' && !puede('pagos_proveedor')) tab = 'lista';
     S.tabCompras = tab;
-    $('#vista').innerHTML = `<div class="pestanas"><button class="${tab === 'lista' ? 'activo' : ''}" onclick="App.vistaCompras('lista')">Órdenes de compra</button>
+    ($('#vista') || {}).innerHTML = `<div class="pestanas"><button class="${tab === 'lista' ? 'activo' : ''}" onclick="App.vistaCompras('lista')">Órdenes de compra</button>
       ${puede('pagos_proveedor') ? `<button class="${tab === 'pagos' ? 'activo' : ''}" onclick="App.vistaCompras('pagos')">💳 Pagos a proveedores</button>` : ''}
       ${verBandejaCfdi() ? `<button class="${tab === 'cfdi' ? 'activo' : ''}" onclick="App.vistaCompras('cfdi')">🧾 Facturas de proveedores<span id="cfdiN"></span></button>` : ''}
       <button class="${tab === 'nueva' ? 'activo' : ''}" onclick="App.vistaCompras('nueva')">${S.oc && S.oc.editId ? '✏️ Editando ' + esc(S.oc.folio) : '+ Nueva orden'}</button></div>${tab === 'cfdi' ? '' : barraComprob()}<div id="cCont"></div>`;
@@ -6356,8 +6357,8 @@ const App = (() => {
     try { const r = await pedir('comprasCfdi', {}); S.cfdiCompras = r; const el = $('#cfdiN'); if (el) el.innerHTML = r.pendientes.length ? ` <span class="etq" style="background:var(--aviso-fuerte);color:#fff">${r.pendientes.length}</span>` : ''; } catch (e) {}
   }
   async function bandejaCfdi() {
-    $('#cCont').innerHTML = '<div class="vacio">Cargando…</div>';
-    let r; try { r = S.cfdiCompras = await pedir('comprasCfdi', {}); } catch (e) { if ($('#cCont')) $('#cCont').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    ($('#cCont') || {}).innerHTML = '<div class="vacio">Cargando…</div>';
+    let r; try { r = S.cfdiCompras = await pedir('comprasCfdi', {}); } catch (e) { if ($('#cCont')) ($('#cCont') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     if (!$('#cCont')) return;
     const el = $('#cfdiN'); if (el) el.innerHTML = r.pendientes.length ? ` <span class="etq" style="background:var(--aviso-fuerte);color:#fff">${r.pendientes.length}</span>` : '';
     const optsSug = x => x.sugeridas.map(o => `<option value="${esc(o.id)}">${o.igual ? '✓ ' : ''}${esc(o.folio)} · ${esc(o.fecha)} · ${$$(o.total)}${o.saldo !== undefined ? ' · saldo ' + $$(o.saldo) : ''}${o.factura ? ' · fact. ' + esc(o.factura) : ''}</option>`).join('');
@@ -6388,7 +6389,7 @@ const App = (() => {
         <button class="btn fijo" onclick="App.verPdfCfdi('${esc(x.uuid)}')">📄 PDF</button>
         ${x.tipo === 'Factura' ? `<button class="btn fijo" onclick="App.ocDesdeCfdi('${esc(x.uuid)}')">➕ Crear orden</button>` : ''}
         <button class="btn fijo" onclick="App.descartarCfdi('${esc(x.uuid)}')">Descartar</button></div></div>`;
-    $('#cCont').innerHTML = `<div class="tarjeta"><div class="fila"><div style="flex:3 1 280px"><b>Facturas, notas de crédito y complementos de pago de proveedores</b><br><small class="muted">Se reconocen por el RFC del catálogo de proveedores. Las claras se ligan solas a su orden (mismo proveedor y mismo total), las notas de crédito con factura relacionada se aplican solas y los complementos de pago (REP) se ligan al pago capturado del mismo monto. Aquí quedan las que necesitan que elijas.${U().rol === 'Administrador' || puede('dueno') ? ' Las que llegan por correo se revisan cada hora (Gastos › ✉️ Correo).' : ''}</small></div>
+    ($('#cCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><div style="flex:3 1 280px"><b>Facturas, notas de crédito y complementos de pago de proveedores</b><br><small class="muted">Se reconocen por el RFC del catálogo de proveedores. Las claras se ligan solas a su orden (mismo proveedor y mismo total), las notas de crédito con factura relacionada se aplican solas y los complementos de pago (REP) se ligan al pago capturado del mismo monto. Aquí quedan las que necesitan que elijas.${U().rol === 'Administrador' || puede('dueno') ? ' Las que llegan por correo se revisan cada hora (Gastos › ✉️ Correo).' : ''}</small></div>
       <button class="btn fijo" onclick="App.formComprobantes()">📥 Subir comprobantes</button>${puede('dueno') ? '<button class="btn fijo" onclick="App.correoGastos()">✉️ Revisar correo</button>' : ''}</div></div>
       <h3 style="margin:12px 0 6px">Por ligar (${r.pendientes.length})</h3>${r.pendientes.length ? r.pendientes.map(tarjeta).join('') : '<div class="vacio">✔ No hay facturas pendientes</div>'}
       <div class="tarjeta"><h3>Últimas ligadas o aplicadas</h3>` + tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Tipo', h: x => `<span class="etq">${esc(x.tipo)}</span>` }, { t: 'Proveedor', h: x => `<b>${esc(x.emisor)}</b><br><small class="muted">${esc(x.folio)}</small>` },
@@ -6492,7 +6493,7 @@ const App = (() => {
   /* ---------- PAGOS A PROVEEDORES (hoja Pago_Proveedor) ---------- */
   function listaPagosProv() {
     const h = hoyISO(), ini = h.slice(0, 8) + '01';
-    $('#cCont').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#cCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
       <label>Desde<input type="date" id="ppDesde" value="${ini}"></label><label>Hasta<input type="date" id="ppHasta" value="${h}"></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="ppSuc">${optsSuc('', false, 'Todas')}</select></label>` : ''}
       <label>Buscar<input id="ppTxt" placeholder="Proveedor, orden o factura"></label>
@@ -6515,7 +6516,7 @@ const App = (() => {
       const tot = pagos.reduce((a, x) => a + x.monto, 0), totNC = ncs.reduce((a, x) => a + x.monto, 0), sinAdj = todos.filter(x => !x.adj).length;
       const prov = {}; pagos.forEach(x => { const k = x.proveedor || 'Sin proveedor'; prov[k] = (prov[k] || 0) + x.monto; });
       const top = Object.keys(prov).sort((a, b) => prov[b] - prov[a]).slice(0, 2);
-      $('#lPP').innerHTML = `<div class="kpis">
+      ($('#lPP') || {}).innerHTML = `<div class="kpis">
         <div class="kpi"><small>Pagado en el periodo</small><b>${$$(tot)}</b><span>${pagos.length} ${pagos.length === 1 ? 'pago' : 'pagos'}</span></div>
         ${ncs.length ? `<div class="kpi"><small>Notas de crédito aplicadas</small><b>${$$(totNC)}</b><span>${ncs.length} ${ncs.length === 1 ? 'nota' : 'notas'}</span></div>` : ''}
         ${top.map(k => `<div class="kpi"><small>${esc(k)}</small><b>${$$(prov[k])}</b><span>${tot > 0 ? Math.round(prov[k] / tot * 100) + ' % de lo pagado' : ''}</span></div>`).join('')}
@@ -6528,7 +6529,7 @@ const App = (() => {
         { t: 'REP', h: x => x.esNC || x.nc ? '' : x.rep ? '<span class="etq ok" title="Complemento de pago ligado">✔ REP</span>' : x.ppd ? '<span class="etq av" title="La factura es PPD: pide al proveedor el complemento de pago">Falta REP</span>' : '' },
         { t: 'Comentarios', cls: 'ocultar-movil', k: 'comentarios' }
       ], l, { clic: 'App.abrirPagoProv', vacio: 'No hay pagos en ese periodo' });
-    } catch (e) { if ($('#lPP')) $('#lPP').innerHTML = '<div class="vacio">Consultar pagos requiere conexión.</div>'; }
+    } catch (e) { if ($('#lPP')) ($('#lPP') || {}).innerHTML = '<div class="vacio">Consultar pagos requiere conexión.</div>'; }
   }
   async function verPagoProv(id) {
     let d; try { d = await pedir('detallePagoProv', { id: id }); } catch (e) { return; }
@@ -6578,7 +6579,7 @@ const App = (() => {
   function listaCompras() {
     const ini = hoyISO().slice(0, 8) + '01';
     const pv = S.comprasProv;   // historial de un proveedor: todas las fechas
-    $('#cCont').innerHTML = (pv ? `<div class="filtro-activo">📦 Mostrando solo las compras a <b>${esc(pv.nombre)}</b><button class="btn chico" onclick="App.quitarFiltroProv()">✕ Quitar filtro</button></div>` : '') +
+    ($('#cCont') || {}).innerHTML = (pv ? `<div class="filtro-activo">📦 Mostrando solo las compras a <b>${esc(pv.nombre)}</b><button class="btn chico" onclick="App.quitarFiltroProv()">✕ Quitar filtro</button></div>` : '') +
       `<div class="tarjeta"><div class="fila"><label>Desde<input type="date" id="oDesde" value="${pv ? '' : ini}"></label><label>Hasta<input type="date" id="oHasta" value="${pv ? '' : hoyISO()}"></label>
       <label>Buscar<input id="oTxt" placeholder="Folio, proveedor o factura"></label><label class="check fijo"><input type="checkbox" id="oPend"> Pendientes (recibir / pagar)</label>
       <button class="btn primario fijo" onclick="App.buscarCompras()">Buscar</button></div></div><div class="espacio"></div><div id="lOC"></div>`;
@@ -6589,7 +6590,7 @@ const App = (() => {
   function quitarFiltroProv() { S.comprasProv = null; V.compras('lista'); }
   async function buscarCompras() {
     const nq = S.qCompras = (S.qCompras || 0) + 1;
-    if ($('#lOC')) $('#lOC').innerHTML = '<div class="vacio">Buscando…</div>';
+    if ($('#lOC')) ($('#lOC') || {}).innerHTML = '<div class="vacio">Buscando…</div>';
     try {
       let l = await pedir('listarCompras', { desde: $('#oDesde').value, hasta: $('#oHasta').value, texto: $('#oTxt').value, pendientes: $('#oPend').checked, idProveedor: S.comprasProv ? S.comprasProv.id : '' });
       if (nq !== S.qCompras || !$('#lOC')) return;
@@ -6603,7 +6604,7 @@ const App = (() => {
       const lc = kfC === 'conf' ? lf : kfC === 'pag' ? lf.filter(x => x.pagado > 0.009) : kfC === 'saldo' ? lf.filter(x => x.saldo > 0.009) : l;
       S.lista = lc;
       const conSal = lf.filter(x => x.saldo > 0.009).length, porRec = l.filter(x => !/^(SI|CANCELADA)$/i.test(String(x.recibido))).length, totSinF = sinF.reduce((a, x) => a + x.total, 0);
-      $('#lOC').innerHTML = `<div class="kpis">
+      ($('#lOC') || {}).innerHTML = `<div class="kpis">
         <div class="${kcC('conf')}"><small>Compras del periodo</small><b>${$$(tot)}</b><span>${lf.length} ${lf.length === 1 ? 'orden con factura' : 'órdenes con factura'}${porRec ? ' · ' + porRec + ' por recibir' : ''}${sinF.length ? `<br>${sinF.length} sin factura (${$$(totSinF)}) no se cuentan` : ''}</span></div>
         <div class="${kcC('pag')}"><small>Pagado de esas compras</small><b>${$$(pag)}</b><span>${tot > 0 ? Math.round(pag / tot * 100) + ' % del total' : '—'}</span></div>
         <div class="${kcC('saldo')}"><small>Por pagar del periodo</small><b>${$$(sal)}</b><span>${conSal} ${conSal === 1 ? 'orden' : 'órdenes'} con saldo</span></div>
@@ -6613,7 +6614,7 @@ const App = (() => {
         { t: 'Recibida', h: x => `<span style="white-space:nowrap"><span class="etq ${String(x.recibido).toUpperCase() === 'SI' ? 'ok' : /CANCELADA/i.test(x.recibido) ? 'mal' : 'av'}">${esc(x.recibido || 'NO')}</span>` +
           (puede('compras') && !/^(SI|CANCELADA)$/i.test(String(x.recibido)) ? ` <button class="btn chico no-imprimir" title="Editar productos, cantidades, precios, lote y caducidad" onclick="event.stopPropagation();App.editarCompraId('${esc(x.id)}')">✏️ Editar</button>` : '') + '</span>' }], lc, { clic: 'App.abrirCompra' });
       totalCxP();
-    } catch (e) { if (nq === S.qCompras && $('#lOC')) $('#lOC').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : 'No se pudo consultar: ' + esc(e.message || '')}</div>`; }
+    } catch (e) { if (nq === S.qCompras && $('#lOC')) ($('#lOC') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : 'No se pudo consultar: ' + esc(e.message || '')}</div>`; }
   }
   /** Cuentas por pagar a proveedores de TODAS las fechas. */
   async function totalCxP() {
@@ -6818,7 +6819,7 @@ const App = (() => {
   function nuevaCompra() {
     if (!S.oc) S.oc = { prov: '', suc: sucTrabajo(), factura: '', fecha: hoyISO(), dias: '', descEsp: 0, descPP: 0, flete: 0, recibido: false, actCosto: true, obs: '', lineas: [], pago: 0 };
     const o = S.oc, cat = D().catalogos, ed = !!o.editId;
-    $('#cCont').innerHTML = (ed ? `<div class="tarjeta" style="border-color:var(--marca);background:var(--marca-suave, #eef7f1)"><div class="fila"><div style="flex:3 1 260px">✏️ Editando la orden <b>${esc(o.folio)}</b> (aún no recibida): cantidades, precios, descuentos y, si ya los tienes por la nota o cotización del proveedor, lote y caducidad. Folio, sucursal, factura y pagos se conservan.</div><button class="btn fijo chico" onclick="App.salirEdicionCompra()">Salir sin guardar</button></div></div>` : '') + (o.cfdi ? `<div class="tarjeta" style="border-color:var(--marca)"><div class="fila"><div style="flex:3 1 260px">🧾 Orden desde la <b>factura ${esc(o.cfdi.factura)}</b> (total ${$$(o.cfdi.total)}). Al guardarla queda ligada con su XML y PDF.
+    ($('#cCont') || {}).innerHTML = (ed ? `<div class="tarjeta" style="border-color:var(--marca);background:var(--marca-suave, #eef7f1)"><div class="fila"><div style="flex:3 1 260px">✏️ Editando la orden <b>${esc(o.folio)}</b> (aún no recibida): cantidades, precios, descuentos y, si ya los tienes por la nota o cotización del proveedor, lote y caducidad. Folio, sucursal, factura y pagos se conservan.</div><button class="btn fijo chico" onclick="App.salirEdicionCompra()">Salir sin guardar</button></div></div>` : '') + (o.cfdi ? `<div class="tarjeta" style="border-color:var(--marca)"><div class="fila"><div style="flex:3 1 260px">🧾 Orden desde la <b>factura ${esc(o.cfdi.factura)}</b> (total ${$$(o.cfdi.total)}). Al guardarla queda ligada con su XML y PDF.
       ${o.cfdi.sin.length ? `<br><b style="color:var(--aviso)">Agrega con el buscador estos productos que no reconocí:</b><ul class="peq" style="margin:4px 0 0 18px">${o.cfdi.sin.map(l => `<li>${esc(l.desc)}${l.noId ? ' <small class="muted">(' + esc(l.noId) + ')</small>' : ''} · ${nf(l.cant)} × ${$$(l.precio)}</li>`).join('')}</ul>` : ''}</div>
       <button class="btn fijo chico" onclick="App.quitarCfdiOc()">Desligar</button></div></div>` : '') + (o.req ? `<div class="tarjeta" style="border-color:var(--aviso);background:var(--aviso-suave)"><div class="fila"><div style="flex:3 1 260px">📑 Faltantes de la <b>requisición ${esc(o.req.folio)}</b>: la orden queda ligada a ella.</div><button class="btn fijo chico" onclick="App.quitarReqOc()">Desligar</button></div></div>` : '') +
       `<div class="tarjeta"><div class="folio-fila"><div class="folio" id="ocFolio"></div></div><div class="rejilla">
@@ -6838,7 +6839,7 @@ const App = (() => {
       <div class="totales" id="ocTot" style="margin-top:12px"></div><div class="acciones">${ed ? '<button class="btn" onclick="App.salirEdicionCompra()">Salir sin guardar</button>' : '<button class="btn peligro" onclick="App.limpiarCompra()">Descartar</button>'}<button class="btn primario" id="ocGuardar" onclick="App.guardarCompra()">💾 ${ed ? 'Guardar cambios' : 'Guardar orden'}</button></div></div>`;
     const bind = (id, k, tipo) => { const el = $(id); el.oninput = el.onchange = e => { o[k] = tipo === 'c' ? e.target.checked : tipo === 'n' ? Number(e.target.value) || 0 : e.target.value; totalesCompra(); }; };
     bind('#ocProv', 'prov'); bind('#ocSuc', 'suc'); bind('#ocFac', 'factura'); bind('#ocNota', 'nota'); bind('#ocFecha', 'fecha'); bind('#ocDias', 'dias'); bind('#ocDE', 'descEsp', 'n'); bind('#ocPP', 'descPP', 'n');
-    if (ed) $('#ocFolio').innerHTML = `<span class="folio-et">Orden de Compra · serie y folio</span><b>${esc(o.folio)}</b><small>editando (el folio no cambia)</small>`;
+    if (ed) ($('#ocFolio') || {}).innerHTML = `<span class="folio-et">Orden de Compra · serie y folio</span><b>${esc(o.folio)}</b><small>editando (el folio no cambia)</small>`;
     else { $('#ocSuc').addEventListener('change', () => mostrarFolio('ocFolio', o.suc, 'Orden de Compra')); mostrarFolio('ocFolio', o.suc, 'Orden de Compra'); }
     bind('#ocFlete', 'flete', 'n'); bind('#ocCosto', 'actCosto', 'c'); bind('#ocObs', 'obs'); bind('#ocEnt', 'entregar');
     if (!ed) { bind('#ocPago', 'pago', 'n'); $('#ocRec').onchange = e => { o.recibido = e.target.checked; pintarLineasCompra(); }; }
@@ -6868,7 +6869,7 @@ const App = (() => {
       r.querySelector('[data-imp]').textContent = $$(s - d);
     });
     const dE = sub * de, dP = (sub - dE) * pp, tot = sub - dE - dP + iva + (o.flete || 0);
-    $('#ocTot').innerHTML = `<div><span>Subtotal</span><span>${$$(sub)}</span></div>${dE ? `<div><span>Desc. especial</span><span>−${$$(dE)}</span></div>` : ''}${dP ? `<div><span>Pronto pago</span><span>−${$$(dP)}</span></div>` : ''}<div><span>IVA</span><span>${$$(iva)}</span></div><div class="gran"><span>Total</span><span>${$$(tot)}</span></div>`;
+    ($('#ocTot') || {}).innerHTML = `<div><span>Subtotal</span><span>${$$(sub)}</span></div>${dE ? `<div><span>Desc. especial</span><span>−${$$(dE)}</span></div>` : ''}${dP ? `<div><span>Pronto pago</span><span>−${$$(dP)}</span></div>` : ''}<div><span>IVA</span><span>${$$(iva)}</span></div><div class="gran"><span>Total</span><span>${$$(tot)}</span></div>`;
   }
   function limpiarCompra() { if (confirm('¿Descartar la orden?')) { S.oc = null; nuevaCompra(); } }
   function salirEdicionCompra() { const id = S.oc && S.oc.editId; if (S.oc && !confirm('¿Salir sin guardar los cambios?')) return; S.oc = null; V.compras('lista'); if (id) verCompra(id); }
@@ -6907,7 +6908,7 @@ const App = (() => {
     const h = hoyISO();
     if (!S.fan) S.fan = { desde: h.slice(0, 4) + '-01-01', hasta: h, prov: '', cat: '', texto: '', suc: '', solo: false, tab: 'prod', orden: 'importe' };
     const f = S.fan, cats = [...new Set((D().productos || []).map(p => p.categoria || 'Sin categoría'))].sort().map(c => ({ id: c, nombre: c }));
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
       <label>Desde<input type="date" id="anDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="anHasta" value="${f.hasta}"></label>
       <label>Proveedor<select id="anProv">${opts((D().proveedores || []).slice().sort((a, b) => String(a.nombre).localeCompare(b.nombre)), f.prov, 'Todos')}</select></label>
       <label>Categoría<select id="anCat">${opts(cats, f.cat, 'Todas')}</select></label>
@@ -6924,9 +6925,9 @@ const App = (() => {
   async function cargarAnCompras() {
     const f = S.fan; f.desde = $('#anDesde').value; f.hasta = $('#anHasta').value; f.prov = $('#anProv').value; f.cat = $('#anCat').value; f.texto = $('#anTxt').value.trim();
     f.suc = $('#anSuc') ? $('#anSuc').value : ''; f.solo = $('#anSolo').checked;
-    const nq = S.qAn = (S.qAn || 0) + 1; $('#anRes').innerHTML = '<div class="vacio">Calculando…</div>';
+    const nq = S.qAn = (S.qAn || 0) + 1; ($('#anRes') || {}).innerHTML = '<div class="vacio">Calculando…</div>';
     let r; try { r = await pedir('analisisCompras', { desde: f.desde, hasta: f.hasta, idProveedor: f.prov, categoria: f.cat, texto: f.texto, sucursal: f.suc, soloFactura: f.solo }); }
-    catch (e) { if (nq === S.qAn && $('#anRes')) $('#anRes').innerHTML = `<div class="vacio">${e.red ? 'El análisis requiere conexión.' : esc(e.message || 'No se pudo calcular')}</div>`; return; }
+    catch (e) { if (nq === S.qAn && $('#anRes')) ($('#anRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'El análisis requiere conexión.' : esc(e.message || 'No se pudo calcular')}</div>`; return; }
     if (nq !== S.qAn || !$('#anRes')) return;
     S.an = r; pintarAnCompras();
   }
@@ -6957,7 +6958,7 @@ const App = (() => {
         .concat([{ t: 'Órdenes', num: 1, h: x => x.ordenes }]), r.meses.slice().reverse(), { vacio: 'No hay compras con esos filtros' });
     }
     const top = r.productos.slice().sort((a, b) => vi ? (b.importe || 0) - (a.importe || 0) : b.piezas - a.piezas).slice(0, 10);
-    $('#anRes').innerHTML = `<div class="kpis">
+    ($('#anRes') || {}).innerHTML = `<div class="kpis">
       ${vi ? `<div class="kpi"><small>Comprado (sin IVA)</small><b>${$$(t.importe)}</b><span>${t.ordenes} ${t.ordenes === 1 ? 'orden' : 'órdenes'}</span></div>` : ''}
       <div class="kpi"><small>Piezas compradas</small><b>${nf(t.piezas)}</b><span>${t.bonif ? '+' + nf(t.bonif) + ' bonificadas' : 'sin bonificaciones'}</span></div>
       <div class="kpi"><small>Productos distintos</small><b>${nf(t.productos)}</b><span>${t.proveedores} ${t.proveedores === 1 ? 'proveedor' : 'proveedores'}</span></div>
@@ -7021,13 +7022,13 @@ const App = (() => {
   V.traspasos = (tab) => {
     tab = tab || S.tabTr || 'lista'; S.tabTr = tab;
     const tb = (id, n) => `<button class="${tab === id ? 'activo' : ''}" onclick="App.vistaTraspasos('${id}')">${n}</button>`;
-    $('#vista').innerHTML = `<div class="pestanas">${tb('lista', 'Traspasos')}${tb('tienda', 'Por tienda')}${tb('nuevo', '+ Nuevo traspaso')}</div><div id="tCont"></div>`;
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${tb('lista', 'Traspasos')}${tb('tienda', 'Por tienda')}${tb('nuevo', '+ Nuevo traspaso')}</div><div id="tCont"></div>`;
     if (tab !== 'nuevo') {
       const h = hoyISO();
       if (!S.ftr) S.ftr = { desde: h.slice(0, 8) + '01', hasta: h, hastaHoy: h, origen: '', destino: '', texto: '', sucursal: '' };
       alDia(S.ftr);
       const f = S.ftr, todas = (D().sucursales || []);
-      $('#tCont').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
+      ($('#tCont') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
         <label>Desde<input type="date" id="ftDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="ftHasta" value="${f.hasta}"></label>
         ${U().todasSucursales ? `<label>Sucursal (origen o destino)<select id="ftSuc">${opts(todas, f.sucursal || '', 'Todas')}</select></label>` : ''}
         <label class="f-origen">📤 Origen (envía)<select id="ftOri">${opts(todas, f.origen, 'Todas')}</select></label><label class="f-destino">📥 Destino (recibe)<select id="ftDes">${opts(todas, f.destino, 'Todas')}</select></label>
@@ -7042,7 +7043,7 @@ const App = (() => {
     }
     if (!S.tr) S.tr = { ori: sucTrabajo(), des: '', recibio: '', com: '', lineas: [], paq: '', guia: '', flete: '', pagaFlete: true, entregado: false };
     const t = S.tr;
-    $('#tCont').innerHTML = (t.req ? `<div class="tarjeta" style="border-color:var(--aviso);background:var(--aviso-suave)"><div class="fila"><div style="flex:3 1 260px">📑 Surtiendo la <b>requisición ${esc(t.req.folio)}</b>: al registrar el traspaso se marca lo surtido.</div><button class="btn fijo chico" onclick="App.quitarReqTr()">Desligar</button></div></div>` : '') +
+    ($('#tCont') || {}).innerHTML = (t.req ? `<div class="tarjeta" style="border-color:var(--aviso);background:var(--aviso-suave)"><div class="fila"><div style="flex:3 1 260px">📑 Surtiendo la <b>requisición ${esc(t.req.folio)}</b>: al registrar el traspaso se marca lo surtido.</div><button class="btn fijo chico" onclick="App.quitarReqTr()">Desligar</button></div></div>` : '') +
       `<div class="tarjeta"><div class="folio-fila"><div class="folio" id="trFolio"></div></div><div class="rejilla"><label>Origen<select id="trOri">${optsSuc(t.ori)}</select></label>
       <label>Destino<select id="trDes">${opts((D().sucursales || []).filter(s => s.id !== t.ori), t.des, 'Selecciona…')}</select></label>
       <label>Recibe<input id="trRec" value="${esc(t.recibio)}"></label><label>Comentarios<input id="trCom" value="${esc(t.com)}"></label>
@@ -7059,7 +7060,7 @@ const App = (() => {
     $('#trDes').onchange = e => { t.des = e.target.value; pintarLineasTr(); }; $('#trRec').oninput = e => t.recibio = e.target.value; $('#trCom').oninput = e => t.com = e.target.value;
     $('#trPaq').onchange = e => t.paq = e.target.value; $('#trGuia').oninput = e => t.guia = e.target.value; if ($('#trFlete')) $('#trFlete').oninput = e => t.flete = e.target.value;
     if ($('#trPagaFlete')) $('#trPagaFlete').onchange = e => t.pagaFlete = e.target.checked;
-    $('#trEntregado').onchange = e => { t.entregado = e.target.checked; $('#trEstTxt').innerHTML = t.entregado ? 'Sale hoy de ' + esc(sucNom(t.ori)) + ' y entra a ' + esc(t.des ? sucNom(t.des) : 'la sucursal destino') + '.' : '🚚 Queda <b>En tránsito</b>: el inventario no se mueve hasta que lo marques <b>Entregado</b> (en ese momento sale del origen y entra al destino).'; $('#trGuardar').innerHTML = t.entregado ? '✅ Registrar y entregar' : '🚚 Registrar (en tránsito)'; };
+    $('#trEntregado').onchange = e => { t.entregado = e.target.checked; ($('#trEstTxt') || {}).innerHTML = t.entregado ? 'Sale hoy de ' + esc(sucNom(t.ori)) + ' y entra a ' + esc(t.des ? sucNom(t.des) : 'la sucursal destino') + '.' : '🚚 Queda <b>En tránsito</b>: el inventario no se mueve hasta que lo marques <b>Entregado</b> (en ese momento sale del origen y entra al destino).'; ($('#trGuardar') || {}).innerHTML = t.entregado ? '✅ Registrar y entregar' : '🚚 Registrar (en tránsito)'; };
     buscador($('#trProd'), { fuente: q => fuenteProductos(t.ori, null, false)(q).filter(x => existencia(x.id, t.ori) > 0), limpiar: true, alElegir: x => { t.lineas.push({ id: x.id, cant: 1, lote: '' }); pintarLineasTr(); } });
     pintarLineasTr();
   };
@@ -7095,8 +7096,8 @@ const App = (() => {
   }
   async function cargarTraspasos() {
     const f = leerFiltrosTr(), nq = S.qTr = (S.qTr || 0) + 1;
-    $('#trRes').innerHTML = '<div class="vacio">Cargando…</div>';
-    let r; try { r = await pedir('reporteTraspasos', f); } catch (e) { if (nq === S.qTr && $('#trRes')) $('#trRes').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : 'No se pudo consultar: ' + esc(e.message || '')}</div>`; return; }
+    ($('#trRes') || {}).innerHTML = '<div class="vacio">Cargando…</div>';
+    let r; try { r = await pedir('reporteTraspasos', f); } catch (e) { if (nq === S.qTr && $('#trRes')) ($('#trRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : 'No se pudo consultar: ' + esc(e.message || '')}</div>`; return; }
     if (nq !== S.qTr) return;
     S.repTr = r;
     pintarTraspasos();
@@ -7112,7 +7113,7 @@ const App = (() => {
       ${verC ? `<div class="kpi"><small>${U().costoLista ? 'A costo de lista' : 'A costo real'}</small><b>${$$(r.totales.costo)}</b><span>${U().costoLista ? 'precio costo de la lista' : 'costo de compra de los lotes'}</span></div>` : ''}
       ${imp && r.totales.flete !== undefined ? `<div class="kpi"><small>Costo de fletes</small><b>${$$(r.totales.flete)}</b><span>${r.totales.sinEnvio ? `<span class="txt-mal">${nf(r.totales.sinEnvio)} sin envío capturado</span>` : 'paquetería de los traspasos'}</span></div>` : ''}</div>`;
     if (S.tabTr === 'tienda') {
-      $('#trRes').innerHTML = tot + `<div class="tarjeta"><h3>Por tienda</h3>` + tabla([{ t: 'Tienda', h: x => `<b>${esc(sucNom(x.suc))}</b>` },
+      ($('#trRes') || {}).innerHTML = tot + `<div class="tarjeta"><h3>Por tienda</h3>` + tabla([{ t: 'Tienda', h: x => `<b>${esc(sucNom(x.suc))}</b>` },
         { t: 'Envió', num: 1, h: x => nf(x.envDocs) }, { t: 'Pzs enviadas', num: 1, h: x => nf(x.envPzs) }].concat(imp ? [{ t: verC ? 'Enviado (costo)' : 'Enviado ($)', num: 1, h: x => $$(verC ? x.envCosto : x.envValor) }] : []).concat([
         { t: 'Recibió', num: 1, h: x => nf(x.recDocs) }, { t: 'Pzs recibidas', num: 1, h: x => nf(x.recPzs) }]).concat(imp ? [{ t: verC ? 'Recibido (costo)' : 'Recibido ($)', num: 1, h: x => $$(verC ? x.recCosto : x.recValor) }] : []),
         r.porTienda) + `</div><div class="tarjeta"><h3>Productos más traspasados</h3>` + tabla([{ t: 'Producto', h: x => `<b>${esc(x.nombre)}</b><br><small class="muted">${esc(x.prod)}</small>` },
@@ -7120,7 +7121,7 @@ const App = (() => {
       return;
     }
     S.lista = r.docs;
-    $('#trRes').innerHTML = tot + tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` },
+    ($('#trRes') || {}).innerHTML = tot + tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` },
       { t: 'Origen', h: x => `<span class="etq origen">${esc(sucNom(x.origen))}</span>` }, { t: 'Destino', h: x => `<span class="etq destino">${esc(sucNom(x.destino))}</span>` }, { t: 'Renglones', num: 1, cls: 'ocultar-movil', h: x => nf(x.renglones) },
       { t: 'Piezas', num: 1, h: x => nf(x.piezas) }].concat(imp ? [{ t: 'Valor', num: 1, h: x => $$(x.valor) }] : []).concat(verC ? [{ t: U().costoLista ? 'Costo lista' : 'Costo real', num: 1, cls: 'ocultar-movil', h: x => $$(x.costo) }] : [])
       .concat([{ t: 'Envío', cls: 'ocultar-movil', h: x => x.envio ? `${esc(x.envio)}${x.guia ? `<br><small class="muted">Guía ${esc(x.guia)}</small>` : ''}` : (x.editable ? '<span class="etq av">Sin capturar</span>' : '<span class="muted">—</span>') }])
@@ -7224,12 +7225,12 @@ const App = (() => {
   /* ---------- 🧾 CORTES QUINCENALES DE SUCURSAL (lo vendido a costo de su lista, para pagarle a Matriz) ---------- */
   const CORTE_ETQ = { 'Por revisar': 'av', Observado: 'mal', Enviado: '', Aprobado: 'av', Parcial: 'av', Pagado: 'ok' };
   V.cortes = async () => {
-    if (!(U().todasSucursales || U().rol === 'Gerente')) { $('#vista').innerHTML = '<div class="vacio">Los cortes quincenales los ven el gerente de cada sucursal, el administrador y el dueño.</div>'; return; }
-    $('#vista').innerHTML = '<div id="crCont"><div class="vacio">Cargando cortes…</div></div>';
-    let r; try { r = await pedir('cortesSucursal', {}); } catch (e) { $('#crCont').innerHTML = `<div class="vacio">${esc(e.red ? 'Requiere conexión.' : e.message)}</div>`; return; }
+    if (!(U().todasSucursales || U().rol === 'Gerente')) { ($('#vista') || {}).innerHTML = '<div class="vacio">Los cortes quincenales los ven el gerente de cada sucursal, el administrador y el dueño.</div>'; return; }
+    ($('#vista') || {}).innerHTML = '<div id="crCont"><div class="vacio">Cargando cortes…</div></div>';
+    let r; try { r = await pedir('cortesSucursal', {}); } catch (e) { ($('#crCont') || {}).innerHTML = `<div class="vacio">${esc(e.red ? 'Requiere conexión.' : e.message)}</div>`; return; }
     S.cortes = r; const adm = r.nivel === 'admin', l = r.cortes;
     const porRev = l.filter(c => c.estado === 'Por revisar' || c.estado === 'Observado'), env = l.filter(c => c.estado === 'Enviado'), porPagar = l.filter(c => ['Aprobado', 'Parcial', 'Enviado'].indexOf(c.estado) >= 0);
-    $('#crCont').innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">🧾 Cortes quincenales de sucursal</h3>
+    ($('#crCont') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">🧾 Cortes quincenales de sucursal</h3>
       <p class="muted" style="margin-top:0">Cada <b>día 15 y último del mes</b> (si cae en fin de semana, el viernes anterior) se arma solo el corte de lo que vendió cada sucursal, a precio de <b>su lista</b>. El gerente lo revisa y lo <b>autoriza</b>; ${adm ? 'tú lo revisas y lo <b>apruebas</b>' : 'Matriz lo aprueba'}; luego se registra el pago con su comprobante.</p>
       <div class="kpis" style="margin:0"><div class="kpi"><small>Próximo corte</small><b>${esc(r.proximo)}</b><span>periodo ${esc(r.periodoActual.desde)} – ${esc(r.periodoActual.hasta)}</span></div>
       <div class="kpi ${porRev.length ? 'mal' : ''}"><small>Por revisar (gerente)</small><b>${porRev.length}</b><span>${$$(porRev.reduce((t, c) => t + c.importe, 0))}</span></div>
@@ -7286,7 +7287,7 @@ const App = (() => {
   }
   async function corteVistaPrevia(suc) {
     const r0 = S.cortes; if (!r0) return; const adm = r0.nivel === 'admin';
-    if (adm && !suc) return modal('👁️ Periodo actual', `<label>Sucursal<select id="cvSuc">${opts(r0.sucursales.map(x => [x.id, x.nombre]))}</select></label><div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.corteVistaPrevia($('#cvSuc').value)">Ver</button></div>`);
+    if (adm && !suc) return modal('👁️ Periodo actual', `<label>Sucursal<select id="cvSuc">${opts(r0.sucursales.map(x => [x.id, x.nombre]))}</select></label><div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.corteVistaPrevia(document.querySelector('#cvSuc').value)">Ver</button></div>`);
     const iso = t => t.split('/').reverse().join('-');
     try { const k = await pedir('generarCorte', { sucursal: suc || U().sucursal, desde: iso(r0.periodoActual.desde), hasta: hoyISO() });
       modal('👁️ ' + k.sucursal + ' · ' + k.desde + ' a ' + k.hasta, `<p>Así va el corte del periodo (aún no se guarda): <b>${$$(k.importe)}</b> · ${nf(k.piezas)} piezas a la lista <b>${esc(k.lista)}</b>.</p>${k.sinCosto.length ? `<p class="aviso-txt">⚠️ Sin precio en la lista: ${esc(k.sinCosto.join(', '))}</p>` : ''}
@@ -7408,7 +7409,7 @@ const App = (() => {
   V.manual = () => {
     const m = manualMio(), u = U();
     const blq = b => b[0] === 'p' ? `<p>${esc(b[1])}</p>` : `<${b[0]} style="padding-left:20px">${b[1].map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join('')}</${b[0]}>`;
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:1"><h3 style="margin:0">📘 Manual de usuario</h3><small class="muted">Tu versión según tu perfil: <b>${esc(u.rolNombre || u.rol)}</b>${u.todasSucursales ? '' : ' · ' + esc(sucNom(u.sucursal))}</small></div>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:1"><h3 style="margin:0">📘 Manual de usuario</h3><small class="muted">Tu versión según tu perfil: <b>${esc(u.rolNombre || u.rol)}</b>${u.todasSucursales ? '' : ' · ' + esc(sucNom(u.sucursal))}</small></div>
         <button class="btn primario fijo" onclick="App.manualPdf()">⬇️ Descargar PDF</button></div>
       <div class="fila" style="flex-wrap:wrap;gap:6px;margin-top:10px">${m.map((s, i) => `<a class="btn chico" href="#man${i}" onclick="event.preventDefault();document.getElementById('man${i}').scrollIntoView({behavior:'smooth'})">${esc(s.t)}</a>`).join('')}</div></div>
       ${m.map((s, i) => `<div class="tarjeta" id="man${i}"><h3 style="margin-top:0">${esc(s.t)}</h3>${s.g.map(x => `<h4 style="margin:14px 0 4px">${esc(x.h)}</h4>${x.b.map(blq).join('')}`).join('')}</div>`).join('')}`;
@@ -7437,14 +7438,14 @@ const App = (() => {
   /* ---------- 📅 ACTIVIDADES DEL DÍA: llamadas, reuniones, visitas, próximos pasos, cobranza y cotizaciones por vencer ---------- */
   const AGE_ICO = { Llamada: '📞', Reunión: '🤝', Visita: '🚗', Tarea: '✅', WhatsApp: '💬', Cobranza: '💵' };
   V.midia = async (usuario) => {
-    $('#vista').innerHTML = '<div id="mdCont"><div class="vacio">Armando tu día…</div></div>';
-    let r; try { r = S.mdia = await pedir('miDia', { usuario: usuario || S.mdUsr || '' }, true); } catch (e) { $('#mdCont').innerHTML = `<div class="vacio">${esc(e.red ? 'Requiere conexión.' : e.message)}</div>`; return; }
+    ($('#vista') || {}).innerHTML = '<div id="mdCont"><div class="vacio">Armando tu día…</div></div>';
+    let r; try { r = S.mdia = await pedir('miDia', { usuario: usuario || S.mdUsr || '' }, true); } catch (e) { ($('#mdCont') || {}).innerHTML = `<div class="vacio">${esc(e.red ? 'Requiere conexión.' : e.message)}</div>`; return; }
     const tel = t => String(t || '').replace(/\D/g, '').slice(-10), acc = (t, extra) => `${tel(t) ? `<a class="btn chico" href="tel:${tel(t)}">📞</a><a class="btn chico" target="_blank" rel="noopener" href="${WA_BASE}52${tel(t)}">💬</a>` : ''}${extra || ''}`;
     const atr = n => n > 0 ? ` <span class="etq mal">${n} día${n === 1 ? '' : 's'} tarde</span>` : '';
     const sec = (ti, n, h) => `<div class="tarjeta"><h3 style="margin-top:0">${ti} <small class="muted" style="font-weight:400">(${n})</small></h3>${n ? h : '<p class="muted peq" style="margin:0">Nada pendiente ✔</p>'}</div>`;
     const fila = (izq, der) => `<div class="fila" style="align-items:center;justify-content:space-between;border-bottom:1px solid var(--borde);padding:8px 0;gap:8px"><div style="flex:1 1 220px;min-width:0">${izq}</div><div style="display:flex;gap:4px;flex:0 0 auto;align-items:center;flex-wrap:nowrap">${der}</div></div>`;
     const pend = r.tareas.filter(t => !t.hecho).length + r.visitas.length + r.pasos.length;
-    $('#mdCont').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:1"><h3 style="margin:0">📅 Actividades del día · ${esc(r.fecha)}</h3><small class="muted">${esc(r.quien.nombre)} · ${pend} pendiente(s)</small></div>
+    ($('#mdCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:1"><h3 style="margin:0">📅 Actividades del día · ${esc(r.fecha)}</h3><small class="muted">${esc(r.quien.nombre)} · ${pend} pendiente(s)</small></div>
         ${r.equipo.length ? `<label class="fijo" style="min-width:200px">Ver el día de<select id="mdUsr">${opts(r.equipo.map(x => [x.id, x.nombre]), r.quien.id)}</select></label>` : ''}
         <button class="btn primario fijo" onclick="App.mdForm()">➕ Nueva actividad</button></div></div>
       ${sec('✅ Mis actividades', r.tareas.length, r.tareas.map(t => fila(`<label class="check" style="align-items:flex-start"><input type="checkbox" ${t.hecho ? 'checked' : ''} onchange="App.mdHecho('${t.id}', this.checked)"> <span style="${t.hecho ? 'text-decoration:line-through;opacity:.6' : ''}">${AGE_ICO[t.tipo] || '•'} <b>${esc(t.titulo)}</b>${t.hora ? ' · ' + esc(t.hora) : ''}${atr(t.atraso)}${t.cliente ? '<br><small class="muted">' + esc(t.cliente) + '</small>' : ''}${t.notas ? '<br><small class="muted">' + esc(t.notas) + '</small>' : ''}${t.asigno ? '<br><small class="muted">asignó ' + esc(t.asigno) + '</small>' : ''}</span></label>`,
@@ -7477,11 +7478,11 @@ const App = (() => {
   /* ---------- 🤝 ACUERDOS DE REUNIÓN (minuta con firmas) — dueño, Administrador y gerentes ---------- */
   const ACU_ETQ = { Borrador: 'av', Firmando: 'av', Firmado: 'ok' };
   V.acuerdos = async () => {
-    if (!(puede('dueno') || U().rol === 'Administrador' || U().rol === 'Gerente')) { $('#vista').innerHTML = '<div class="vacio">Los acuerdos de reunión los ven el dueño, el Administrador y los gerentes de sucursal.</div>'; return; }
-    $('#vista').innerHTML = '<div id="acCont"><div class="vacio">Cargando…</div></div>';
-    let r; try { r = S.acu = await pedir('acuerdos', {}); } catch (e) { $('#acCont').innerHTML = `<div class="vacio">${esc(e.red ? 'Requiere conexión.' : e.message)}</div>`; return; }
+    if (!(puede('dueno') || U().rol === 'Administrador' || U().rol === 'Gerente')) { ($('#vista') || {}).innerHTML = '<div class="vacio">Los acuerdos de reunión los ven el dueño, el Administrador y los gerentes de sucursal.</div>'; return; }
+    ($('#vista') || {}).innerHTML = '<div id="acCont"><div class="vacio">Cargando…</div></div>';
+    let r; try { r = S.acu = await pedir('acuerdos', {}); } catch (e) { ($('#acCont') || {}).innerHTML = `<div class="vacio">${esc(e.red ? 'Requiere conexión.' : e.message)}</div>`; return; }
     const pend = r.acuerdos.reduce((t, a) => t + a.acuerdos.filter(x => x.estado !== 'Cumplido').length, 0);
-    $('#acCont').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><h3 style="margin:0;flex:1">🤝 Acuerdos de reunión</h3><button class="btn primario fijo" onclick="App.acuForm()">➕ Nueva minuta</button></div>
+    ($('#acCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><h3 style="margin:0;flex:1">🤝 Acuerdos de reunión</h3><button class="btn primario fijo" onclick="App.acuForm()">➕ Nueva minuta</button></div>
       <p class="muted peq">Respaldo de lo que se decide en las reuniones con los gerentes: cada participante firma en la pantalla. 🔒 Solo lo ven el dueño, el Administrador y los gerentes de sucursal.</p>
       <div class="kpis" style="margin:0"><div class="kpi"><small>Minutas</small><b>${r.acuerdos.length}</b><span>${r.acuerdos.filter(a => a.estado !== 'Firmado').length} por firmar</span></div><div class="kpi ${pend ? 'mal' : ''}"><small>Acuerdos pendientes de cumplir</small><b>${pend}</b><span>de todas las minutas</span></div></div></div>
       <div class="tarjeta">${tabla([{ t: 'Minuta', h: x => `<b>${esc(x.folio)}</b><br><small class="muted">${esc(x.fecha)}</small>` }, { t: 'Tema', h: x => esc(x.tema) + `<br><small class="muted">${x.acuerdos.length} acuerdo(s) · ${x.acuerdos.filter(a => a.estado === 'Cumplido').length} cumplido(s)</small>` },
@@ -7609,7 +7610,7 @@ const App = (() => {
     const h = hoyISO();
     if (!S.freq) S.freq = { desde: h.slice(0, 8) + '01', hasta: h, hastaHoy: h, estado: '', texto: '', sucursal: '' };
     const f = alDia(S.freq);
-    $('#vista').innerHTML = barra + `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta no-imprimir"><div class="fila">
       <label>Desde<input type="date" id="rqDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="rqHasta" value="${f.hasta}"></label>
       ${U().todasSucursales ? `<label class="f-origen">📤 Surte (envía)<select id="rqSur">${opts(D().sucursales || [], f.surte || '', 'Todas')}</select></label><label class="f-destino">📥 Solicita (recibe)<select id="rqSol">${opts(D().sucursales || [], f.solicita || '', 'Todas')}</select></label>` : ''}
       <label>Estado<select id="rqEst">${opts([['Abierta', 'Abiertas'], ['Surtida', 'Surtidas'], ['Surtida parcial', 'Surtidas en parte (pendiente en otra)'], ['Cerrada', 'Cerradas'], ['Cancelada', 'Canceladas']], f.estado, 'Todas')}</select></label>
@@ -7623,10 +7624,10 @@ const App = (() => {
   };
   async function cargarReq() {
     S.freq = marcarHoy({ desde: $('#rqDesde').value, hasta: $('#rqHasta').value, estado: $('#rqEst').value, texto: $('#rqTxt').value.trim(), surte: $('#rqSur') ? $('#rqSur').value : '', solicita: $('#rqSol') ? $('#rqSol').value : '' });
-    let r; try { r = await pedir('listarRequisiciones', S.freq); } catch (e) { if ($('#lReq')) $('#lReq').innerHTML = '<div class="vacio">Consultar requisiciones requiere conexión.</div>'; return; }
+    let r; try { r = await pedir('listarRequisiciones', S.freq); } catch (e) { if ($('#lReq')) ($('#lReq') || {}).innerHTML = '<div class="vacio">Consultar requisiciones requiere conexión.</div>'; return; }
     if (!$('#lReq')) return;
     S.lista = r.requisiciones; const k = r.kpi;
-    $('#lReq').innerHTML = `<div class="kpis">
+    ($('#lReq') || {}).innerHTML = `<div class="kpis">
       <div class="kpi"><small>Requisiciones</small><b>${nf(k.total)}</b><span>${nf(k.surtidas)} surtidas</span></div>
       <div class="kpi"><small>Por surtir</small><b>${nf(k.abiertas + k.parciales)}</b><span>${nf(k.abiertas)} abiertas · ${nf(k.parciales)} en parte</span></div>
       <div class="kpi"><small>Piezas pendientes</small><b>${nf(k.pzsPendientes)}</b><span>de las requisiciones abiertas</span></div></div>` +
@@ -7639,7 +7640,7 @@ const App = (() => {
     if (!S.rq) S.rq = LS.get('borrador_req', null) || reqNueva();
     if ((D().permitidas || []).indexOf(S.rq.sol) < 0) S.rq = reqNueva();
     const v = S.rq, ed = !!v.editId, sucs = D().sucursales || [];
-    $('#vista').innerHTML = barra + `
+    ($('#vista') || {}).innerHTML = barra + `
       ${ed ? `<div class="tarjeta" style="border-color:var(--aviso);background:var(--aviso-suave)"><div class="fila"><div style="flex:3 1 260px">✏️ <b>Editando la requisición ${esc(v.editFolio)}</b></div><button class="btn fijo" onclick="App.limpiarReq()">Salir sin guardar</button></div></div>` : ''}
       <div class="tarjeta"><div class="folio-fila"><div class="folio" id="rqFolio">${ed ? `<span class="folio-et">Requisición · editando</span><b>${esc(v.editFolio)}</b><small>${esc(sucNom(v.sol))}</small>` : ''}</div></div>
         <div class="rejilla">
@@ -7673,7 +7674,7 @@ const App = (() => {
           <div class="num">${v.sur ? nf(ex) : '—'}</div><div class="num" data-falta>${falta ? `<b class="error">${nf(falta)}</b>` : '<span class="txt-ok">✔</span>'}</div>
           <div class="num">${nf(existencia(l.id, v.sol))}</div><div class="lin-btns"><button class="icono" data-del title="Quitar">✕</button></div></div>`; }).join('');
     const resumen = () => { const pz = v.lineas.reduce((a, l) => a + (Number(l.cant) || 0), 0), fal = v.lineas.reduce((a, l) => a + Math.max(0, (Number(l.cant) || 0) - eSur(l.id)), 0);
-      $('#rqRes').innerHTML = v.lineas.length ? `<b>${nf(pz)}</b> piezas · ${v.lineas.length} productos${v.sur ? ` · ${fal ? `<span class="txt-mal">faltan ${nf(fal)} piezas en ${esc(sucNom(v.sur))} (se pueden pasar a orden de compra)</span>` : `<span class="txt-ok">${esc(sucNom(v.sur))} tiene existencia de todo</span>`}` : ''}` : ''; };
+      ($('#rqRes') || {}).innerHTML = v.lineas.length ? `<b>${nf(pz)}</b> piezas · ${v.lineas.length} productos${v.sur ? ` · ${fal ? `<span class="txt-mal">faltan ${nf(fal)} piezas en ${esc(sucNom(v.sur))} (se pueden pasar a orden de compra)</span>` : `<span class="txt-ok">${esc(sucNom(v.sur))} tiene existencia de todo</span>`}` : ''}` : ''; };
     cont.oninput = cont.onchange = e => { const f = e.target.dataset.f, row = e.target.closest('[data-i]'); if (!f || !row) return; const l = v.lineas[+row.dataset.i];
       if (f === 'nota') l.nota = e.target.value; else { l.cant = Number(e.target.value) || 0; const fa = Math.max(0, l.cant - eSur(l.id)); row.querySelector('[data-falta]').innerHTML = fa ? `<b class="error">${nf(fa)}</b>` : '<span class="txt-ok">✔</span>'; resumen(); }
       guardarBorradorReq(); };
@@ -7843,7 +7844,7 @@ const App = (() => {
     if (puede('ajustes')) { tipos.push(['Salida', '➖ Ajuste de salida']); tipos.push(['Entrada', '➕ Ajuste de entrada']); }
     if (!S.aj) S.aj = { tipo: tipos[0][0], suc: sucTrabajo(), motivo: '', lineas: [] };
     const a = S.aj;
-    $('#vista').innerHTML = barra + `<div class="tarjeta"><div class="folio-fila"><div class="folio" id="ajFolio"></div></div><div class="rejilla"><label>Tipo<select id="ajTipo">${opts(tipos, a.tipo)}</select></label>
+    ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta"><div class="folio-fila"><div class="folio" id="ajFolio"></div></div><div class="rejilla"><label>Tipo<select id="ajTipo">${opts(tipos, a.tipo)}</select></label>
       <label>Sucursal<select id="ajSuc">${optsSuc(a.suc)}</select></label>
       <label>Motivo *<input id="ajMot" list="ajMotivos" value="${esc(a.motivo)}"><datalist id="ajMotivos"><option>Caducado</option><option>Dañado</option><option>Pérdida</option><option>Ajuste por conteo físico</option><option>Muestra médica</option><option>Inventario inicial</option></datalist></label></div></div>
       <div class="tarjeta"><div class="buscador buscador-prod"><input id="ajProd" enterkeyhint="search" placeholder="🔍 Agregar producto…" autocomplete="off"></div><div class="espacio"></div><div class="doc-lineas" id="ajLineas"></div>
@@ -7861,7 +7862,7 @@ const App = (() => {
   const ETQ_AJ = { merma: '<span class="etq mal">🗑️ Merma</span>', salida: '<span class="etq av">➖ Ajuste salida</span>', entrada: '<span class="etq ok">➕ Ajuste entrada</span>' };
   function ajHistorial(barra) {
     const tipos = [['', 'Todos']].concat(puede('mermas') ? [['merma', 'Mermas']] : []).concat(puede('ajustes') ? [['salida', 'Ajustes de salida'], ['entrada', 'Ajustes de entrada']] : []);
-    $('#vista').innerHTML = barra + `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta"><div class="fila">
       <label>Desde<input type="date" id="ahDesde" value="${hoyISO().slice(0, 8) + '01'}"></label><label>Hasta<input type="date" id="ahHasta" value="${hoyISO()}"></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="ahSuc">${optsSuc('', false, 'Todas')}</select></label>` : ''}
       <label>Tipo<select id="ahTipo">${opts(tipos, '')}</select></label>
@@ -7879,7 +7880,7 @@ const App = (() => {
       if (!$('#lAj')) return;
       const R = r.resumen, vc = r.verCosto; S.lista = r.docs; S.ajValLista = r.valLista || '';
       const k = (t, x, extra) => `<div class="kpi"><small>${t}</small><b>${vc && x.importe !== null ? $$(x.importe) : nf(x.piezas) + ' pzs'}</b><span>${x.docs} ${x.docs === 1 ? 'registro' : 'registros'}${vc ? ' · ' + nf(x.piezas) + ' pzs' : ''}${extra || ''}</span></div>`;
-      $('#lAj').innerHTML = `<div class="kpis">${r.verMermas ? k('🗑️ Mermas', R.merma) : ''}${r.verAjustes ? k('➖ Ajustes de salida', R.salida) + k('➕ Ajustes de entrada', R.entrada) : ''}
+      ($('#lAj') || {}).innerHTML = `<div class="kpis">${r.verMermas ? k('🗑️ Mermas', R.merma) : ''}${r.verAjustes ? k('➖ Ajustes de salida', R.salida) + k('➕ Ajustes de entrada', R.entrada) : ''}
         ${r.motivosMerma.length ? `<div class="kpi"><small>Principal motivo de merma</small><b style="font-size:17px">${esc(r.motivosMerma[0].motivo)}</b><span>${vc ? $$(r.motivosMerma[0].valor) : nf(r.motivosMerma[0].valor) + ' pzs'}${r.motivosMerma[1] ? ' · luego ' + esc(r.motivosMerma[1].motivo) : ''}</span></div>` : ''}</div>
         ${vc && r.valLista ? `<p class="muted peq">💲 Importes al precio de la lista <b>${esc(r.valLista)}</b> de tu sucursal (eres el responsable del inventario).</p>` : ''}
         ${r.total > r.docs.length ? `<p class="muted">Se muestran los ${r.docs.length} más recientes de ${r.total}. Acota las fechas para ver el resto.</p>` : ''}` + tabla([
@@ -7888,7 +7889,7 @@ const App = (() => {
         { t: 'Productos', h: x => esc(x.productos.slice(0, 2).join(', ')) + (x.productos.length > 2 ? ` <small class="muted">+${x.productos.length - 2}</small>` : '') },
         { t: 'Piezas', num: 1, h: x => `<b>${nf(x.piezas)}</b>` }].concat(vc ? [{ t: 'Importe', num: 1, h: x => $$(x.importe) }] : []).concat([
         { t: 'Motivo', cls: 'ocultar-movil', k: 'motivo' }, { t: 'Usuario', cls: 'ocultar-movil', k: 'usuario' }]), r.docs, { clic: 'App.abrirAjuste', vacio: 'No hay ajustes ni mermas en ese periodo' });
-    } catch (e) { if ($('#lAj')) $('#lAj').innerHTML = '<div class="vacio">Consultar el historial requiere conexión.</div>'; }
+    } catch (e) { if ($('#lAj')) ($('#lAj') || {}).innerHTML = '<div class="vacio">Consultar el historial requiere conexión.</div>'; }
   }
   function verAjuste(i) {
     const d = S.lista[i]; if (!d) return;
@@ -7942,7 +7943,7 @@ const App = (() => {
     if (S.ctoId) return abrirConteo(S.ctoId);
     const ps = D().productos || [];
     const cats = [...new Set(ps.map(p => p.categoria).filter(Boolean))].sort(), labs = [...new Set(ps.map(p => p.lab).filter(Boolean))].sort();
-    $('#vista').innerHTML = `<div class="tarjeta"><h3>Nuevo conteo físico</h3>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><h3>Nuevo conteo físico</h3>
       <p class="muted">Se toma la existencia del sistema por lote al iniciar. Cuenten lo que hay en anaquel y capturen la cantidad; al cerrar, la app compara contra el sistema, genera el reporte PDF y, si lo autorizas, hace los ajustes. Para un conteo exacto, evita vender o traspasar productos del alcance mientras se cuenta.</p>
       <div class="rejilla"><label>Sucursal<select id="cnSuc">${optsSuc(sucTrabajo())}</select></label>
       <label>Categoría<select id="cnCat">${opts(cats.map(c => [c, c]), '', 'Todas')}</select></label><label>Laboratorio<select id="cnLab">${opts(labs.map(c => [c, c]), '', 'Todos')}</select></label>
@@ -7952,12 +7953,12 @@ const App = (() => {
     try {
       const l = await pedir('listarConteos', {}, true); S.lista = l;
       const verC = verValInv();
-      $('#cnLista').innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Sucursal', h: x => esc(sucNom(x.suc)) },
+      ($('#cnLista') || {}).innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Sucursal', h: x => esc(sucNom(x.suc)) },
         { t: 'Alcance', k: 'alcance', cls: 'ocultar-movil' }, { t: 'Estatus', h: x => `<span class="etq ${x.estatus === 'Abierto' ? 'av' : x.estatus === 'Cancelado' ? 'mal' : 'ok'}">${esc(x.estatus)}</span>` },
         { t: 'Contados', num: 1, h: x => x.estatus === 'Abierto' ? '—' : nf(x.contados) + ' / ' + nf(x.renglones) },
         { t: 'Faltante', num: 1, h: x => x.faltPzs ? `<span class="error">${nf(x.faltPzs)} pzs${verC && x.faltVal !== null ? '<br>' + $$(x.faltVal) : ''}</span>` : '—' },
         { t: 'Sobrante', num: 1, h: x => x.sobPzs ? `${nf(x.sobPzs)} pzs${verC && x.sobVal !== null ? '<br>' + $$(x.sobVal) : ''}` : '—' }], l, { clic: 'App.abrirConteoI', vacio: 'Aún no hay conteos' });
-    } catch (e) { $('#cnLista').innerHTML = '<div class="vacio">Requiere conexión.</div>'; }
+    } catch (e) { ($('#cnLista') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; }
   };
   async function crearConteo() {
     const p = { ID_Sucursal: $('#cnSuc').value, categoria: $('#cnCat').value, laboratorio: $('#cnLab').value, Responsable: $('#cnResp').value, Comentarios: $('#cnCom').value };
@@ -7981,7 +7982,7 @@ const App = (() => {
     const d = S.cto, abierto = d.estatus === 'Abierto', verC = verValInv();
     const contados = d.lineas.filter(l => l.fisico !== null && l.fisico !== '').length, pend = d.lineas.filter(l => l.pend).length;
     const r = d.resumen;
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="folio-fila"><div class="folio">${esc(d.folio)}</div>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="folio-fila"><div class="folio">${esc(d.folio)}</div>
       <span class="etq ${abierto ? 'av' : d.estatus === 'Cancelado' ? 'mal' : 'ok'}">${esc(d.estatus)}</span></div>
       <p><b>${esc(d.sucNombre)}</b> · ${esc(d.alcance)} · inició ${esc(d.fecha)} ${esc(d.hora)} · responsable ${esc(d.responsable || '')}${d.cierre ? ' · cerró ' + esc(d.cerradoPor || '') + ' el ' + esc(d.cierre) : ''}${d.ajustes ? ' · ajustes ' + esc(d.ajustes) : ''}</p>
       ${abierto && d.movsDesde ? `<p class="error">⚠️ Ha habido ${d.movsDesde} movimiento(s) de estos productos en la sucursal desde que inició el conteo. Al cerrar se compara contra la existencia de ese momento.</p>` : ''}
@@ -8017,7 +8018,7 @@ const App = (() => {
     const ls = d.lineas.map((l, i) => Object.assign({ i: i }, l)).filter(l => (!txt || coincide(l.prod + ' ' + l.nombre + ' ' + l.lote, txt)) &&
       (f === 'todos' || (f === 'pend' && vacio(l.fisico)) || (f === 'cont' && !vacio(l.fisico)) || (f === 'sin' && vacio(l.fisico)) || (f === 'dif' && dif(l) !== null && Math.abs(dif(l)) > 1e-9)));
     if (!abierto) {
-      $('#ctLineas').innerHTML = tabla([{ t: 'Producto', h: l => `<b>${esc(l.nombre)}</b><br><small class="muted">${esc(l.prod)}${l.agregado ? ' · agregado' : ''}</small>` }, { t: 'Lote', k: 'lote' }, { t: 'Cad.', k: 'cad' },
+      ($('#ctLineas') || {}).innerHTML = tabla([{ t: 'Producto', h: l => `<b>${esc(l.nombre)}</b><br><small class="muted">${esc(l.prod)}${l.agregado ? ' · agregado' : ''}</small>` }, { t: 'Lote', k: 'lote' }, { t: 'Cad.', k: 'cad' },
         { t: 'Sistema al contar', num: 1, h: l => nf(l.cierre !== null ? r2c(l.cierre - (l.mov || 0)) : l.ini) }, { t: 'Contado', num: 1, h: l => vacio(l.fisico) ? '<span class="muted">sin contar</span>' : nf(l.fisico) },
         { t: 'Movs. después', num: 1, cls: 'ocultar-movil', h: l => l.mov ? `<span class="etq av" title="Traspasos, ventas o compras después de contarlo: se respetan">${l.mov > 0 ? '+' : ''}${nf(l.mov)}</span>` : '' },
         { t: 'Diferencia', num: 1, h: l => l.dif === null ? '' : `<b class="${l.dif < 0 ? 'error' : ''}">${l.dif > 0 ? '+' : ''}${nf(l.dif)}</b>` }]
@@ -8025,7 +8026,7 @@ const App = (() => {
       return;
     }
     let cat = null;
-    $('#ctLineas').innerHTML = !ls.length ? '<div class="vacio">Sin renglones</div>' : '<div class="tarjeta conteo">' + ls.map(l => {
+    ($('#ctLineas') || {}).innerHTML = !ls.length ? '<div class="vacio">Sin renglones</div>' : '<div class="tarjeta conteo">' + ls.map(l => {
       const enc = l.cat !== cat ? `<div class="conteo-cat">${esc(l.cat || 'Sin categoría')}</div>` : ''; cat = l.cat;
       const df = dif(l);
       return enc + `<div class="conteo-fila ${vacio(l.fisico) ? '' : 'hecho'}" data-i="${l.i}">
@@ -8043,7 +8044,7 @@ const App = (() => {
       l.pend = true;
       const draft = LS.get(ctoDraftKey(S.cto.id), {}); draft[l.id] = { fisico: l.fisico, nota: l.nota }; LS.set(ctoDraftKey(S.cto.id), draft);
       row.classList.toggle('hecho', l.fisico !== null);
-      if ($('#ctAvance')) $('#ctAvance').innerHTML = avanceConteo();
+      if ($('#ctAvance')) ($('#ctAvance') || {}).innerHTML = avanceConteo();
       const dEl = row.querySelector('.dif'); if (dEl) { const x = l.fisico === null ? null : l.fisico - l.ini; dEl.textContent = x === null ? '' : (x > 0 ? '+' : '') + nf(x); dEl.className = 'dif ' + (x === null ? '' : x < 0 ? 'error' : x > 0 ? 'mas' : 'ok'); }
     };
     cont.onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.f === 'fisico') { const ins = [...cont.querySelectorAll('[data-f=fisico]')]; const n = ins[ins.indexOf(e.target) + 1]; if (n) n.focus(); } };
@@ -8069,7 +8070,7 @@ const App = (() => {
       <div class="buscador buscador-prod"><input id="ceProd" enterkeyhint="search" placeholder="🔍 Producto…" autocomplete="off"></div><div id="ceSel" class="espacio"></div>
       <div class="rejilla"><label>Lote<input id="ceLote"></label><label>Caducidad<input type="date" id="ceCad"></label><label>Cantidad contada<input type="number" id="ceCant" min="0" step="any"></label></div>
       <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.agregarEncontrado()">Agregar</button></div>`);
-    buscador($('#ceProd'), { fuente: fuenteProductos(S.cto.suc, null, false), alElegir: x => { S.ceProd = x.id; $('#ceSel').innerHTML = `<b>${esc((prod(x.id) || {}).nombre || x.id)}</b>`; $('#ceProd').value = ''; } });
+    buscador($('#ceProd'), { fuente: fuenteProductos(S.cto.suc, null, false), alElegir: x => { S.ceProd = x.id; ($('#ceSel') || {}).innerHTML = `<b>${esc((prod(x.id) || {}).nombre || x.id)}</b>`; $('#ceProd').value = ''; } });
   }
   async function agregarEncontrado() {
     if (!S.ceProd) return toast('Elige el producto', true);
@@ -8128,13 +8129,13 @@ const App = (() => {
     const t = (id, n) => `<button class="${tab === id ? 'activo' : ''}" onclick="App.vistaInventario('${id}')">${n}</button>`;
     const rev = puede('ver_utilidades') && !U().costoLista;
     if (tab === 'costos' && !rev) tab = 'exist';
-    $('#vista').innerHTML = `<div class="pestanas">${t('exist', 'Existencias')}${t('cad', 'Caducidades')}${t('mov', 'Movimientos')}${t('kardex', 'Kardex')}${rev ? t('costos', '🔎 Revisar costos') : ''}</div><div id="iCont"></div>`;
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${t('exist', 'Existencias')}${t('cad', 'Caducidades')}${t('mov', 'Movimientos')}${t('kardex', 'Kardex')}${rev ? t('costos', '🔎 Revisar costos') : ''}</div><div id="iCont"></div>`;
     ({ exist: invExist, cad: invCad, mov: invMov, kardex: invKardex, costos: invCostos })[tab]();
   };
   function invExist() {
     if (S.invVal === undefined) { try { S.invVal = localStorage.getItem('invVal') || 'lista'; } catch (e) { S.invVal = 'lista'; } }
     const cats = [...new Set((D().productos || []).map(p => p.categoria).filter(Boolean))].sort();
-    $('#iCont').innerHTML = `<div class="tarjeta"><div class="fila"><label class="f-clave">🏬 Sucursal<select id="ieSuc">${U().todasSucursales ? optsSuc(sucFiltro(), false, 'Todas') : optsSuc(sucTrabajo())}</select></label>
+    ($('#iCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label class="f-clave">🏬 Sucursal<select id="ieSuc">${U().todasSucursales ? optsSuc(sucFiltro(), false, 'Todas') : optsSuc(sucTrabajo())}</select></label>
       <label>Buscar<input id="ieTxt" placeholder="Producto, clave, laboratorio"></label><label>Categoría<select id="ieCat">${opts(cats.map(c => [c, c]), '', 'Todas')}</select></label>
       ${puede('ver_costos') && !valGer() ? `<label>💲 Valorizar a<select id="ieVal" onchange="App.invCambiarVal(this.value)"><option value="lista">Precio de cada sucursal (Matriz: Subdistribuidor)</option><option value="costo" ${invModo() === 'costo' ? 'selected' : ''}>${U().costoLista ? 'Costo de lista' : 'Costo de compra'}</option></select></label>` : ''}
       <label class="check fijo"><input type="checkbox" id="ieMin"> Bajo mínimo</label><button class="btn fijo" onclick="App.actualizarStock()">⟳ Actualizar</button><button class="btn fijo" onclick="App.excelInventario()">📊 Exportar a Excel</button></div></div><div class="espacio"></div><div id="ieRes"></div>`;
@@ -8180,7 +8181,7 @@ const App = (() => {
     S.invPL = pl.l; S.invCad = cad.l; S.invProx = prox.l;
     const real = S.costosReales && S.costosReales.productos, neg = filas.filter(x => x.q < 0).length;
     const tarj = (ico, t, v, sub, fn, cls) => `<div class="kpi inv-k ${cls || ''}${fn ? ' kpi-clic' : ''}" ${fn ? `onclick="App.${fn}"` : ''}><small>${ico} ${t}</small><b>${v}</b><span>${sub}</span></div>`;
-    $('#ieRes').innerHTML = `<div class="kpis">
+    ($('#ieRes') || {}).innerHTML = `<div class="kpis">
         ${tarj('📦', 'En existencia' + (suc ? ' · ' + esc(sucNom(suc)) : ''), verC ? $$(valor) : nf(piezas) + ' pzas', (verC ? nf(piezas) + ' piezas · ' : '') + nf(pos.length) + ' productos' + (verC ? (invModo() === 'lista' ? ' · al precio de ' + (suc ? 'la lista ' + esc(listaValSuc(suc)) : 'cada sucursal (Matriz: Subdistribuidor)') : real ? ' · a costo real de compra' : ' · a costo de lista') : ''))}
         ${tarj('🚚', 'Por llegar (pedidos sin recibir)', verC ? $$(pl.v) : nf(pl.q) + ' pzas', (verC ? nf(pl.q) + ' piezas · ' : '') + nf(Object.keys(pl.oc).length) + ' órdenes de compra', pl.l.length ? 'invVerPL()' : '', 'av')}
         ${tarj('⛔', 'Caducados con existencia', verC ? $$(cad.v) : nf(cad.q) + ' pzas', (verC ? nf(cad.q) + ' piezas · ' : '') + nf(cad.l.length) + ' lotes', cad.l.length ? "invVerCad('cad')" : '', 'mal')}
@@ -8209,12 +8210,12 @@ const App = (() => {
   }
   /* ---- 🔎 Revisión de costos (dueño): costo de lista contra costo real de compra ---- */
   async function invCostos() {
-    $('#iCont').innerHTML = `<div class="tarjeta"><div class="fila"><label>Buscar<input id="icoTxt" placeholder="Producto, clave, laboratorio"></label>
+    ($('#iCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label>Buscar<input id="icoTxt" placeholder="Producto, clave, laboratorio"></label>
       <label>Mostrar<select id="icoVer"><option value="err">Solo con posible error</option><option value="">Todos con existencia</option></select></label>
       <label>Diferencia mayor a<select id="icoPct">${opts([['10', '10 %'], ['15', '15 %'], ['25', '25 %'], ['50', '50 %']], '15')}</select></label></div>
       <p class="muted peq" style="margin-top:8px">Compara el <b>costo de lista</b> (Precio_Costo del catálogo) con el <b>costo real de compra</b> (lo pagado con descuentos ÷ piezas recibidas, incluidas las bonificadas a $0.01–$0.10, que entran sin costo, + flete, promedio de los últimos meses) y con el último costo. Tu costo de lista (de la Matriz de precios) ya trae el colchón financiero de cada laboratorio, así que cada producto se compara contra el <b>colchón típico de su laboratorio</b> (la mediana de lista ÷ real de sus productos) y se marca el que se sale de ese rango. También marca: sin costo, costo simbólico ($0.01) y costo arriba del precio al público. El costo real incluye bonificaciones (también las de otro producto) y el flete que pagaste. Si corriges aquí, corrígelo también en la Matriz para que no se regrese al actualizar precios.</p></div>
       <div class="espacio"></div><div id="icoRes"><div class="vacio">Calculando costos reales…</div></div>`;
-    try { S.costosReales = await pedir('costosReales', {}); S.costosRealesT = Date.now(); } catch (e) { $('#icoRes').innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    try { S.costosReales = await pedir('costosReales', {}); S.costosRealesT = Date.now(); } catch (e) { ($('#icoRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
     const CR = S.costosReales.productos || {}, conEx = {}; (D().stock || []).forEach(s => { if (s.q > 0) conEx[s.p] = (conEx[s.p] || 0) + s.q; });
     // colchón típico por laboratorio: mediana de (costo de lista ÷ costo real) de sus productos (mínimo 3)
     const colLab = {}; { const rs = {}; (D().productos || []).forEach(p => { const c = CR[p.id] || {}, r0 = c.costoReal || c.ultimoCosto, l = p.costo || 0; if (r0 && l >= 0.105) (rs[p.lab || ''] = rs[p.lab || ''] || []).push(l / r0); });
@@ -8233,7 +8234,7 @@ const App = (() => {
         return { p: p, real: real, ult: ult, ref: ref, labR: labR, lista: lista, pub: pub, dif: dif, mot: mot, ex: conEx[p.id] || 0, c: c };
       }).filter(x => err ? x.mot.length : x.ex > 0).sort((a, b) => (b.ex * Math.abs((b.lista || 0) - (b.ref || 0))) - (a.ex * Math.abs((a.lista || 0) - (a.ref || 0))));
       S.icoLista = l;
-      $('#icoRes').innerHTML = `<p class="muted">${nf(l.length)} productos${err ? ' con posible error' : ''}.</p>` + tabla([{ t: '', h: (x, i) => x.ref && puede('productos_editar') ? `<input type="checkbox" class="icoChk" data-id="${esc(x.p.id)}" style="width:auto" onclick="event.stopPropagation()">` : '' },
+      ($('#icoRes') || {}).innerHTML = `<p class="muted">${nf(l.length)} productos${err ? ' con posible error' : ''}.</p>` + tabla([{ t: '', h: (x, i) => x.ref && puede('productos_editar') ? `<input type="checkbox" class="icoChk" data-id="${esc(x.p.id)}" style="width:auto" onclick="event.stopPropagation()">` : '' },
         { t: 'Producto', h: x => `<b>${esc(x.p.nombre)}</b><br><small class="muted">${esc(x.p.id)} · ${esc(x.p.lab || '')}</small>` },
         { t: 'Costo lista', num: 1, h: x => (x.lista ? $$(x.lista) : '<span class="error">$0</span>') + (x.lista && x.real ? `<br><small class="muted">${x.lista >= x.real ? '+' : '−'}${Math.abs((x.lista / x.real - 1) * 100).toFixed(1)}% vs real</small>` : '') },
         { t: 'Colchón típico lab.', num: 1, cls: 'ocultar-movil', h: x => x.labR ? '+' + ((x.labR - 1) * 100).toFixed(1) + '%' : '<span class="muted">—</span>' }, { t: 'Costo real', num: 1, h: x => x.real ? $$(x.real) + (x.c.bonificadas ? `<br><small class="muted">${nf(x.c.piezas)} pzs, ${nf(x.c.bonificadas)} bonificadas${x.c.bonifEspecial ? ' (' + nf(x.c.bonifEspecial) + ' regalo especial)' : ''}</small>` : '') + (x.c.flete ? `<br><small class="muted">incluye ${$$(x.c.flete)} de flete</small>` : '') : (x.c.bonificadas ? '<small class="muted">solo bonificación</small>' : '—') },
@@ -8267,36 +8268,36 @@ const App = (() => {
   }
   function invCad() {
     const dias = (D().config || {}).diasCaducidad || 120;
-    $('#iCont').innerHTML = `<div class="tarjeta"><div class="fila"><label>Sucursal<select id="icSuc">${U().todasSucursales ? optsSuc('', false, 'Todas') : optsSuc(sucTrabajo())}</select></label>
+    ($('#iCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label>Sucursal<select id="icSuc">${U().todasSucursales ? optsSuc('', false, 'Todas') : optsSuc(sucTrabajo())}</select></label>
       <label>Días hacia adelante<input type="number" id="icDias" value="${dias}"></label></div></div><div class="espacio"></div><div id="icRes"></div>`;
     const pintar = () => {
       const suc = $('#icSuc').value, n = Number($('#icDias').value) || 0;
       const l = (D().stock || []).filter(s => s.q > 0 && (!suc || s.s === suc) && diasA(s.c) !== null && diasA(s.c) <= n).sort((a, b) => diasA(a.c) - diasA(b.c));
-      $('#icRes').innerHTML = tabla([{ t: 'Producto', h: s => esc((prod(s.p) || {}).nombre || s.p) }, { t: 'Sucursal', h: s => esc(sucNom(s.s)) }, { t: 'Lote', k: 'l' }, { t: 'Caducidad', k: 'c' },
+      ($('#icRes') || {}).innerHTML = tabla([{ t: 'Producto', h: s => esc((prod(s.p) || {}).nombre || s.p) }, { t: 'Sucursal', h: s => esc(sucNom(s.s)) }, { t: 'Lote', k: 'l' }, { t: 'Caducidad', k: 'c' },
         { t: 'Días', num: 1, h: s => `<span class="etq ${diasA(s.c) < 0 ? 'mal' : 'av'}">${diasA(s.c) < 0 ? 'Caducado ' + (-diasA(s.c)) : diasA(s.c)}</span>` }, { t: 'Existencia', num: 1, h: s => nf(s.q) }], l, { vacio: 'Sin lotes por caducar' });
     };
     $('#icSuc').onchange = pintar; $('#icDias').oninput = pintar; pintar();
   }
   function invMov() {
     const ini = hoyISO().slice(0, 8) + '01';
-    $('#iCont').innerHTML = `<div class="tarjeta"><div class="fila"><label>Desde<input type="date" id="imDesde" value="${ini}"></label><label>Hasta<input type="date" id="imHasta" value="${hoyISO()}"></label>
+    ($('#iCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label>Desde<input type="date" id="imDesde" value="${ini}"></label><label>Hasta<input type="date" id="imHasta" value="${hoyISO()}"></label>
       <label>Sucursal<select id="imSuc">${U().todasSucursales ? optsSuc(sucFiltro(), false, 'Todas') : optsSuc(sucTrabajo())}</select></label>
       <label>Tipo<select id="imTipo">${opts(['Nota de Venta', 'Orden de Compra', 'Traspaso', 'Merma', 'Entrada por ajuste', 'Salida por ajuste', 'Entrada por Devolución', 'Conversión'].map(x => [x, x]), '', 'Todos')}</select></label>
       <button class="btn primario fijo" id="imBtn">Buscar</button></div></div><div class="espacio"></div><div id="imRes"></div>`;
     $('#imBtn').onclick = async () => {
       try { const l = await pedir('listarMovimientos', { desde: $('#imDesde').value, hasta: $('#imHasta').value, sucursal: $('#imSuc').value, tipo: $('#imTipo').value });
-        $('#imRes').innerHTML = tabla([{ t: 'Fecha', h: m => esc(m.fecha + ' ' + m.hora) }, { t: 'Referencia', k: 'ref' }, { t: 'Tipo', k: 'tipo' }, { t: 'Producto', k: 'nombre' },
+        ($('#imRes') || {}).innerHTML = tabla([{ t: 'Fecha', h: m => esc(m.fecha + ' ' + m.hora) }, { t: 'Referencia', k: 'ref' }, { t: 'Tipo', k: 'tipo' }, { t: 'Producto', k: 'nombre' },
           { t: 'Sucursal', h: m => esc(sucNom(m.suc)) }, { t: 'Lote', k: 'lote' }, { t: 'Cant.', num: 1, h: m => `<b style="color:${m.cant < 0 ? 'var(--peligro)' : 'var(--ok)'}">${m.cant > 0 ? '+' : ''}${nf(m.cant)}</b>` }, { t: 'Usuario', k: 'usuario' }], l);
-      } catch (e) { $('#imRes').innerHTML = '<div class="vacio">Requiere conexión.</div>'; }
+      } catch (e) { ($('#imRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; }
     };
     $('#imBtn').onclick();
   }
   function invKardex(idProd) {
-    $('#iCont').innerHTML = `<div class="tarjeta"><div class="fila"><label style="flex:3 1 260px">Producto<div class="buscador"><input id="ikProd" placeholder="Buscar producto" autocomplete="off" value="${idProd ? esc((prod(idProd) || {}).nombre) : ''}"></div></label>
+    ($('#iCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label style="flex:3 1 260px">Producto<div class="buscador"><input id="ikProd" placeholder="Buscar producto" autocomplete="off" value="${idProd ? esc((prod(idProd) || {}).nombre) : ''}"></div></label>
       <label>Sucursal<select id="ikSuc">${U().todasSucursales ? optsSuc(sucFiltro(), false, 'Todas') : optsSuc(sucTrabajo())}</select></label></div></div><div class="espacio"></div><div id="ikRes"></div>`;
     let sel = idProd;
     const cargar = async () => { if (!sel) return; try { const l = await pedir('kardex', { producto: sel, sucursal: $('#ikSuc').value });
-      $('#ikRes').innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Referencia', k: 'ref' }, { t: 'Movimiento', k: 'tipo' }, { t: 'Sucursal', h: m => esc(sucNom(m.suc)) }, { t: 'Lote', k: 'lote' }, { t: 'Cad.', k: 'cad' },
+      ($('#ikRes') || {}).innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Referencia', k: 'ref' }, { t: 'Movimiento', k: 'tipo' }, { t: 'Sucursal', h: m => esc(sucNom(m.suc)) }, { t: 'Lote', k: 'lote' }, { t: 'Cad.', k: 'cad' },
         { t: 'Cant.', num: 1, h: m => `<span style="color:${m.cant < 0 ? 'var(--peligro)' : 'var(--ok)'}">${m.cant > 0 ? '+' : ''}${nf(m.cant)}</span>` }, { t: 'Saldo', num: 1, h: m => `<b>${nf(m.saldo)}</b>` }, { t: 'Usuario', k: 'usuario' }], l); } catch (e) {} };
     buscador($('#ikProd'), { fuente: fuenteProductos(null, null, false), alElegir: x => { sel = x.id; cargar(); } });
     $('#ikSuc').onchange = cargar; cargar();
@@ -8327,7 +8328,7 @@ const App = (() => {
     if (!f.sel.length) f.sel = cat.listas.slice();
     const c = f.cli ? cliente(f.cli) : null;
     const b = (m, t) => `<button class="${f.modo === m ? 'activo' : ''}" data-modo="${m}">${t}</button>`;
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir">
       <div class="pestanas" style="margin-bottom:12px">${b('lista', 'Por perfil de cliente')}${b('cliente', 'Por cliente')}${b('todas', '📊 Todas las listas a la vez')}</div>
       <div class="fila">
         ${f.modo === 'lista' ? `<label>Perfil / lista de precios<select id="lpLista">${opts(cat.listas.map(x => [x, x]).concat([['__todas', '📊 Ver todas las listas a la vez']]), f.lista)}</select></label>` : ''}
@@ -8382,10 +8383,10 @@ const App = (() => {
   function pintarPrecios() {
     const f = S.fPrecios, listas = D().catalogos.listas, suc = sucFiltro();
     const c = f.modo === 'cliente' && f.cli ? cliente(f.cli) : null;
-    if (f.modo === 'cliente' && !c) { $('#lpRes').innerHTML = '<div class="vacio">Busca un cliente para ver sus precios</div>'; return; }
+    if (f.modo === 'cliente' && !c) { ($('#lpRes') || {}).innerHTML = '<div class="vacio">Busca un cliente para ver sus precios</div>'; return; }
     const lista = f.modo === 'cliente' ? (listas.indexOf(c.lista) >= 0 ? c.lista : 'Publico') : f.lista;
     const cols = f.modo === 'todas' ? listas.filter(x => (f.sel || listas).indexOf(x) >= 0) : [lista];
-    if (!cols.length) { $('#lpRes').innerHTML = '<div class="vacio">Marca al menos una lista para ver e imprimir</div>'; return; }
+    if (!cols.length) { ($('#lpRes') || {}).innerHTML = '<div class="vacio">Marca al menos una lista para ver e imprimir</div>'; return; }
     const precio = (p, x) => f.iva ? p.precios[x] * (1 + (p.iva || 0)) : p.precios[x];
     const gk = p => f.grupo === 'lab' ? (p.lab || 'Sin laboratorio') : f.grupo === 'categoria' ? (p.categoria || 'Sin categoría') : '';
     const l = lpFiltrados().filter(p => !f.solo || f.marc[p.id])
@@ -8418,7 +8419,7 @@ const App = (() => {
     });
     html += `</tbody><tfoot><tr class="lp-solo-imp"><td colspan="${nc}" class="lp-celda-pie">${pie}</td></tr></tfoot></table></div>`;
     if ($('#lpNMarc')) $('#lpNMarc').textContent = Object.keys(f.marc).filter(k => f.marc[k]).length;
-    $('#lpRes').innerHTML = `<div class="no-imprimir">${enc}</div>` + (l.length ? html : '<div class="vacio">Sin productos con esos filtros</div>') + `<div class="no-imprimir">${pie}</div>`;
+    ($('#lpRes') || {}).innerHTML = `<div class="no-imprimir">${enc}</div>` + (l.length ? html : '<div class="vacio">Sin productos con esos filtros</div>') + `<div class="no-imprimir">${pie}</div>`;
     document.querySelectorAll('#lpRes [data-mixto]').forEach(x => x.indeterminate = true);
     activarMinis($('#lpRes'));
   }
@@ -8625,7 +8626,7 @@ const App = (() => {
   }
   async function fotoNuevaPrev(input) {
     const f = input.files && input.files[0]; if (!f) return;
-    try { const uri = await reducirImagen(f, 600); $('#fotoEdit').innerHTML = `<img src="${uri}" alt="">`; } catch (e) { toast('No se pudo leer la imagen', true); input.value = ''; }
+    try { const uri = await reducirImagen(f, 600); ($('#fotoEdit') || {}).innerHTML = `<img src="${uri}" alt="">`; } catch (e) { toast('No se pudo leer la imagen', true); input.value = ''; }
   }
   async function subirFoto(id, input) {
     const f = input.files && input.files[0]; if (!f) return;
@@ -8641,13 +8642,13 @@ const App = (() => {
   /* ---------- PRODUCTOS ---------- */
   V.productos = (tab) => {
     tab = tab || S.tabProd || 'cat'; if (tab === 'lista' || (tab === 'margen' && !puede('analisis_precios'))) tab = 'cat'; S.tabProd = tab;
-    $('#vista').innerHTML = `<div id="pCont"></div>`;
+    ($('#vista') || {}).innerHTML = `<div id="pCont"></div>`;
     if (S.vista === 'productos') pintarSubnav();
     ({ cat: prodCatalogo, margen: prodMargen, port: prodPortafolio })[tab]();
   };
   /* ---------- ACTUALIZAR PRECIOS DESDE LA MATRIZ (hoja "Matriz Precios Venta y CRM Int Vet") ---------- */
   V.matriz = () => {
-    $('#vista').innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">Actualizar precios desde la Matriz</h3>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">Actualizar precios desde la Matriz</h3>
       <p class="muted" style="margin:4px 0 10px">Lee la hoja <b>Matriz Precios Venta y CRM Int Vet</b> (una pestaña por laboratorio) y compara cada producto por su <b>código = ID_Producto</b> contra los precios que tiene hoy la app.
       Nada cambia hasta que presiones <b>Aplicar</b>, y cada cambio queda guardado en el historial.</p>
       <div class="acciones" style="justify-content:flex-start;margin:0"><button class="btn primario" onclick="App.leerMatriz()">📥 Leer la Matriz</button>
@@ -8655,14 +8656,14 @@ const App = (() => {
     if (S.mz) pintarMatriz();
   };
   async function leerMatriz() {
-    $('#mzCont').innerHTML = '<div class="vacio">Leyendo la Matriz… puede tardar unos segundos.</div>';
+    ($('#mzCont') || {}).innerHTML = '<div class="vacio">Leyendo la Matriz… puede tardar unos segundos.</div>';
     try {
       const r = await pedir('matrizPreview', {});
       if (!$('#mzCont')) return;
       S.mz = r; S.mzSel = {}; S.mzAlta = {}; S.mzCampos = S.mzCampos || r.campos.map(c => c.campo); S.mzVer = S.mzVer || 'cambios'; S.mzLab = ''; S.mzTxt = '';
       r.filas.forEach(f => { if (f.existe && f.cambios && !f.alertas.some(a => /repetido/.test(a))) S.mzSel[f.id] = 1; });
       pintarMatriz();
-    } catch (e) { if ($('#mzCont')) $('#mzCont').innerHTML = '<div class="vacio">No se pudo leer la Matriz.</div>'; }
+    } catch (e) { if ($('#mzCont')) ($('#mzCont') || {}).innerHTML = '<div class="vacio">No se pudo leer la Matriz.</div>'; }
   }
   const mzCamb = f => S.mz.campos.filter(c => S.mzCampos.indexOf(c.campo) >= 0 && f.existe && f.nuevo[c.campo] !== undefined && Math.abs(f.nuevo[c.campo] - (f.actual[c.campo] || 0)) > 0.004).length;
   function mzVisibles() {
@@ -8685,7 +8686,7 @@ const App = (() => {
       return igual ? `<span class="muted">${$$(n)}</span>` : `<b>${$$(n)}</b><br><small class="${d !== null && Math.abs(d) > 0.25 ? 'txt-mal' : 'muted'}">${$$(a || 0)}${d !== null ? ' · ' + (d > 0 ? '+' : '') + Math.round(d * 1000) / 10 + ' %' : ''}</small>`;
     };
     const kpi = (t, n, sub, ver) => `<div class="kpi${ver ? ' kpi-clic' : ''}" ${ver ? `onclick="App.mzFiltro('ver','${ver}')"` : ''}><small>${t}</small><b>${nf(n)}</b><span>${sub}</span></div>`;
-    $('#mzCont').innerHTML = `${avisos.length ? `<div class="tarjeta" style="border-color:var(--aviso)"><b>⚠️ Revisa estas pestañas de la Matriz:</b>${avisos.map(h => `<div class="muted" style="font-size:13px;margin-top:4px"><b>${esc(h.nombre)}:</b> ${h.avisos.map(esc).join(' · ')}</div>`).join('')}</div>` : ''}
+    ($('#mzCont') || {}).innerHTML = `${avisos.length ? `<div class="tarjeta" style="border-color:var(--aviso)"><b>⚠️ Revisa estas pestañas de la Matriz:</b>${avisos.map(h => `<div class="muted" style="font-size:13px;margin-top:4px"><b>${esc(h.nombre)}:</b> ${h.avisos.map(esc).join(' · ')}</div>`).join('')}</div>` : ''}
       <div class="kpis">${kpi('Productos en la Matriz', R.enMatriz, r.hojas.length + ' laboratorios', 'todos')}${kpi('Con precios diferentes', R.conCambios, 'a los de la app', 'cambios')}
         ${kpi('Con alertas', R.conAlertas, 'revisar antes de aplicar', 'alertas')}${kpi('No existen en Productos', R.noExisten, 'código sin alta en la app', 'noexisten')}
         <div class="kpi kpi-clic" onclick="App.mzSinMatriz()"><small>Productos sin precio en la Matriz</small><b>${nf(R.sinMatriz)}</b><span>activos en la app</span></div></div>
@@ -8804,9 +8805,9 @@ const App = (() => {
   }
   const enlazarFiltros = fn => ['#pfTxt', '#pfCat', '#pfLab', '#pfAct', '#pfLista'].forEach(s => enlazarFiltro(s, fn));
   function prodCatalogo() {
-    $('#pCont').innerHTML = filtrosProd((puede('productos_editar') ? '<button class="btn primario fijo" onclick="App.formProducto(null)">+ Nuevo producto</button>' : '') + (puede('productos_editar') || facM() ? '<button class="btn fijo" onclick="App.clavesSat()">🏷️ Claves del SAT</button>' : '')) + '<div id="pRes"></div>';
+    ($('#pCont') || {}).innerHTML = filtrosProd((puede('productos_editar') ? '<button class="btn primario fijo" onclick="App.formProducto(null)">+ Nuevo producto</button>' : '') + (puede('productos_editar') || facM() ? '<button class="btn fijo" onclick="App.clavesSat()">🏷️ Claves del SAT</button>' : '')) + '<div id="pRes"></div>';
     const pintar = () => { const l = prodFiltrados(); S.lista = l; const suc = sucFiltro();
-      $('#pRes').innerHTML = `<p class="muted">${l.length} productos</p>` + tabla([{ t: '', h: p => imgMini(p) }, { t: 'Clave', k: 'id' }, { t: 'Producto', h: p => `<b>${esc(p.nombre)}</b>` }, { t: 'Unidad', k: 'unidad', cls: 'ocultar-movil' },
+      ($('#pRes') || {}).innerHTML = `<p class="muted">${l.length} productos</p>` + tabla([{ t: '', h: p => imgMini(p) }, { t: 'Clave', k: 'id' }, { t: 'Producto', h: p => `<b>${esc(p.nombre)}</b>` }, { t: 'Unidad', k: 'unidad', cls: 'ocultar-movil' },
         { t: 'Categoría', k: 'categoria', cls: 'ocultar-movil' }, { t: 'Laboratorio', k: 'lab', cls: 'ocultar-movil' }, { t: 'P. Público', num: 1, h: p => $$(p.precios.Publico) },
         { t: suc ? 'Exist. ' + sucNom(suc) : 'Exist. total', num: 1, h: p => nf(existencia(p.id, suc)) }, { t: 'Estado', h: p => `<span class="etq ${p.activo ? 'ok' : 'mal'}">${p.activo ? 'Activo' : 'Inactivo'}</span>` }], l.slice(0, 1000), { clic: 'App.abrirProducto' });
       activarMinis($('#pRes')); };
@@ -8863,7 +8864,7 @@ const App = (() => {
     const cats = [...new Set(ps.map(p => p.categoria).filter(Boolean))].sort(), labs = [...new Set(ps.map(p => p.lab).filter(Boolean))].sort();
     const C = S.catPdf = S.catPdf || { labs: [], cats: [], ids: {} }; C.ids = C.ids || {};
     const chips = (arr, k) => `<div class="chips">${arr.map(x => `<label class="chip${C[k].indexOf(x) >= 0 ? ' on' : ''}"><input type="checkbox" data-c="${k}" value="${esc(x)}" ${C[k].indexOf(x) >= 0 ? 'checked' : ''}>${esc(x)}</label>`).join('')}</div>`;
-    $('#pCont').innerHTML = `<div class="tarjeta no-imprimir port-guardados" id="cpGuardados"></div><div class="tarjeta no-imprimir cat-pdf">
+    ($('#pCont') || {}).innerHTML = `<div class="tarjeta no-imprimir port-guardados" id="cpGuardados"></div><div class="tarjeta no-imprimir cat-pdf">
         <div class="cat-pdf-enc"><div><h3 style="margin:0">📄 Portafolio de productos en PDF</h3><p class="muted" style="margin:2px 0 0;font-size:13px">Para compartir con tus clientes: con tu logotipo, datos técnicos e imagen sin fondo de cada producto. <b>No lleva precios.</b></p></div>
         <button class="btn primario fijo" onclick="App.pdfCatalogo()">📄 Generar portafolio</button></div>
         <div class="muted cat-pdf-sub">Laboratorios <span id="cpNL"></span> <a href="#" data-todo="labs">todos</a> · <a href="#" data-nada="labs">ninguno</a></div>${chips(labs, 'labs')}
@@ -8877,7 +8878,7 @@ const App = (() => {
     S.portEnPdf = enPdf;
     pintarPortafolios(true);
     const cuenta = () => { const l = enPdf(), nG = agruparPortafolio(l).length, nP = Object.keys(C.ids).filter(k => C.ids[k]).length;
-      $('#cpCuenta').innerHTML = `El PDF llevará <b>${nG}</b> ${nG === 1 ? 'producto' : 'productos'}${l.length > nG ? ' <span class="muted">(' + l.length + ' presentaciones juntas)</span>' : ''}${nG > PORT_LOTE ? ' <span class="muted">· se arma por partes; puede tardar unos minutos</span>' : ''}` +
+      ($('#cpCuenta') || {}).innerHTML = `El PDF llevará <b>${nG}</b> ${nG === 1 ? 'producto' : 'productos'}${l.length > nG ? ' <span class="muted">(' + l.length + ' presentaciones juntas)</span>' : ''}${nG > PORT_LOTE ? ' <span class="muted">· se arma por partes; puede tardar unos minutos</span>' : ''}` +
         `<span class="muted"> · ${!C.labs.length && !C.cats.length && !nP ? 'todo el portafolio activo' : [C.labs.length ? C.labs.length + ' laboratorio(s)' : '', C.cats.length ? C.cats.length + ' categoría(s)' : '', nP ? nP + ' elegido(s) a mano' : ''].filter(Boolean).join(' + ')}</span>`;
       $('#cpNL').textContent = C.labs.length ? '(' + C.labs.length + ')' : ''; $('#cpNC').textContent = C.cats.length ? '(' + C.cats.length + ')' : ''; $('#cpNP').textContent = nP; };
     const box = $('#pCont .cat-pdf');
@@ -8892,7 +8893,7 @@ const App = (() => {
       const l = prodFiltrados().filter(p => (!fi || p.ficha) && (!el || C.ids[p.id])).sort((a, b) => String(a.lab || '').localeCompare(String(b.lab || '')) || a.nombre.localeCompare(b.nombre));
       const T = agruparPortafolio(l); S.lista = T.map(t => t.rep); S.portTarj = T;
       const nf2 = T.filter(t => t.miembros.some(p => p.ficha)).length;
-      $('#pRes').innerHTML = `<p class="muted">${T.length} productos${l.length > T.length ? ' (' + l.length + ' presentaciones)' : ''} · ${nf2} con ficha técnica${T.length > 300 ? ' · se muestran los primeros 300: usa los filtros' : ''}</p><div class="port-grid">${T.slice(0, 300).map((t, i) => { const p = t.rep, todos = t.miembros.every(m => C.ids[m.id]); return `
+      ($('#pRes') || {}).innerHTML = `<p class="muted">${T.length} productos${l.length > T.length ? ' (' + l.length + ' presentaciones)' : ''} · ${nf2} con ficha técnica${T.length > 300 ? ' · se muestran los primeros 300: usa los filtros' : ''}</p><div class="port-grid">${T.slice(0, 300).map((t, i) => { const p = t.rep, todos = t.miembros.every(m => C.ids[m.id]); return `
         <div class="port-card${todos ? ' elegido' : ''}" onclick="App.abrirProducto(${i})">
           <label class="port-sel" onclick="event.stopPropagation()" title="Incluir en el PDF"><input type="checkbox" data-pid="${esc(t.miembros.map(m => m.id).join(','))}" ${todos ? 'checked' : ''}></label>
           ${p.foto ? `<img class="port-img" data-mini="${esc(p.id)}" alt="">` : '<span class="port-img sin-foto">📦</span>'}
@@ -8982,7 +8983,7 @@ const App = (() => {
     tab = tab || S.tabBan || 'conc'; S.tabBan = tab;
     const tabs = [['conc', '🧾 Conciliación'], ['estados', '📥 Estados de cuenta'], ['movs', '📋 Movimientos'], ['cuentas', '🏦 Cuentas'], ['obs', '💬 Observaciones']];
     const barra = `<div class="pestanas">${tabs.map(t => `<button class="${tab === t[0] ? 'activo' : ''}" onclick="App.vistaBancos('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
-    $('#vista').innerHTML = barra + '<div id="bnCont"><div class="vacio">Cargando…</div></div>';
+    ($('#vista') || {}).innerHTML = barra + '<div id="bnCont"><div class="vacio">Cargando…</div></div>';
     ({ conc: bnConc, estados: bnEstados, movs: bnMovs, cuentas: bnCuentas, obs: bnObs })[tab]();
   };
 
@@ -9127,7 +9128,7 @@ const App = (() => {
     try {
       const xmls = []; for (const f of fs) xmls.push(await leerArchivo(f, true));
       const r = await pedir('subirRepVenta', { xmls: xmls }, true);
-      $('#repRes').innerHTML = `<p>✔ ${r.ok} pago(s) ligados${r.repetidos ? ' · ' + r.repetidos + ' ya estaban' : ''}</p>` + (r.sinFactura.length ? `<p class="txt-mal peq">No encontré estas facturas en la app: ${esc(r.sinFactura.join(', '))}</p>` : '') + r.errores.map(e => `<p class="txt-mal peq">✖ ${esc(e)}</p>`).join('');
+      ($('#repRes') || {}).innerHTML = `<p>✔ ${r.ok} pago(s) ligados${r.repetidos ? ' · ' + r.repetidos + ' ya estaban' : ''}</p>` + (r.sinFactura.length ? `<p class="txt-mal peq">No encontré estas facturas en la app: ${esc(r.sinFactura.join(', '))}</p>` : '') + r.errores.map(e => `<p class="txt-mal peq">✖ ${esc(e)}</p>`).join('');
       if (S.tabBan === 'conc') bnConc();
     } catch (e) { toast(e.message, true); }
   }
@@ -9226,11 +9227,11 @@ const App = (() => {
   }
   /* ---------- Estados de cuenta: resumen por cuenta, lista y carga ---------- */
   async function bnEstados() {
-    let d; try { d = await bnDatos(true); } catch (e) { $('#bnCont').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    let d; try { d = await bnDatos(true); } catch (e) { ($('#bnCont') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     let es; try { es = await pedir('estadosBanco', { anio: d.anio }); } catch (e) { es = []; }
     BN.estados = es;
     const anios = []; for (let y = new Date().getFullYear(); y >= 2024; y--) anios.push(y);
-    $('#bnCont').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#bnCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
         <label>Año<select id="bnAnio" onchange="App.bnAnio(this.value)">${anios.map(y => `<option ${y === d.anio ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
         <button class="btn primario fijo" onclick="App.bnSubir()">📥 Subir estados de cuenta</button>
         <button class="btn fijo" onclick="App.bnPrevios()" title="Movimientos que bajas de la banca en línea antes de que salga el estado de cuenta">⏱️ Movimientos del mes en curso</button>
@@ -9545,23 +9546,23 @@ const App = (() => {
     <td><input type="number" step="0.01" style="width:110px" value="${m.abono || ''}" oninput="App.bnRevCampo(${j},'abono',this.value)"></td>
     <td><button class="icono" title="Quitar" onclick="App.bnRevQuitar(${j})">✕</button></td></tr>`;
   function bnRevCampo(j, k, v) { const m = BN.cola[BN.rev].r.movs[j]; m[k] = k === 'cargo' || k === 'abono' ? Math.abs(Number(v) || 0) : v; if (k === 'cargo' && m.cargo) m.abono = 0; if (k === 'abono' && m.abono) m.cargo = 0; bnRecalc(); }
-  function bnRevQuitar(j) { const r = BN.cola[BN.rev].r; r.movs.splice(j, 1); $('#bnRmovs').innerHTML = r.movs.map((m, k) => bnFilaRev(m, k)).join(''); bnRecalc(); }
-  function bnRevAgregar() { const r = BN.cola[BN.rev].r; r.movs.push({ fecha: r.hasta || '', desc: '', ref: '', cargo: 0, abono: 0, saldo: null }); $('#bnRmovs').innerHTML = r.movs.map((m, k) => bnFilaRev(m, k)).join(''); bnRecalc(); }
+  function bnRevQuitar(j) { const r = BN.cola[BN.rev].r; r.movs.splice(j, 1); ($('#bnRmovs') || {}).innerHTML = r.movs.map((m, k) => bnFilaRev(m, k)).join(''); bnRecalc(); }
+  function bnRevAgregar() { const r = BN.cola[BN.rev].r; r.movs.push({ fecha: r.hasta || '', desc: '', ref: '', cargo: 0, abono: 0, saldo: null }); ($('#bnRmovs') || {}).innerHTML = r.movs.map((m, k) => bnFilaRev(m, k)).join(''); bnRecalc(); }
   function bnRecalc() {
     const it = BN.cola[BN.rev], r = it.r, R = r.resumen, n = id => { const v = $('#bnR_' + id).value; return v === '' ? null : Math.round(Number(v) * 100) / 100; };
     r.desde = $('#bnR_desde').value; r.hasta = $('#bnR_hasta').value; r.tipo = $('#bnR_tipo').value;
     R.saldoInicial = n('si'); R.saldoFinal = n('sf'); R.abonos = n('ab'); R.cargos = n('ca'); if (r.resumen.nAbonos) delete R.nAbonos; if (R.nCargos) delete R.nCargos;
     it.v = EDOCTA.validar(r);
-    $('#bnRchk').innerHTML = it.v.ok ? `<div class="aviso-cand" style="background:#e5f2eb;border-color:#9fd3b4;color:#14432d">✔ Cuadra: abonos ${$$(it.v.suma.abonos)} · cargos ${$$(it.v.suma.cargos)}</div>` : `<div class="aviso-cand">✖ ${it.v.errores.map(esc).join('<br>')}</div>`;
+    ($('#bnRchk') || {}).innerHTML = it.v.ok ? `<div class="aviso-cand" style="background:#e5f2eb;border-color:#9fd3b4;color:#14432d">✔ Cuadra: abonos ${$$(it.v.suma.abonos)} · cargos ${$$(it.v.suma.cargos)}</div>` : `<div class="aviso-cand">✖ ${it.v.errores.map(esc).join('<br>')}</div>`;
   }
   function bnRevListo() { const it = BN.cola[BN.rev]; it.r.revisar = false; it.estado = it.v.ok && it.cuenta ? 'listo' : 'revisar'; bnVolverCola(); }
   function bnVolverCola() { modal('📥 Subir estados de cuenta', '<div id="bnCola"></div><div class="acciones"><button class="btn" onclick="App.bnSubir()">➕ Subir otros</button><button class="btn" onclick="App.cerrarModal();App.vistaBancos(\'estados\')">Cerrar</button></div>'); bnPintarCola(); }
 
   /* ---------- Movimientos ---------- */
   async function bnMovs() {
-    let d; try { d = await bnDatos(); } catch (e) { $('#bnCont').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    let d; try { d = await bnDatos(); } catch (e) { ($('#bnCont') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     const f = BN.fm || (BN.fm = { cuenta: '', desde: hoyISO().slice(0, 4) + '-01-01', hasta: hoyISO(), categoria: '', tipo: '', texto: '' });
-    $('#bnCont').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#bnCont') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
         <label>Cuenta<select id="bmCta"><option value="">Todas</option>${d.cuentas.map(c => `<option value="${c.id}" ${f.cuenta === c.id ? 'selected' : ''}>${nomCta(c)}</option>`).join('')}</select></label>
         <label>Desde<input type="date" id="bmDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="bmHasta" value="${f.hasta}"></label></div>
       <div class="fila"><label>Categoría<select id="bmCat"><option value="">Todas</option><option value="-" ${f.categoria === '-' ? 'selected' : ''}>❓ Sin clasificar</option>${d.categorias.map(c => `<option ${f.categoria === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
@@ -9575,11 +9576,11 @@ const App = (() => {
   const isoDeTxt = t => { const m = String(t || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : t; };
   async function bnBuscarMovs() {
     const f = BN.fm = { cuenta: $('#bmCta').value, desde: $('#bmDesde').value, hasta: $('#bmHasta').value, categoria: $('#bmCat').value, tipo: $('#bmTipo').value, texto: $('#bmTxt').value.trim() };
-    $('#bmRes').innerHTML = '<div class="vacio">Cargando…</div>';
-    let r; try { r = await pedir('movimientosBanco', f); } catch (e) { $('#bmRes').innerHTML = '<div class="vacio">Requiere conexión</div>'; return; }
+    ($('#bmRes') || {}).innerHTML = '<div class="vacio">Cargando…</div>';
+    let r; try { r = await pedir('movimientosBanco', f); } catch (e) { ($('#bmRes') || {}).innerHTML = '<div class="vacio">Requiere conexión</div>'; return; }
     BN.movs = r; BN.sel = {};
     const cats = (BN.datos || {}).categorias || [];
-    $('#bmRes').innerHTML = `<div class="kpis"><div class="kpi"><small>Abonos (entradas)</small><b>${$$(r.totales.abonos)}</b></div><div class="kpi"><small>Cargos (salidas)</small><b>${$$(r.totales.cargos)}</b></div>
+    ($('#bmRes') || {}).innerHTML = `<div class="kpis"><div class="kpi"><small>Abonos (entradas)</small><b>${$$(r.totales.abonos)}</b></div><div class="kpi"><small>Cargos (salidas)</small><b>${$$(r.totales.cargos)}</b></div>
         <div class="kpi"><small>Movimientos</small><b>${nf(r.totales.n)}</b><span>${nf(r.totales.sinClasificar)} sin clasificar</span></div></div>
       <div class="tarjeta fila no-imprimir" style="align-items:flex-end"><span class="muted peq" style="flex:1">Marca movimientos para clasificarlos juntos.</span>
         <label>Clasificar marcados como<select id="bmNuevaCat"><option value="">—</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label><button class="btn fijo" onclick="App.bnClasificarSel()">Aplicar</button></div>` +
@@ -9624,8 +9625,8 @@ const App = (() => {
 
   /* ---------- Cuentas (catálogo) y acceso del contador ---------- */
   async function bnCuentas() {
-    let d; try { d = await bnDatos(true); } catch (e) { $('#bnCont').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
-    $('#bnCont').innerHTML = (puede('dueno') ? '<div class="tarjeta" id="bnPago"><h3>💳 Datos para que te paguen</h3><div class="vacio">Cargando…</div></div>' : '') + `<div class="tarjeta"><div class="fila"><span style="flex:1" class="muted peq">Las cuentas se dan de alta solas al subir su primer estado de cuenta; aquí puedes corregirlas o marcar si son de la empresa o personales.</span>
+    let d; try { d = await bnDatos(true); } catch (e) { ($('#bnCont') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#bnCont') || {}).innerHTML = (puede('dueno') ? '<div class="tarjeta" id="bnPago"><h3>💳 Datos para que te paguen</h3><div class="vacio">Cargando…</div></div>' : '') + `<div class="tarjeta"><div class="fila"><span style="flex:1" class="muted peq">Las cuentas se dan de alta solas al subir su primer estado de cuenta; aquí puedes corregirlas o marcar si son de la empresa o personales.</span>
       <button class="btn fijo" onclick="App.bnFormCuenta('')">➕ Cuenta</button></div>` + tabla([
         { t: 'Cuenta', h: c => `<b>${nomCta(c)}</b><br><small class="muted">${esc(c.numero)}${c.clabe ? ' · CLABE ' + esc(c.clabe) : ''}</small>` }, { t: 'Tipo', h: c => esc(c.tipo) },
         { t: 'Uso', h: c => `<span class="etq ${c.uso === 'Empresa' ? 'ok' : c.uso === 'Personal' ? '' : 'av'}">${esc(c.uso)}</span>` }, { t: 'Notas', h: c => esc(c.comentarios || '') },
@@ -9732,9 +9733,9 @@ const App = (() => {
 
   /* ---------- Observaciones del contador (solo las ve el dueño) ---------- */
   async function bnObs() {
-    let r; try { r = await pedir('observaciones', {}); } catch (e) { $('#bnCont').innerHTML = '<div class="vacio">Requiere conexión</div>'; return; }
+    let r; try { r = await pedir('observaciones', {}); } catch (e) { ($('#bnCont') || {}).innerHTML = '<div class="vacio">Requiere conexión</div>'; return; }
     const due = puede('dueno');
-    $('#bnCont').innerHTML = `<div class="tarjeta"><p class="muted peq">${due ? 'Sugerencias que deja el contador desde cualquier pantalla (botón 💬). Solo tú las ves; revísalas y, si procede, me las pasas para hacer el cambio.' : 'Tus sugerencias de diseño o de cálculo. Solo las ve el dueño.'}</p>
+    ($('#bnCont') || {}).innerHTML = `<div class="tarjeta"><p class="muted peq">${due ? 'Sugerencias que deja el contador desde cualquier pantalla (botón 💬). Solo tú las ves; revísalas y, si procede, me las pasas para hacer el cambio.' : 'Tus sugerencias de diseño o de cálculo. Solo las ve el dueño.'}</p>
       ${!due ? `<button class="btn primario" onclick="App.formObservacion()">💬 Nueva observación</button>` : ''}</div>` + tabla([
         { t: 'Fecha', h: o => esc(o.fecha) + (due ? `<br><small class="muted">${esc(o.usuario)}</small>` : '') }, { t: 'Pantalla', h: o => esc(o.vista) },
         { t: 'Observación', h: o => esc(o.texto).replace(/\n/g, '<br>') + (o.respuesta ? `<br><small>↪️ <b>Respuesta:</b> ${esc(o.respuesta)}</small>` : '') },
@@ -9774,7 +9775,7 @@ const App = (() => {
   V.anotaciones = () => {
     const f = S.fAnot = S.fAnot || { est: 'pend', tipo: '', q: '' };
     const due = puede('dueno');
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
         <label>Mostrar<select id="anEst">${opts([['pend', 'Pendientes (nuevas, en revisión y cambios en la app)'], ['Nueva', 'Nuevas'], ['En revisión', 'En revisión'], ['Cambio en la app', 'Cambio en la app'], ['cerradas', 'Hechas y no procede'], ['', 'Todas']], f.est)}</select></label>
         <label>Tipo<select id="anTipo">${opts([['', 'Todos']].concat(TIPOS_ANOT.map(t => [t, t])), f.tipo)}</select></label>
         <label style="flex:2 1 220px">Buscar<input id="anQ" value="${esc(f.q)}" placeholder="Texto, pantalla o periodo"></label>
@@ -9798,7 +9799,7 @@ const App = (() => {
   const AUT_EST = { Pendiente: 'av', Aprobada: 'ok', Atendida: 'ok', Rechazada: 'mal' };
   V.autorizar = () => {
     const f = S.fAut = S.fAut || { est: 'Pendiente', tipo: '' }, d = puede('dueno');
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
         <label>Estado<select id="auEst">${opts([['Pendiente', '⏳ Pendientes'], ['Resueltas', '✔ Resueltas'], ['', 'Todas']], f.est)}</select></label>
         <label>Tipo<select id="auTipo">${opts([['', 'Todos'], ['FACTURA', '🧾 Factura'], ['AJUSTE', '⚖️ Ajuste'], ['MERMA', '🗑️ Merma'], ['CONTEO', '📋 Conteo físico'], ['EMPLEADO', '🧑‍💼 Personal']], f.tipo)}</select></label>
         <button class="btn fijo" onclick="App.cargarAut()">⟳ Actualizar</button></div>
@@ -10043,7 +10044,7 @@ const App = (() => {
   function satFiltrar() {
     const q = ($('#spQ') || {}).value || '', ed = puede('productos_editar') || puede('dueno'), c = S.sat.categorias[S.satCat];
     const l = S.sat.productos.filter(p => (!c || p.cat === c.cat) && (!q || coincide(p.id + ' ' + p.nombre + ' ' + p.clave, q)));
-    $('#spRes').innerHTML = tabla([{ t: 'Producto', h: x => `<b>${esc(x.nombre)}</b><br><small class="muted">${esc(x.id)}</small>` },
+    ($('#spRes') || {}).innerHTML = tabla([{ t: 'Producto', h: x => `<b>${esc(x.nombre)}</b><br><small class="muted">${esc(x.id)}</small>` },
       { t: 'Clave', h: x => `<input class="spC" data-id="${esc(x.id)}" value="${esc(x.clave)}" maxlength="8" inputmode="numeric" placeholder="${esc(c && c.clave || '8 números')}" style="max-width:120px" ${ed ? '' : 'disabled'}>` },
       { t: 'Unidad', h: x => `<select class="spU" data-id="${esc(x.id)}" ${ed ? '' : 'disabled'}>${opts(S.sat.unidades, x.unidad || (c && c.unidad) || 'H87')}</select>` },
       { t: '', h: x => S.satEst ? S.satEst(x) : '' }], l, { vacio: 'Sin productos' });
@@ -10179,7 +10180,7 @@ const App = (() => {
     try { const r = await pedir('observaciones', {}, true); S.obsNuevas = r.nuevas || 0; pintarMenu(); } catch (e) {}
   }
   async function cargarAnotaciones() {
-    try { S.anot = await pedir('observaciones', {}, true); } catch (e) { if ($('#anRes')) $('#anRes').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
+    try { S.anot = await pedir('observaciones', {}, true); } catch (e) { if ($('#anRes')) ($('#anRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
     S.obsNuevas = S.anot.nuevas || 0; pintarMenu(); pintarAnotaciones();
   }
   function anotFiltradas() {
@@ -11479,7 +11480,7 @@ const App = (() => {
       $('#vpInfo').textContent = doc.numPages + ' páginas';
       armarHojasVisor();
     } catch (e) {
-      $('#vpHojas').innerHTML = `<div class="vacio" style="color:#fff">${esc(e.message || 'No se pudo abrir el PDF')}<br><br>${comp ? '<button class="btn" onclick="App.compartirVisor()">📤 Abrir con otra app</button>' : ''}</div>`;
+      ($('#vpHojas') || {}).innerHTML = `<div class="vacio" style="color:#fff">${esc(e.message || 'No se pudo abrir el PDF')}<br><br>${comp ? '<button class="btn" onclick="App.compartirVisor()">📤 Abrir con otra app</button>' : ''}</div>`;
       const i = $('#vpInfo'); if (i) i.textContent = '';
     }
   }
@@ -11695,13 +11696,13 @@ const App = (() => {
 
   async function prodMargen() {
     const listas = (D().catalogos || {}).listas || [];
-    $('#pCont').innerHTML = filtrosProd(`<label>Margen sobre<select id="pfBase"><option value="real">Costo real de compra</option><option value="lista">Costo de lista</option></select></label>
+    ($('#pCont') || {}).innerHTML = filtrosProd(`<label>Margen sobre<select id="pfBase"><option value="real">Costo real de compra</option><option value="lista">Costo de lista</option></select></label>
       <label class="check fijo"><input type="checkbox" id="pfBajo"> Solo con margen bajo (&lt;10%)</label>`) + '<div id="pNota" class="muted"></div><div id="pRes"><div class="vacio">Calculando costos reales…</div></div>';
     let CR = S.costosReales && Date.now() - S.costosRealesT < 600000 ? S.costosReales : null;
     if (U().costoLista) CR = null;
     else if (!CR) { S.costosRealesT = Date.now(); try { CR = S.costosReales = await pedir('costosReales', {}); } catch (e) { CR = null; } }
     if (!CR) $('#pfBase').value = 'lista', $('#pfBase').disabled = true;
-    $('#pNota').innerHTML = CR
+    ($('#pNota') || {}).innerHTML = CR
       ? `<p><b>Costo real</b> = lo pagado en compras (con descuentos) ÷ todas las piezas recibidas, incluidas las bonificadas (a $0, $0.01 … $0.10), + el flete que tú pagaste (el que cobra el proveedor en su factura y las facturas de flete ligadas en Gastos › Facturas › 🚚). Si en una orden te regalan otro producto, lo pagado se reparte entre lo comprado y lo regalado según su valor. No usa tu costo de lista. Promedio de los últimos ${CR.meses} meses, sin IVA.
          <b>Colchón</b> = cuánto está tu costo de lista arriba del costo real. Margen = (precio − costo) / precio. <span class="etq mal">rojo</span> &lt; 10% · <span class="etq av">ámbar</span> &lt; 20%.</p>`
       : (U().costoLista ? '<p>Margen calculado con el precio costo de la lista de precios.</p>' : '<p>Sin conexión: se muestra el margen con el costo de lista.</p>');
@@ -11720,7 +11721,7 @@ const App = (() => {
           return `<b>${$$(c.costoReal)}</b><br><small class="muted">últ. ${$$(c.ultimoCosto)} · ${esc(c.ultimaCompra)}${c.bonificadas ? '<br>' + nf(c.bonificadas) + ' de ' + nf(c.piezas) + ' pzs bonif.' + (c.bonifEspecial ? ' (' + nf(c.bonifEspecial) + ' regalo)' : '') : ''}</small>`; } },
         { t: 'Colchón', num: 1, h: p => { const c = cr(p); if (!c || !c.costoReal || simb(p)) return '<span class="muted">—</span>';
           const d = (p.costo - c.costoReal) / c.costoReal * 100; return `<span class="etq ${d < 0 ? 'mal' : 'ok'}">${d >= 0 ? '+' : ''}${d.toFixed(1)}%</span>`; } });
-      $('#pRes').innerHTML = `<p class="muted">${l.length} productos</p>` + tabla(cols.concat(listas.map(x => ({ t: x, num: 1, h: p => { const m = mg(p, x); if (m === null) return '<span class="muted">—</span>';
+      ($('#pRes') || {}).innerHTML = `<p class="muted">${l.length} productos</p>` + tabla(cols.concat(listas.map(x => ({ t: x, num: 1, h: p => { const m = mg(p, x); if (m === null) return '<span class="muted">—</span>';
           return `${$$(p.precios[x])}<br><span class="etq ${m < 10 ? 'mal' : m < 20 ? 'av' : 'ok'}">${m.toFixed(1)}%</span>`; } }))), l.slice(0, 800), { clic: 'App.abrirProducto' });
     };
     enlazarFiltros(pintar); $('#pfBajo').onchange = pintar; $('#pfBase').onchange = pintar; pintar();
@@ -11728,9 +11729,9 @@ const App = (() => {
   /* Costo de lista simbólico ($0 – $0.10): se propone el último costo real de compra (bonificadas y flete incluidos). */
   async function revisarCostosSimb() {
     modal('Costos de lista en $0 – $0.10', '<div class="vacio">Revisando…</div>');
-    let r; try { r = await pedir('costosSimbolicos', {}); } catch (e) { $('#modalCuerpo').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    let r; try { r = await pedir('costosSimbolicos', {}); } catch (e) { ($('#modalCuerpo') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     r.lista.forEach((x, i) => x.i = i); S.costSimb = r.lista; const edita = puede('productos_editar');
-    $('#modalCuerpo').innerHTML = `<p class="muted">El <b>costo real</b> de cada compra = lo pagado (con descuentos) ÷ <b>todas</b> las piezas recibidas, incluidas las bonificadas, + su parte del flete. Ej.: 11 frascos a $450 + 5 de bonificación a $0.10 → $4,950 ÷ 16 = <b>$309.38</b> por frasco (más flete). Se sugiere el de la <b>última compra pagada</b>.</p>` +
+    ($('#modalCuerpo') || {}).innerHTML = `<p class="muted">El <b>costo real</b> de cada compra = lo pagado (con descuentos) ÷ <b>todas</b> las piezas recibidas, incluidas las bonificadas, + su parte del flete. Ej.: 11 frascos a $450 + 5 de bonificación a $0.10 → $4,950 ÷ 16 = <b>$309.38</b> por frasco (más flete). Se sugiere el de la <b>última compra pagada</b>.</p>` +
       tabla([{ t: '', h: x => edita && x.sugerido ? `<input type="checkbox" class="csSel" data-i="${x.i}" checked>` : '' },
         { t: 'Producto', h: x => `<b>${esc(x.nombre)}</b><br><small class="muted">${esc(x.id)}${x.activo ? '' : ' · inactivo'}</small>` },
         { t: 'Hoy', num: 1, h: x => `<span class="error">${$$(x.actual)}</span>` },
@@ -11808,7 +11809,7 @@ const App = (() => {
 
   /* ---------- CLIENTES ---------- */
   V.clientes = () => {
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila"><label>Buscar<input id="clTxt" placeholder="Nombre, razón social, rancho, RFC, localidad, teléfono"></label>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label>Buscar<input id="clTxt" placeholder="Nombre, razón social, rancho, RFC, localidad, teléfono"></label>
       <label>Lista<select id="clLista">${opts(((D().catalogos || {}).listas || []).map(x => [x, x]), '', 'Todas')}</select></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="clSuc">${opts((D().sucursales || []).map(x => [x.id, x.nombre]).concat([['__sin', 'Sin sucursal asignada']]), LS.get('clSuc', ''), 'Todas')}</select></label>` : ''}
       <label>Estado<select id="clSt"><option value="Activo">Activos</option><option value="Inactivo">Inactivos</option><option value="">Todos</option></select></label>
@@ -11820,7 +11821,7 @@ const App = (() => {
         && (!su || (su === '__sin' ? !c.suc : c.suc === su)))
         .sort((a, b) => (a.razon || a.nombre).localeCompare(b.razon || b.nombre));
       S.lista = l;
-      $('#clRes').innerHTML = `<p class="muted">${l.length} clientes</p>` + tabla([{ t: 'Cliente', h: c => `<div class="con-avatar">${avatar('cliFoto', c.id, c.foto, c.razon || c.nombre)}<div><b>${esc(c.razon || c.nombre)}</b>${c.razon && c.razon !== c.nombre ? '<br><small class="muted">' + esc(c.nombre) + '</small>' : ''}${c.rancho ? '<br><small class="muted">🐄 ' + esc(c.rancho) + '</small>' : ''}${c.csf ? ' <span title="Tiene constancia de situación fiscal">🧾</span>' : ''}</div></div>` },
+      ($('#clRes') || {}).innerHTML = `<p class="muted">${l.length} clientes</p>` + tabla([{ t: 'Cliente', h: c => `<div class="con-avatar">${avatar('cliFoto', c.id, c.foto, c.razon || c.nombre)}<div><b>${esc(c.razon || c.nombre)}</b>${c.razon && c.razon !== c.nombre ? '<br><small class="muted">' + esc(c.nombre) + '</small>' : ''}${c.rancho ? '<br><small class="muted">🐄 ' + esc(c.rancho) + '</small>' : ''}${c.csf ? ' <span title="Tiene constancia de situación fiscal">🧾</span>' : ''}</div></div>` },
         { t: 'Lista', k: 'lista' }].concat(conSuc ? [{ t: 'Sucursal', h: c => c.suc ? esc(sucNom(c.suc)) : '<span class="muted">—</span>' }] : []).concat([{ t: 'Crédito', num: 1, h: c => c.credito + ' d' }, { t: 'Localidad', cls: 'ocultar-movil', h: c => esc([c.localidad || c.municipio, c.estado].filter(Boolean).join(', ')) },
         { t: 'Teléfono', cls: 'ocultar-movil', k: 'cel' }, { t: 'Clasif.', k: 'clasif', cls: 'ocultar-movil' }, { t: 'Estado', h: c => `<span class="etq ${c.status === 'Inactivo' ? 'mal' : 'ok'}">${esc(c.status || 'Activo')}</span>` }]), l, { clic: 'App.abrirCliente' }); cargarAvatares($('#clRes')); };
     ['#clTxt', '#clLista', '#clSt'].concat(conSuc ? ['#clSuc'] : []).forEach(s => enlazarFiltro(s, pintar)); pintar();
@@ -11988,7 +11989,7 @@ const App = (() => {
   V.seguimiento = () => {
     if (!puede('seguimiento')) return ir('recetas', true);
     const f = S.fSeg = S.fSeg || { estado: 'pendientes', suc: '', vend: '', q: '' };
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
         ${U().todasSucursales ? `<label>Sucursal<select id="sgSuc">${optsSuc(f.suc, true, 'Todas')}</select></label>` : ''}
         ${esJefe() ? `<label>Vendedor<select id="sgVend">${opts((D().vendedores || []).filter(v => U().todasSucursales || v.suc === U().sucursal).map(v => [v.id, v.nombre]), f.vend, 'Todos')}</select></label>` : ''}
         <label style="flex:2 1 220px">Buscar<input id="sgQ" value="${esc(f.q)}" placeholder="Cliente, rancho, localidad o producto"></label>
@@ -12003,9 +12004,9 @@ const App = (() => {
   };
   async function cargarSeguimiento() {
     const f = S.fSeg; if (!f) return;
-    if ($('#sgRes')) $('#sgRes').innerHTML = '<div class="vacio">Calculando…</div>';
+    if ($('#sgRes')) ($('#sgRes') || {}).innerHTML = '<div class="vacio">Calculando…</div>';
     let r; try { r = await pedir('seguimiento', { suc: f.suc, vendedor: f.vend }, true); }
-    catch (e) { if ($('#sgRes')) $('#sgRes').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
+    catch (e) { if ($('#sgRes')) ($('#sgRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
     r._k = f.suc + '|' + f.vend; r._t = Date.now(); S.seg = r;
     if ($('#sgRes')) pintarSeguimiento();
   }
@@ -12052,7 +12053,7 @@ const App = (() => {
   V.radar = () => {
     if (!puede('seguimiento')) return ir('recetas', true);
     const f = S.fRad = S.fRad || { suc: '', vend: '' };
-    $('#vista').innerHTML = `<div class="tarjeta rd-filtros"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta rd-filtros"><div class="fila">
         ${U().todasSucursales ? `<label>Sucursal<select id="rdSuc">${optsSuc(f.suc, true, 'Todas')}</select></label>` : ''}
         ${esJefe() ? `<label>Vendedor<select id="rdVend">${opts((D().vendedores || []).filter(v => U().todasSucursales || v.suc === U().sucursal).map(v => [v.id, v.nombre]), f.vend, 'Todos')}</select></label>` : ''}
         <div style="flex:3 1 240px" class="muted peq">Todo sale de tu historial de ventas, visitas y cotizaciones: no hay que capturar nada.</div>
@@ -12070,7 +12071,7 @@ const App = (() => {
     catch (e) {
       const g = LS.get('radar', null);
       if (e.red && g && g._k === k) { S.radar = g; S.radar._viejo = 1; return pintarRadar(); }
-      if ($('#rdRes')) $('#rdRes').innerHTML = `<div class="vacio">${e.red ? 'El radar necesita conexión la primera vez.' : esc(e.message)}</div>`; return;
+      if ($('#rdRes')) ($('#rdRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'El radar necesita conexión la primera vez.' : esc(e.message)}</div>`; return;
     }
     r._k = k; r._t = Date.now(); S.radar = r; LS.set('radar', r);
     if ($('#rdRes')) pintarRadar();
@@ -12168,7 +12169,7 @@ const App = (() => {
   V.metas = () => {
     if (!puede('seguimiento')) return ir('recetas', true);
     const f = S.fMeta = S.fMeta || { mes: '', suc: '' };
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
         <label>Mes<input type="month" id="mtMes" value="${esc(f.mes || hoyISO().slice(0, 7))}"></label>
         ${U().todasSucursales ? `<label>Sucursal<select id="mtSuc">${optsSuc(f.suc, true, 'Todas')}</select></label>` : ''}
         <div style="flex:3 1 240px" class="muted peq">Venta neta sin IVA (la misma de Inicio). La comisión se calcula sobre lo vendido o lo cobrado, según la regla de cada vendedor.</div>
@@ -12181,7 +12182,7 @@ const App = (() => {
     const f = S.fMeta; if (!f) return;
     let r; try { r = await pedir('metas', { mes: f.mes, suc: f.suc }, true); }
     catch (e) { const g = LS.get('metas', null); if (e.red && g && g.mes === (f.mes || g.mesActual)) { S.metas = g; return pintarMetas(); }
-      if ($('#mtRes')) $('#mtRes').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
+      if ($('#mtRes')) ($('#mtRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
     S.metas = r; LS.set('metas', r); if ($('#mtRes')) pintarMetas();
   }
   /** esperado: % del mes transcurrido (verde si va al ritmo o mejor, ámbar si va hasta 15 puntos abajo, rojo si más). */
@@ -12255,7 +12256,7 @@ const App = (() => {
   V.caja = () => {
     const f = S.fcaja || (S.fcaja = { suc: sucTrabajo(), tipo: 'Diario', fecha: hoyISO(), desde: hoyISO(), hasta: hoyISO() });
     const sucs = puede('dueno') || U().todasSucursales ? (D().sucursales || []) : sucsPermitidas();
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
         <label>Sucursal<select id="cjSuc">${opts(sucs, f.suc)}</select></label>
         <label>Corte<select id="cjTipo">${opts([['Diario', 'Del día'], ['Semanal', 'Semanal (lun–dom)'], ['Mensual', 'Mensual'], ['Periodo', 'Otro periodo']], f.tipo)}</select></label>
         <label id="cjFechaL">${f.tipo === 'Diario' ? 'Día' : 'Cualquier día del periodo'}<input type="date" id="cjFecha" value="${f.fecha}"></label>
@@ -12274,8 +12275,8 @@ const App = (() => {
   const paramsCaja = f => f.tipo === 'Periodo' ? { suc: f.suc, tipo: f.tipo, desde: f.desde, hasta: f.hasta } : { suc: f.suc, tipo: f.tipo, fecha: f.fecha };
   async function cargarCaja() {
     const f = leerFiltroCaja(); if (!$('#cjRes')) return;
-    $('#cjRes').innerHTML = '<div class="vacio">Calculando…</div>';
-    try { S.caja = await pedir('corteCaja', paramsCaja(f), true); } catch (e) { if ($('#cjRes')) $('#cjRes').innerHTML = `<div class="vacio">${esc(e.red ? 'El corte de caja requiere conexión.' : e.message)}</div>`; return; }
+    ($('#cjRes') || {}).innerHTML = '<div class="vacio">Calculando…</div>';
+    try { S.caja = await pedir('corteCaja', paramsCaja(f), true); } catch (e) { if ($('#cjRes')) ($('#cjRes') || {}).innerHTML = `<div class="vacio">${esc(e.red ? 'El corte de caja requiere conexión.' : e.message)}</div>`; return; }
     pintarCaja();
   }
   function pintarCaja() {
@@ -12901,9 +12902,9 @@ const App = (() => {
 
   V.nutri = () => {
     const g = nuEst();
-    if (!puede('dueno')) { $('#vista').innerHTML = '<div class="tarjeta"><div class="vacio">🔒 Esta sección es solo del dueño.</div></div>'; return; }
+    if (!puede('dueno')) { ($('#vista') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">🔒 Esta sección es solo del dueño.</div></div>'; return; }
     const tabs = [['formular', '🧪 Formular'], ['ing', '📚 Ingredientes'], ['px', '🧂 Premezclas'], ['dietas', '💾 Dietas guardadas']];
-    $('#vista').innerHTML = `<div class="nu"><div class="cg-tabs nu-tabs">${tabs.map(t => `<button class="${g.tab === t[0] ? 'on' : ''}" onclick="App.nuTab('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="nuCuerpo"><div class="vacio">Cargando…</div></div>
+    ($('#vista') || {}).innerHTML = `<div class="nu"><div class="cg-tabs nu-tabs">${tabs.map(t => `<button class="${g.tab === t[0] ? 'on' : ''}" onclick="App.nuTab('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="nuCuerpo"><div class="vacio">Cargando…</div></div>
       <p class="cg-aviso">Valores de referencia (NRC y tablas tropicales) con ajustes para trópico. Donde captures tu valor propio, la app usa el tuyo. Revisa siempre la fórmula final con tu criterio técnico.</p></div>`;
     const pintar = () => { if (S.vista !== 'nutri') return; if (g.tab === 'ing') nuVistaIng(); else if (g.tab === 'px') nuVistaPx(); else if (g.tab === 'dietas') nuVistaDietas(); else nuVistaFormular(); };
     if (!S.nuCargado) { S.nuCargado = 1; nuD(); pintar(); nuCargar().then(pintar); } else pintar();
@@ -12940,7 +12941,7 @@ const App = (() => {
       <label class="ico-ok">$/kg<input data-precio="${esc(id)}" inputmode="decimal" value="${precio === undefined || precio === null ? '' : esc(precio)}" placeholder="0"${disabled ? ' disabled' : ''}></label>
       <label class="ico-ok">mín %<input data-min="${esc(id)}" inputmode="decimal" value="${esc((g.cfg[id] || {}).min || '')}" placeholder="—"${disabled ? ' disabled' : ''}></label>
       <label class="ico-ok">máx %<input data-max="${esc(id)}" inputmode="decimal" value="${esc((g.cfg[id] || {}).max !== undefined ? g.cfg[id].max : mx === null || mx === undefined ? '' : mx)}" placeholder="—"${disabled ? ' disabled' : ''}></label></div>`;
-    $('#nuCuerpo').innerHTML = `<div class="tarjeta"><div class="cg-2">
+    ($('#nuCuerpo') || {}).innerHTML = `<div class="tarjeta"><div class="cg-2">
         <label class="ico-ok">Especie<select id="nuEsp">${NUT_ESP.map(e => `<option value="${e[0]}"${e[0] === g.esp ? ' selected' : ''}>${e[1]}</option>`).join('')}</select></label>
         <label class="ico-ok">Etapa / fin zootécnico<select id="nuEta">${esp[2].map(s => `<option value="${s[0]}"${s[0] === g.etapa ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></label></div>
         <div class="cg-2"><label class="ico-ok">Cliente (opcional)<div class="buscador"><input id="nuCli" placeholder="Buscar cliente…" autocomplete="off" value="${g.cli && cliente(g.cli) ? esc(cliente(g.cli).razon || cliente(g.cli).nombre) : ''}"></div></label>
@@ -13027,7 +13028,7 @@ const App = (() => {
     if (R.batch && !ings.some(x => x.tipo === 'Premezcla' && x.min > 0)) toast('Tip: ponle «mín %» a la premezcla (p. ej. 2 % = 20 kg por tonelada)');
     const sinPrecio = ings.filter(x => !x.precio && !x.forraje).map(x => x.nombre);
     g.R = R; g.ops = nutOpciones(ings, R, 3); g.ings = ings;
-    if (!g.ops.length) { $('#nuRes').innerHTML = '<div class="tarjeta"><div class="vacio">No se pudo formular con esos ingredientes y límites (revisa mínimos y máximos).</div></div>'; return; }
+    if (!g.ops.length) { ($('#nuRes') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">No se pudo formular con esos ingredientes y límites (revisa mínimos y máximos).</div></div>'; return; }
     nuPintarOps(sinPrecio);
     setTimeout(() => { const e = $('#nuRes'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
   }
@@ -13094,7 +13095,7 @@ const App = (() => {
   /* ---- 📚 Ingredientes ---- */
   function nuVistaIng() {
     const g = nuEst(), q = norm(g.qIng || ''), l = nuIngredientes().filter(x => !q || norm(x.nombre + ' ' + x.tipo).indexOf(q) >= 0);
-    $('#nuCuerpo').innerHTML = `<div class="tarjeta"><div class="cg-2"><label class="ico-ok">Buscar<input id="nuQi" value="${esc(g.qIng || '')}" placeholder="Nombre o tipo"></label><div style="align-self:end"><button class="btn primario" onclick="App.nuIngForm('')">➕ Ingrediente nuevo</button></div></div>
+    ($('#nuCuerpo') || {}).innerHTML = `<div class="tarjeta"><div class="cg-2"><label class="ico-ok">Buscar<input id="nuQi" value="${esc(g.qIng || '')}" placeholder="Nombre o tipo"></label><div style="align-self:end"><button class="btn primario" onclick="App.nuIngForm('')">➕ Ingrediente nuevo</button></div></div>
       <p class="muted peq">✏️ = tiene valores propios (esos mandan sobre la tabla). Toca un ingrediente para ver y corregir sus valores.</p>
       <div class="tabla-scroll"><table class="tabla"><thead><tr><th>Ingrediente</th><th>Tipo</th><th>MS %</th><th>PC %</th><th>NDT %</th><th>FDN %</th><th>$/kg</th></tr></thead><tbody>
       ${l.map(x => { const p = nutPerfil(x); return `<tr class="clic" onclick="App.nuIngForm('${esc(x.id)}')"><td>${esc(x.nombre)}${nuTienePropios(x) ? ' ✏️' : ''}${x.nuevo ? ' <small class="muted">(nuevo)</small>' : ''}</td><td>${esc(x.tipo)}</td><td>${nf(p.MS)}</td><td>${nf(p.PC)}</td><td>${nf(p.NDT)}</td><td>${nf(p.FDN)}</td><td>${x.precio ? $$(x.precio) : '—'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
@@ -13137,7 +13138,7 @@ const App = (() => {
   /* ---- 🧂 Premezclas del catálogo ---- */
   function nuVistaPx() {
     const l = nuPremezclas(), lista = nuEst().lista;
-    $('#nuCuerpo').innerHTML = `<div class="tarjeta"><p class="muted peq" style="margin-top:0">Premixes y premezclas de tu catálogo, incluidas las medicadas (sin inyectables). Captura su composición de etiqueta una vez y la formulación los toma en cuenta con su precio.</p>
+    ($('#nuCuerpo') || {}).innerHTML = `<div class="tarjeta"><p class="muted peq" style="margin-top:0">Premixes y premezclas de tu catálogo, incluidas las medicadas (sin inyectables). Captura su composición de etiqueta una vez y la formulación los toma en cuenta con su precio.</p>
       <div class="tabla-scroll"><table class="tabla"><thead><tr><th>Producto</th><th>Laboratorio</th><th>Composición</th><th>$/kg (${esc(lista)})</th></tr></thead><tbody>
       ${l.map(px => { const pp = nuPrecioPx(px, lista); return `<tr class="clic" onclick="App.nuPxForm('${esc(px.clave).replace(/'/g, '&#39;')}')"><td>${esc(px.nombre)}</td><td>${esc(px.lab)}</td><td>${px.comp ? '✅ capturada' : '⚠️ falta'}</td><td>${pp.precio ? $$(pp.precio) : '—'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="muted">Sin productos de esas categorías</td></tr>'}</tbody></table></div></div>`;
   }
@@ -13166,7 +13167,7 @@ const App = (() => {
   /* ---- 💾 Dietas guardadas ---- */
   function nuVistaDietas() {
     const d = nuD().dieta, l = Object.keys(d).map(id => Object.assign({ id }, d[id])).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
-    $('#nuCuerpo').innerHTML = `<div class="tarjeta">${l.length ? `<div class="tabla-scroll"><table class="tabla"><thead><tr><th>Fecha</th><th>Dieta</th><th>Cliente</th><th>Etapa</th><th>$/animal/día</th><th></th></tr></thead><tbody>
+    ($('#nuCuerpo') || {}).innerHTML = `<div class="tarjeta">${l.length ? `<div class="tabla-scroll"><table class="tabla"><thead><tr><th>Fecha</th><th>Dieta</th><th>Cliente</th><th>Etapa</th><th>$/animal/día</th><th></th></tr></thead><tbody>
       ${l.map(x => `<tr><td>${esc(x.fecha || '')}</td><td class="clic" onclick="App.nuDietaVer('${esc(x.id)}')"><b>${esc(x.nombre || '')}</b></td><td>${esc(x.cliN || '—')}</td><td>${esc(x.etapaN || '')}</td><td>${x.op ? $$(x.op.costoDia) : ''}</td><td><button class="icono" title="Borrar" onclick="App.nuDietaBorrar('${esc(x.id)}')">🗑️</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Aún no guardas dietas. Formula y toca «✔ Elegir y guardar».</div>'}</div>`;
   }
   function nuDietaVer(id) { const x = nuD().dieta[id]; if (x && x.op) nuImprimirObj(x); }
@@ -13223,7 +13224,7 @@ const App = (() => {
   V.calc = () => {
     const g = cgEstado();
     const tabs = [['dosis', '💉 Dosis y frascos'], ['hidra', '🍼 Hidratación de becerros'], ['desinf', '🧴 Desinfectantes y baños']];
-    $('#vista').innerHTML = `<div class="cg">
+    ($('#vista') || {}).innerHTML = `<div class="cg">
       <div class="cg-tabs">${tabs.map(t => `<button class="${g.tab === t[0] ? 'on' : ''}" onclick="App.cgTab('${t[0]}')">${t[1]}</button>`).join('')}</div>
       <div id="cgCuerpo"></div>
       <p class="cg-aviso">⚠️ Herramienta de apoyo. Verifica siempre la concentración, la vía y los tiempos de retiro en la etiqueta del producto y consulta al Médico Veterinario Zootecnista.</p></div>`;
@@ -13238,7 +13239,7 @@ const App = (() => {
     if (p && listas.length && listas.indexOf(g.lista) < 0) g.lista = listas.indexOf((S.venta && S.venta.lista) || '') >= 0 ? S.venta.lista : listas.indexOf('Publico') >= 0 ? 'Publico' : listas[0];
     const editar = puede('productos_editar');
     const est = !p ? '' : d && d.ok ? '<span class="etq ok">✅ Dosis revisada</span>' : d ? '<span class="etq av">⚠️ Dosis leída del texto del catálogo: verifícala en la etiqueta</span>' : '<span class="etq mal">Sin dosis registrada: captúrala abajo</span>';
-    $('#cgCuerpo').innerHTML = cgRxHtml() + `<div class="tarjeta">
+    ($('#cgCuerpo') || {}).innerHTML = cgRxHtml() + `<div class="tarjeta">
         <div class="buscador"><input id="cgQ" type="search" placeholder="🔍 Busca el producto (nombre, clave, laboratorio o código)" autocomplete="off"></div>
         ${p ? `<div class="cg-prod"><div><b>${esc(baseProd(p.nombre))}</b><small>${esc([p.lab, p.categoria].filter(Boolean).join(' · '))}</small>${est}</div><button class="btn chico" onclick="App.cgQuitar()">Quitar</button></div>` : '<p class="muted peq" style="margin:8px 0 0">Elige un producto para usar su dosis y sus presentaciones, o captura la dosis a mano.</p>'}
         <div class="cg-2">${cgCampo('cgKg', 'Peso por animal (kg)', g.kg)}${cgCampo('cgCab', 'Cabezas a tratar', g.cab)}</div>
@@ -13371,7 +13372,7 @@ const App = (() => {
   const CG_NIV = [['l', 'Leve', 5, 'Ojos apenas hundidos; la piel regresa en unos 2 segundos'], ['m', 'Moderada', 8, 'Ojos hundidos, pliegue de piel 3 a 4 segundos, decaído'], ['s', 'Severa', 10, 'Echado sin levantarse, patas frías, pliegue de más de 5 segundos']];
   function cgHidra() {
     const g = cgEstado();
-    $('#cgCuerpo').innerHTML = `<div class="tarjeta"><div class="cg-2">${cgCampo('cgHKg', 'Peso del becerro (kg)', g.hKg)}${cgCampo('cgHPct', 'Deshidratación (%)', g.hPct)}</div>
+    ($('#cgCuerpo') || {}).innerHTML = `<div class="tarjeta"><div class="cg-2">${cgCampo('cgHKg', 'Peso del becerro (kg)', g.hKg)}${cgCampo('cgHPct', 'Deshidratación (%)', g.hPct)}</div>
       <div class="cg-niv">${CG_NIV.map(n => `<button class="${g.hNiv === n[0] ? 'on' : ''}" onclick="App.cgNivel('${n[0]}')"><b>${n[1]} (${n[0] === 's' ? '10 a 12' : n[2]} %)</b><small>${n[3]}</small></button>`).join('')}</div>
       <div class="cg-seg" style="margin-top:10px"><span class="muted" style="align-self:center">Tomas al día:</span>${[2, 3, 4].map(n => `<button class="${+g.hTomas === n ? 'on' : ''}" onclick="App.cgSet('hTomas',${n})">${n}</button>`).join('')}</div></div>
       <div id="cgHRes"></div>`;
@@ -13392,7 +13393,7 @@ const App = (() => {
   /* 🧴 Desinfectantes y baños */
   function cgDesinf() {
     const g = cgEstado();
-    $('#cgCuerpo').innerHTML = `<div class="tarjeta"><span class="muted peq">Agua (mochila, bomba o tanque)</span>
+    ($('#cgCuerpo') || {}).innerHTML = `<div class="tarjeta"><span class="muted peq">Agua (mochila, bomba o tanque)</span>
       <div class="cg-seg">${[15, 20, 200, 1000].map(x => `<button class="${cgNum(g.dAgua) === x ? 'on' : ''}" onclick="App.cgSet('dAgua','${x}')">${nf(x)} L</button>`).join('')}</div>
       <div class="cg-2">${cgCampo('cgDAgua', 'Litros de agua', g.dAgua)}</div>
       <div class="cg-seg" style="margin-top:10px"><button class="${g.dModo !== 'porL' ? 'on' : ''}" onclick="App.cgSet('dModo','ratio')">Relación 1 : X</button><button class="${g.dModo === 'porL' ? 'on' : ''}" onclick="App.cgSet('dModo','porL')">Cantidad por litro</button>
@@ -13431,7 +13432,7 @@ const App = (() => {
     if (!S.pos) S.pos = LS.get('borrador_pos', null) || posNueva();
     if ((D().permitidas || []).indexOf(S.pos.suc) < 0) S.pos = posNueva();
     const v = S.pos, c = v.cli ? cliente(v.cli) : null, u = U();
-    $('#vista').innerHTML = `<div class="pos">
+    ($('#vista') || {}).innerHTML = `<div class="pos">
       <div class="pos-izq">
         <div class="tarjeta pos-cab"><div class="fila" style="align-items:center">
           ${u.todasSucursales ? `<label class="fijo" style="min-width:150px">Sucursal<select id="posSuc">${optsSuc(v.suc)}</select></label>` : ''}
@@ -13624,7 +13625,7 @@ const App = (() => {
   }
   /* ---------- 🔎 FICHA RÁPIDA DE PRODUCTO (para mostrar al cliente: solo especificaciones) ---------- */
   V.ficha = () => {
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><input id="fqTxt" type="search" autocomplete="off" placeholder="🔎 Busca por nombre, clave, laboratorio o código de barras" style="width:100%;font-size:17px">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><input id="fqTxt" type="search" autocomplete="off" placeholder="🔎 Busca por nombre, clave, laboratorio o código de barras" style="width:100%;font-size:17px">
       <div id="fqRes" class="fq-res"></div></div><div id="fqFicha">${S.fqId ? '' : '<div class="vacio">Escribe o escanea un producto para ver su ficha. Aquí no aparecen precios, costos ni existencias: puedes mostrarla al cliente.</div>'}</div>`;
     const inp = $('#fqTxt');
     inp.oninput = () => fqBuscar(inp.value);
@@ -13661,7 +13662,7 @@ const App = (() => {
   }
   async function abrirFicha(id) {
     S.fqId = id; S.fichas = S.fichas || {};
-    const el = $('#fqFicha'); if (!el) return; if ($('#fqRes')) $('#fqRes').innerHTML = '';
+    const el = $('#fqFicha'); if (!el) return; if ($('#fqRes')) ($('#fqRes') || {}).innerHTML = '';
     let f = S.fichas[id];
     if (!f) { el.innerHTML = '<div class="vacio">Cargando ficha…</div>'; try { f = S.fichas[id] = await pedir('fichaProducto', { id: id }); } catch (e) { el.innerHTML = `<div class="vacio">${esc(e.red ? 'La ficha requiere conexión.' : e.message || 'No disponible')}</div>`; return; } }
     if (S.fqId !== id || !$('#fqFicha')) return;
@@ -13697,7 +13698,7 @@ const App = (() => {
     const hoy = new Date(), ini = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1), fin = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
     const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const f = S.fcont || (S.fcont = { desde: iso(ini), hasta: iso(fin) });   // por omisión: el mes pasado (el que se cierra)
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
         <label>Desde<input type="date" id="ctDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="ctHasta" value="${f.hasta}"></label>
         <button class="btn primario fijo" onclick="App.cargarContable()">Ver</button>
         <button class="btn fijo" onclick="App.excelContable()">📊 Excel del periodo</button>
@@ -13960,8 +13961,8 @@ const App = (() => {
   async function cargarContable() {
     if (!$('#ctRes')) return;
     S.fcont = { desde: $('#ctDesde').value, hasta: $('#ctHasta').value };
-    $('#ctRes').innerHTML = '<div class="vacio">Reuniendo la información del periodo…</div>';
-    try { S.cont = await pedir('paqueteContable', S.fcont, true); } catch (e) { if ($('#ctRes')) $('#ctRes').innerHTML = `<div class="vacio">${esc(e.red ? 'Requiere conexión.' : e.message || 'No se pudo cargar')}</div>`; return; }
+    ($('#ctRes') || {}).innerHTML = '<div class="vacio">Reuniendo la información del periodo…</div>';
+    try { S.cont = await pedir('paqueteContable', S.fcont, true); } catch (e) { if ($('#ctRes')) ($('#ctRes') || {}).innerHTML = `<div class="vacio">${esc(e.red ? 'Requiere conexión.' : e.message || 'No se pudo cargar')}</div>`; return; }
     pintarContable();
   }
   function tabContable(t) { S.tabCont = t; pintarContable(); }
@@ -14142,7 +14143,7 @@ const App = (() => {
   /* ---------- 📋 RESUMEN DEL DÍA (dueño) ---------- */
   V.resumen = () => {
     const f = S.fres || (S.fres = { fecha: hoyISO() });
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Día<input type="date" id="rsF" value="${f.fecha}"></label>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Día<input type="date" id="rsF" value="${f.fecha}"></label>
       <button class="btn fijo" onclick="App.resumenDia(-1)">◀ Día anterior</button><button class="btn fijo" onclick="App.resumenDia(0)">Hoy</button>
       <button class="btn primario fijo" onclick="App.resumenWhats()">💬 Compartir por WhatsApp</button><button class="btn fijo" onclick="App.resumenCorreo()">✉️ Enviarme por correo</button></div></div>
       <div id="rsRes"><div class="vacio">Cargando…</div></div>`;
@@ -14153,7 +14154,7 @@ const App = (() => {
     S.fres.fecha = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); if ($('#rsF')) $('#rsF').value = S.fres.fecha; cargarResumen(); }
   async function cargarResumen() {
     const el = $('#rsRes'); if (!el) return; el.innerHTML = '<div class="vacio">Calculando…</div>';
-    try { S.res = await pedir('resumenDia', { fecha: S.fres.fecha }, true); } catch (e) { if ($('#rsRes')) $('#rsRes').innerHTML = `<div class="vacio">${esc(e.red ? 'El resumen requiere conexión.' : e.message)}</div>`; return; }
+    try { S.res = await pedir('resumenDia', { fecha: S.fres.fecha }, true); } catch (e) { if ($('#rsRes')) ($('#rsRes') || {}).innerHTML = `<div class="vacio">${esc(e.red ? 'El resumen requiere conexión.' : e.message)}</div>`; return; }
     pintarResumen();
   }
   function pintarResumen() {
@@ -14201,14 +14202,14 @@ const App = (() => {
         ${ult ? `<div class="kpi"><small>Te quedó en ${esc(MESES_TXT[+ult.mes.slice(5, 7) - 1].toLowerCase())}</small><b class="${ult.socio < 0 ? 'error' : 'ok-txt'}">${$$(ult.socio)}</b><span>ventas ${$$(ult.venta)}</span></div>` : ''}</div></div>`);
   }
   V.sociedad = async () => {
-    $('#vista').innerHTML = '<div class="vacio">Cargando…</div>';
-    let r; try { r = S.soc = await pedir('sociedad', { suc: S.socSuc || '' }); } catch (e) { $('#vista').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
-    if (!r.hay) { $('#vista').innerHTML = '<div class="tarjeta"><div class="vacio">Esta sucursal no tiene una sociedad configurada.</div></div>'; return; }
+    ($('#vista') || {}).innerHTML = '<div class="vacio">Cargando…</div>';
+    let r; try { r = S.soc = await pedir('sociedad', { suc: S.socSuc || '' }); } catch (e) { ($('#vista') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    if (!r.hay) { ($('#vista') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">Esta sucursal no tiene una sociedad configurada.</div></div>'; return; }
     const d = r.dueno, M = m => MESES_TXT[+m.slice(5, 7) - 1].slice(0, 3) + ' ' + m.slice(2, 4), cf = r.filas.filter(f => !f.actual), act = r.filas.find(f => f.actual) || {};
     const prom = k => { const l = cf.slice(-6); return l.length ? l.reduce((t, f) => t + f[k], 0) / l.length : 0; };
     S.socMes = S.socMes || hoyISO().slice(0, 7);
     const kpi = (t, v, sub, cls) => `<div class="kpi"><small>${t}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:1"><h3 style="margin:0">🤝 Sociedad · ${esc(r.sucNombre)}</h3>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:1"><h3 style="margin:0">🤝 Sociedad · ${esc(r.sucNombre)}</h3>
         <small class="muted">Socio: ${esc(r.socioNombre)}${r.inicio ? ' · desde ' + esc(r.inicio) : ''} · costo a la lista ${esc(r.lista)} · ${r.pctSocio}% de la utilidad para el socio · gastos compartidos al ${r.pctComp}%</small></div>
         ${d ? `<button class="btn fijo" onclick="App.ir('equipo')">← Equipo</button>` : ''}</div>
         <p class="muted peq" style="margin-top:6px">Ventas a público sin IVA. Lo que le corresponde a Matriz es el costo de lo vendido a la lista ${esc(r.lista)}. Las mermas y faltantes de inventario se descuentan a esa misma lista. ${r.pctComp < 100 ? 'Renta, luz, agua e internet se comparten: aquí va solo la parte del socio.' : ''} Los sueldos los registra el socio abajo; lo que queda es suyo.</p></div>
@@ -14265,7 +14266,7 @@ const App = (() => {
   function socVer(suc) { S.socSuc = suc; ir('sociedad'); }
   V.equipo = () => {
     const h = hoyISO(), f = alDia(S.feq || (S.feq = { desde: h.slice(0, 8) + '01', hasta: h, hastaHoy: h, suc: '', orden: 'venta' })), ger = U().rol === 'Gerente';
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila">
         <label>Desde<input type="date" id="eqDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="eqHasta" value="${f.hasta}"></label>
         ${ger ? '' : `<label>Sucursal<select id="eqSuc">${opts(D().sucursales || [], f.suc || '', 'Todas')}</select></label>`}
         <label>Ordenar por<select id="eqOrd">${opts(EQ_ORD, f.orden)}</select></label>
@@ -14279,8 +14280,8 @@ const App = (() => {
   };
   async function cargarEquipo() {
     const f = S.feq = marcarHoy(Object.assign(S.feq || {}, { desde: $('#eqDesde').value, hasta: $('#eqHasta').value, suc: $('#eqSuc') ? $('#eqSuc').value : '', orden: $('#eqOrd').value }));
-    $('#eqRes').innerHTML = '<div class="vacio">Calculando…</div>';
-    try { S.eq = await pedir('equipo', { desde: f.desde, hasta: f.hasta, suc: f.suc }); } catch (e) { $('#eqRes').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#eqRes') || {}).innerHTML = '<div class="vacio">Calculando…</div>';
+    try { S.eq = await pedir('equipo', { desde: f.desde, hasta: f.hasta, suc: f.suc }); } catch (e) { ($('#eqRes') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     pintarEquipo();
   }
   function pintarEquipo() {
@@ -14288,7 +14289,7 @@ const App = (() => {
     const lista = r.lista.slice().sort((a, b) => (b[o] === null ? -1e15 : b[o]) - (a[o] === null ? -1e15 : a[o]));
     S.eqLista = lista;
     const kpi = (ti, v, sub, cls) => `<div class="kpi"><small>${ti}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
-    $('#eqRes').innerHTML = `<div class="kpis">
+    ($('#eqRes') || {}).innerHTML = `<div class="kpis">
         ${kpi('Venta del equipo', $$(t.venta), nf(t.notas) + ' notas' + (t.avance !== null ? ' · ' + t.avance + '% de la meta' : ''))}
         ${kpi('Utilidad bruta', $$(t.utilidad), 'margen ' + t.margen + '%' + (r.valLista ? ' · costo a precio ' + esc(r.valLista) : ''))}
         ${kpi('Cobrado', $$(t.cobrado), 'con IVA')}
@@ -14312,12 +14313,12 @@ const App = (() => {
   function eqFichaIdx(i) { const x = (S.eqLista || [])[i]; if (x) eqFicha(x.id); }
   async function eqFicha(id) {
     const f = S.feq || {}; S.eqId = id;
-    $('#eqRes').innerHTML = '<div class="vacio">Cargando la ficha…</div>';
-    let e; try { e = S.eqF = await pedir('empleado', { id: id, desde: f.desde, hasta: f.hasta }); } catch (er) { $('#eqRes').innerHTML = `<div class="vacio">${esc(er.message || 'Requiere conexión')}</div>`; return; }
+    ($('#eqRes') || {}).innerHTML = '<div class="vacio">Cargando la ficha…</div>';
+    let e; try { e = S.eqF = await pedir('empleado', { id: id, desde: f.desde, hasta: f.hasta }); } catch (er) { ($('#eqRes') || {}).innerHTML = `<div class="vacio">${esc(er.message || 'Requiere conexión')}</div>`; return; }
     S.charts.forEach(c => c.destroy()); S.charts = [];
     const kpi = (ti, v, sub, cls) => `<div class="kpi"><small>${ti}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
     const sec = (ti, html) => `<div class="tarjeta"><h3>${ti}</h3>${html}</div>`;
-    $('#eqRes').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center">
+    ($('#eqRes') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center">
         <button class="btn fijo" onclick="App.pintarEquipo()">← Equipo</button>
         <div class="con-avatar" style="flex:1">${avatar('vendFoto', e.id, e.foto, e.nombre)}<div><h3 style="margin:0">${esc(e.nombre)}${e.activo ? '' : ' <small class="etq">baja</small>'}</h3>
           <small class="muted">${esc(e.puesto || e.rol)} · ${esc(sucNom(e.suc))}${e.ingreso ? ' · desde ' + esc(e.ingreso) : ''}${e.antiguedad ? ' · ' + e.antiguedad.anios + ' año(s) · le tocan ' + e.antiguedad.vacDias + ' días de vacaciones' : ''} · ${esc(e.periodo.desde)} al ${esc(e.periodo.hasta)}</small></div></div>
@@ -14420,11 +14421,11 @@ const App = (() => {
   /* ---- 📁 Expediente laboral y ⚖️ parámetros (dueño y contador) ---- */
   const LAB_TIPOS_CONTRATO = ['Tiempo indeterminado', 'Tiempo determinado', 'Periodo de prueba', 'Capacitación inicial', 'Por obra determinada'];
   async function eqExpedientes(todos) {
-    $('#eqRes').innerHTML = '<div class="vacio">Cargando expedientes…</div>';
-    let r; try { r = S.labL = await pedir('expedientes', { todos: !!todos }); } catch (e) { $('#eqRes').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#eqRes') || {}).innerHTML = '<div class="vacio">Cargando expedientes…</div>';
+    let r; try { r = S.labL = await pedir('expedientes', { todos: !!todos }); } catch (e) { ($('#eqRes') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     S.labLista = r.lista;
     const al = r.lista.reduce((t, x) => t + x.alertas.filter(a => a.n !== 'info').length, 0);
-    $('#eqRes').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><button class="btn fijo" onclick="App.pintarEquipo()">← Equipo</button><h3 style="margin:0;flex:1">📁 Expedientes del personal</h3>
+    ($('#eqRes') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><button class="btn fijo" onclick="App.pintarEquipo()">← Equipo</button><h3 style="margin:0;flex:1">📁 Expedientes del personal</h3>
         <label class="check"><input type="checkbox" ${todos ? 'checked' : ''} onchange="App.eqExpedientes(this.checked)"> incluir bajas</label>
         <button class="btn fijo" onclick="App.eqParam()">⚖️ Parámetros</button><button class="btn fijo" onclick="App.formObservacion('Observación', 'Expedientes del personal')">📝 Anotar</button></div>
         <p class="muted peq">Datos fiscales, de seguridad social, contrato y prestaciones de cada persona (opcional). Solo los ven el dueño y el contador. El costo mensual es una <b>estimación de lo que le costaría a la empresa con todas las prestaciones de ley</b> (sueldo, aguinaldo, prima vacacional, IMSS, retiro, Infonavit e impuesto estatal), con los ⚖️ parámetros vigentes. No incluye PTU ni la retención de ISR.</p></div>
@@ -14442,14 +14443,14 @@ const App = (() => {
   }
   function eqExpedienteIdx(i) { const x = (S.labLista || [])[i]; if (x) eqExpediente(x.id); }
   async function eqExpediente(id) {
-    $('#eqRes').innerHTML = '<div class="vacio">Cargando expediente…</div>';
-    let e, dc; try { [e, dc] = await Promise.all([pedir('expediente', { id: id }), pedir('docsEmpleado', { id: id })]); } catch (er) { $('#eqRes').innerHTML = `<div class="vacio">${esc(er.message || 'Requiere conexión')}</div>`; return; }
+    ($('#eqRes') || {}).innerHTML = '<div class="vacio">Cargando expediente…</div>';
+    let e, dc; try { [e, dc] = await Promise.all([pedir('expediente', { id: id }), pedir('docsEmpleado', { id: id })]); } catch (er) { ($('#eqRes') || {}).innerHTML = `<div class="vacio">${esc(er.message || 'Requiere conexión')}</div>`; return; }
     S.labE = e; const d = e.datos, c = e.costo;
     const f = (k, t, o) => { o = o || {}; const v = d[k] === undefined ? '' : String(d[k]).replace(/^'/, '');
       if (o.sel) return `<label>${t}<select data-lab="${k}"><option value="">—</option>${o.sel.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
       return `<label>${t}${e.requeridos.indexOf(k) >= 0 ? ' <small class="muted">*</small>' : ''}<input data-lab="${k}" type="${o.tipo || 'text'}" value="${esc(v)}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} ${o.tipo === 'number' ? 'step="0.01" min="0"' : ''} ${o.up ? 'style="text-transform:uppercase"' : ''}></label>`; };
     const sec = (t, h) => `<div class="tarjeta"><h3>${t}</h3><div class="rejilla">${h}</div></div>`;
-    $('#eqRes').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><button class="btn fijo" onclick="App.eqExpedientes()">← Expedientes</button>
+    ($('#eqRes') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><button class="btn fijo" onclick="App.eqExpedientes()">← Expedientes</button>
         <div style="flex:1"><h3 style="margin:0">📁 ${esc(e.nombre)}</h3><small class="muted">${esc(e.puesto || e.rol)} · ${esc(sucNom(e.suc))}${e.ingreso ? ' · ingreso ' + esc(e.ingreso) : ''}${e.sueldoMensual ? ' · sueldo en Equipo ' + $$(e.sueldoMensual) + ' al mes' : ''}</small></div>
         <button class="btn fijo" onclick="App.formObservacion('Observación', 'Expediente de ${esc(String(e.nombre).replace(/['"\\]/g, ''))}')">📝 Anotar</button><button class="btn primario fijo" onclick="App.eqGuardarExpediente()">Guardar</button></div>
         ${e.alertas.length ? e.alertas.map(a => `<p class="${a.n === 'mal' ? 'error' : 'muted'} peq" style="margin:6px 0 0">⚠️ ${esc(a.t)}</p>`).join('') : ''}</div>
@@ -14487,14 +14488,14 @@ const App = (() => {
     } catch (er) {}
   }
   async function eqParam() {
-    $('#eqRes').innerHTML = '<div class="vacio">Cargando parámetros…</div>';
-    let r; try { r = S.labP = await pedir('paramLaboral', {}); } catch (e) { $('#eqRes').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#eqRes') || {}).innerHTML = '<div class="vacio">Cargando parámetros…</div>';
+    let r; try { r = S.labP = await pedir('paramLaboral', {}); } catch (e) { ($('#eqRes') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     const P = r.param, E = r.etiquetas;
     const num = k => `<label>${esc(E[k])}<input data-lp="${k}" type="number" step="any" min="0" value="${P[k]}"></label>`;
     const tab = (k, ta, tb) => `<div><b>${esc(E[k])}</b><table class="lineas" data-lpt="${k}"><tr><th>${ta}</th><th>${tb}</th></tr>${P[k].map(x => `<tr><td><input type="number" step="any" value="${x[0]}"></td><td><input type="number" step="any" value="${x[1]}"></td></tr>`).join('')}</table>
       <button class="btn chico" onclick="App.eqParamFila('${k}')">+ fila</button> <small class="muted">deja una fila vacía para quitarla</small></div>`;
     const estados = Object.keys(P.isn);
-    $('#eqRes').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><button class="btn fijo" onclick="App.pintarEquipo()">← Equipo</button><h3 style="margin:0;flex:1">⚖️ Parámetros laborales</h3>
+    ($('#eqRes') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><button class="btn fijo" onclick="App.pintarEquipo()">← Equipo</button><h3 style="margin:0;flex:1">⚖️ Parámetros laborales</h3>
         <button class="btn fijo" onclick="App.eqExpedientes()">📁 Expedientes</button><button class="btn fijo" onclick="App.formObservacion('Cálculo', 'Parámetros laborales')">📝 Anotar</button></div>
         <p class="muted peq">Con estos valores se estima el costo de cada persona en 📁 Expedientes. Los pueden cambiar el dueño y el contador; cada cambio queda en el historial (quién, cuándo, antes y después)${puede('dueno') ? '' : ' y se le avisa al dueño'}. ${esc(P.notas || '')}</p></div>
       <div class="tarjeta"><h3>📏 Referencias</h3><div class="rejilla">${['uma', 'salarioMinimo', 'salarioMinimoFrontera', 'diasMes', 'topeSbcUma'].map(num).join('')}<label>${esc(E.umaVigencia)}<input data-lp="umaVigencia" value="${esc(P.umaVigencia)}"></label></div></div>
@@ -14521,11 +14522,11 @@ const App = (() => {
   }
   /* ---- 🔍 Evaluación de desempeño y planes de comisión (dueño edita; contador consulta, informativo) ---- */
   async function eqEval() {
-    $('#eqRes').innerHTML = '<div class="vacio">Calculando 12 meses…</div>';
-    let r; try { r = S.evl = await pedir('evaluacion', {}); } catch (e) { $('#eqRes').innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
+    ($('#eqRes') || {}).innerHTML = '<div class="vacio">Calculando 12 meses…</div>';
+    let r; try { r = S.evl = await pedir('evaluacion', {}); } catch (e) { ($('#eqRes') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; }
     const d = r.dueno, kpi = (t, v, sub, cls) => `<div class="kpi"><small>${t}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
     const EST = { 'Evaluación': 'av', 'Activo': 'ok', 'Suspendido': 'mal' };
-    $('#eqRes').innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><button class="btn fijo" onclick="App.pintarEquipo()">← Equipo</button><h3 style="margin:0;flex:1">🔍 Evaluación de desempeño y planes de comisión</h3>
+    ($('#eqRes') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><button class="btn fijo" onclick="App.pintarEquipo()">← Equipo</button><h3 style="margin:0;flex:1">🔍 Evaluación de desempeño y planes de comisión</h3>
         ${d && r.sinPlan.length ? `<label>Poner en evaluación<select id="evNuevo"><option value="">— elegir persona —</option>${r.sinPlan.map(x => `<option value="${esc(x.id)}">${esc(x.nombre)} · ${esc(sucNom(x.suc))}</option>`).join('')}</select></label><button class="btn fijo" onclick="App.eqEvalAgregar()">➕ Agregar</button>` : ''}</div>
         ${d ? '' : `<div class="aviso-cand" style="margin-top:8px">ℹ️ <b>Sección solo informativa y de análisis interno del dueño.</b> No forma parte de la contabilidad, la nómina ni de tus obligaciones, y no requiere ninguna acción de tu parte. Las cifras son estimaciones para decidir planes de comisión.</div>`}
         <p class="muted peq" style="margin-top:6px">🔒 Solo lo ven el dueño${d ? ' y el contador (en consulta)' : ''}: ni la persona ni su gerente saben que está en evaluación. <b>Meta mínima</b> = lo que cuesta la persona al mes (sueldo ${'+'} carga de ley ${'+'} gastos asignados) ÷ el margen de SUS ventas, con el costo de la lista de su sucursal (Matriz: Subdistribuidor). La comisión se paga solo sobre el excedente: <b>tramo base</b> entre la meta mínima y la comercial, <b>acelerador</b> arriba de la comercial. En evaluación se muestra lo que <i>habría</i> ganado; no cuenta en ningún lado hasta que el dueño activa el plan. "Listo para activar" = ${r.mesesDef} meses completos seguidos cubriendo la meta mínima (se puede cambiar por persona).</p></div>
@@ -14642,13 +14643,13 @@ const App = (() => {
     if (!puede('dueno') && !esContador()) return ir('inicio');
     const f = S.fCom = S.fCom || { tab: 'comis', id: '', desde: '', hasta: '' };
     if (tab) f.tab = tab;
-    $('#vista').innerHTML = `<div class="pestanas">${COM_TABS.map(t => `<button class="${f.tab === t[0] ? 'activo' : ''}" onclick="App.comTab('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="comRes"><div class="vacio">💼 Cargando…</div></div>`;
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${COM_TABS.map(t => `<button class="${f.tab === t[0] ? 'activo' : ''}" onclick="App.comTab('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="comRes"><div class="vacio">💼 Cargando…</div></div>`;
     cargarComis().catch(() => null).then(c => { if (!c) return; if (f.tab === 'comis') pintarComis(); else if (f.tab === 'liquidar') pintarLiquidar(); else if (f.tab === 'notas') pintarNotasCom(); else cargarLiqs(f.lCom); });
   };
   function comTab(t) { S.fCom.tab = t; V.comisiones(); }
   async function cargarComis(forzar) {
     if (S.comis && !forzar) return S.comis;
-    try { S.comis = await pedir('comisionistas', {}, true); } catch (e) { if ($('#comRes')) $('#comRes').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : /desconocida/i.test(e.message) ? '💼 Comisiones se activa en cuanto se publique la actualización del servidor (164).' : esc(e.message)}</div>`; throw e; }
+    try { S.comis = await pedir('comisionistas', {}, true); } catch (e) { if ($('#comRes')) ($('#comRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : /desconocida/i.test(e.message) ? '💼 Comisiones se activa en cuanto se publique la actualización del servidor (164).' : esc(e.message)}</div>`; throw e; }
     return S.comis;
   }
   const comPorId = id => ((S.comis || {}).comisionistas || []).find(c => c.id === id);
@@ -14733,7 +14734,7 @@ const App = (() => {
     modal('👥 Clientes de ' + c.nombre, '<div class="vacio">Cargando clientes…</div>');
     try { S.comCli = await pedir('clientesComi', {}, true); } catch (e) { return; }
     S.comCliSel = {}; S.comCli.forEach(x => { if (x.com === id) S.comCliSel[x.id] = 1; });
-    $('#modalCuerpo').innerHTML = `<div class="fila"><input id="ccBus" placeholder="🔍 Buscar cliente o localidad" oninput="App.comiCliPintar('${esc(id)}')"><label class="chk fijo"><input type="checkbox" id="ccSolo" style="width:auto" onchange="App.comiCliPintar('${esc(id)}')"> Solo los suyos</label></div>
+    ($('#modalCuerpo') || {}).innerHTML = `<div class="fila"><input id="ccBus" placeholder="🔍 Buscar cliente o localidad" oninput="App.comiCliPintar('${esc(id)}')"><label class="chk fijo"><input type="checkbox" id="ccSolo" style="width:auto" onchange="App.comiCliPintar('${esc(id)}')"> Solo los suyos</label></div>
       <div id="ccLista" class="cc-lista"></div><p class="muted peq">Si un cliente ya es de otro comisionista, al marcarlo pasa a ${esc(c.nombre)}. En cada nota puedes cambiar el comisionista solo para esa nota.</p>
       <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.comiCliGuardar('${esc(id)}')">Guardar</button></div>`;
     comiCliPintar(id);
@@ -14741,7 +14742,7 @@ const App = (() => {
   function comiCliPintar(id) {
     const q = norm($('#ccBus').value || ''), solo = $('#ccSolo').checked;
     const l = S.comCli.filter(x => (!solo || S.comCliSel[x.id]) && (!q || norm(x.nombre + ' ' + x.localidad).indexOf(q) >= 0)).slice(0, 300);
-    $('#ccLista').innerHTML = l.map(x => `<label class="cc-it"><input type="checkbox" style="width:auto" ${S.comCliSel[x.id] ? 'checked' : ''} onchange="App.comiCliMarca('${esc(x.id)}',this.checked)"> <span><b>${esc(x.nombre)}</b> <small class="muted">${esc(x.localidad)}${x.com && x.com !== id ? ' · de ' + esc(x.comNombre) : ''}</small></span></label>`).join('') || '<div class="vacio">Sin coincidencias</div>';
+    ($('#ccLista') || {}).innerHTML = l.map(x => `<label class="cc-it"><input type="checkbox" style="width:auto" ${S.comCliSel[x.id] ? 'checked' : ''} onchange="App.comiCliMarca('${esc(x.id)}',this.checked)"> <span><b>${esc(x.nombre)}</b> <small class="muted">${esc(x.localidad)}${x.com && x.com !== id ? ' · de ' + esc(x.comNombre) : ''}</small></span></label>`).join('') || '<div class="vacio">Sin coincidencias</div>';
   }
   function comiCliMarca(c, v) { if (v) S.comCliSel[c] = 1; else delete S.comCliSel[c]; }
   async function comiCliGuardar(id) {
@@ -14836,8 +14837,8 @@ const App = (() => {
   async function comiCalcular() {
     const f = S.fCom; f.desde = $('#lqDe').value; f.hasta = $('#lqA').value;
     if (!f.desde || !f.hasta || f.desde > f.hasta) return toast('Revisa el periodo', true);
-    $('#lqRes').innerHTML = '<div class="vacio">🧮 Calculando…</div>';
-    try { const r = await pedir('calcularComision', { id: f.id, desde: f.desde, hasta: f.hasta }, true); S.lqCalc = Object.assign(r, { k: f.id + f.desde + f.hasta }); pintarCalc(); } catch (e) { $('#lqRes').innerHTML = ''; }
+    ($('#lqRes') || {}).innerHTML = '<div class="vacio">🧮 Calculando…</div>';
+    try { const r = await pedir('calcularComision', { id: f.id, desde: f.desde, hasta: f.hasta }, true); S.lqCalc = Object.assign(r, { k: f.id + f.desde + f.hasta }); pintarCalc(); } catch (e) { ($('#lqRes') || {}).innerHTML = ''; }
   }
   function comLineasHtml(lineas) {
     return `<div class="tabla-cont"><table><thead><tr><th>Fecha</th><th>Nota</th><th>Cliente</th><th>Sucursal</th><th>Concepto / regla</th><th class="num">Base sin IVA</th><th class="num">% efectivo</th><th class="num">Comisión</th></tr></thead><tbody>
@@ -14920,9 +14921,9 @@ const App = (() => {
     const f = S.fCom; if (!$('#ntRes')) return;
     f.nDe = $('#ntDe').value; f.nA = $('#ntA').value; f.nQ = $('#ntQ').value;
     if (!f.nDe || !f.nA || f.nDe > f.nA) return toast('Revisa el periodo', true);
-    $('#ntRes').innerHTML = '<div class="vacio">🧾 Buscando notas…</div>';
+    ($('#ntRes') || {}).innerHTML = '<div class="vacio">🧾 Buscando notas…</div>';
     let r; try { r = await pedir('notasComi', { desde: f.nDe, hasta: f.nA, com: f.nCom || '', suc: f.nSuc || '', q: f.nQ || '' }, true); }
-    catch (e) { $('#ntRes').innerHTML = `<div class="vacio">${/desconocida/i.test(e.message) ? '🧾 Se activa en cuanto se publique la actualización del servidor (164).' : esc(e.message)}</div>`; return; }
+    catch (e) { ($('#ntRes') || {}).innerHTML = `<div class="vacio">${/desconocida/i.test(e.message) ? '🧾 Se activa en cuanto se publique la actualización del servidor (164).' : esc(e.message)}</div>`; return; }
     S.ntDatos = r; S.ntSel = {}; pintarNotasLista();
   }
   function pintarNotasLista() {
@@ -14985,11 +14986,11 @@ const App = (() => {
       <div id="lqlRes"><div class="vacio">📄 Cargando…</div></div>`;
     $('#lqlCom').onchange = e => { f.lCom = e.target.value; cargarLiqs(); };
     $('#lqlEst').onchange = e => { f.lEst = e.target.value; cargarLiqs(); };
-    let l; try { l = await pedir('liquidaciones', f.lCom ? { id: f.lCom } : {}, true); } catch (e) { $('#lqlRes').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
+    let l; try { l = await pedir('liquidaciones', f.lCom ? { id: f.lCom } : {}, true); } catch (e) { ($('#lqlRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
     if (f.lEst) l = l.filter(x => x.estado === f.lEst);
     const etq = e => /pagad/i.test(e) ? 'ok' : /cancel/i.test(e) ? 'mal' : 'av';
     const vivas = l.filter(x => !/cancel/i.test(x.estado)), porPagar = vivas.filter(x => !/pagad/i.test(x.estado)).reduce((a, x) => a + x.total, 0), pagado = vivas.filter(x => /pagad/i.test(x.estado)).reduce((a, x) => a + x.total, 0);
-    $('#lqlRes').innerHTML = l.length ? `<div class="com-datos tarjeta"><div><small>Por pagar</small><b>${$$(porPagar)}</b></div><div><small>Pagado</small><b>${$$(pagado)}</b></div><div><small>Liquidaciones</small><b>${nf(l.length)}</b></div></div>
+    ($('#lqlRes') || {}).innerHTML = l.length ? `<div class="com-datos tarjeta"><div><small>Por pagar</small><b>${$$(porPagar)}</b></div><div><small>Pagado</small><b>${$$(pagado)}</b></div><div><small>Liquidaciones</small><b>${nf(l.length)}</b></div></div>
       <div class="tarjeta"><div class="tabla-cont"><table><thead><tr><th>Folio</th><th>Comisionista</th><th>Periodo</th><th class="num">Total</th><th>Estado / pago</th><th>Acciones</th></tr></thead><tbody>
       ${l.map(x => { const pag = /pagad/i.test(x.estado), can = /cancel/i.test(x.estado); return `<tr><td><b>${esc(x.folio)}</b><br><small class="muted">${esc(x.fecha)}</small></td><td>${esc(x.comisionista)}${x.confidencial ? ' 🔒' : ''}</td><td>${esc(x.desde)} – ${esc(x.hasta)}</td><td class="num"><b>${$$(x.total)}</b>${x.montoNC ? `<br><small class="muted">N/C ${$$(x.montoNC)}</small>` : ''}</td>
         <td><span class="etq ${etq(x.estado)}">${esc(x.estado)}</span>${x.pago ? `<br><small class="muted">${esc(x.pago)} · ${esc(x.forma)}${x.referencia ? ' · ' + esc(x.referencia) : ''}</small>` : ''}</td>
@@ -15034,7 +15035,7 @@ const App = (() => {
   function lpSumaNC() {
     const d = S.liqDet; let t = 0; document.querySelectorAll('.lpNCm').forEach(i => t += Number(i.value) || 0);
     const disp = d.totales.total - (d.montoNC || 0);
-    $('#lpNCs').innerHTML = `N/C a aplicar: <b>${$$(t)}</b> de ${$$(disp)} disponibles${t > disp + 0.009 ? ' <span class="error">· pasa del total</span>' : ' · resto por ' + esc($('#lpForma').value) + ': <b>' + $$(Math.max(0, disp - t)) + '</b>'}`;
+    ($('#lpNCs') || {}).innerHTML = `N/C a aplicar: <b>${$$(t)}</b> de ${$$(disp)} disponibles${t > disp + 0.009 ? ' <span class="error">· pasa del total</span>' : ' · resto por ' + esc($('#lpForma').value) + ': <b>' + $$(Math.max(0, disp - t)) + '</b>'}`;
   }
   async function comiPagar(id) {
     const nc = []; let mal = '';
@@ -15090,7 +15091,7 @@ const App = (() => {
   V.tablero = (tab) => {
     const f = S.fTb = S.fTb || { tab: 'resumen', suc: '', a: '', b: '', met: '', q: '', filtro: '', orden: 'a', aFecha: true };
     if (tab) f.tab = tab;
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
         ${U().todasSucursales ? `<label>Sucursal<select id="tbSuc">${optsSuc(f.suc, true, 'Todas')}</select></label>` : ''}
         <div class="tb-anios"><small>Años a comparar <span class="muted">(toca para elegir varios; el más reciente es el principal)</span></small><div class="multi-sel" id="tbAnios"></div></div>
         <label id="tbFechaL" class="fijo" style="align-self:flex-end;display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="tbFecha" ${f.aFecha ? 'checked' : ''} style="width:auto"> A la misma fecha</label>
@@ -15104,9 +15105,9 @@ const App = (() => {
   async function cargarTablero(forzar) {
     const f = S.fTb; if (!f) return;
     if (!forzar && S.tb && S.tb._suc === f.suc && (S.tb._cli || '') === (f.cli || '') && Date.now() - S.tb._t < 900000) return pintarTablero();
-    if ($('#tbRes')) $('#tbRes').innerHTML = '<div class="vacio">📊 Reuniendo todos tus años…</div>';
+    if ($('#tbRes')) ($('#tbRes') || {}).innerHTML = '<div class="vacio">📊 Reuniendo todos tus años…</div>';
     let r; try { r = await pedir('analisis', { sucursal: f.suc, cliente: f.cli || '' }, true); }
-    catch (e) { if ($('#tbRes')) $('#tbRes').innerHTML = `<div class="vacio">${e.red ? 'El Dashboard necesita conexión la primera vez.' : /desconocida/i.test(e.message) ? '📊 El Dashboard se activa en cuanto se publique la actualización del servidor (156).' : esc(e.message)}</div>`; return; }
+    catch (e) { if ($('#tbRes')) ($('#tbRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'El Dashboard necesita conexión la primera vez.' : /desconocida/i.test(e.message) ? '📊 El Dashboard se activa en cuanto se publique la actualización del servidor (156).' : esc(e.message)}</div>`; return; }
     r._suc = f.suc; r._cli = f.cli || ''; r._t = Date.now(); S.tb = r;
     const an = r.anios.slice().reverse();
     f.sel = (f.sel || []).filter(y => an.indexOf(+y) >= 0);
@@ -15132,11 +15133,11 @@ const App = (() => {
     const r = S.tb, f = S.fTb, el = $('#tbRes'); if (!r || !el) return;
     S.charts.forEach(c => c.destroy()); S.charts = [];
     const an = r.anios.slice().reverse(), colA = y => TB_COL[(r.anios.length - 1 - r.anios.indexOf(+y)) % TB_COL.length];
-    $('#tbAnios').innerHTML = an.map(y => { const on = f.sel.indexOf(String(y)) >= 0; return `<button class="chip-op ${on ? 'on' : ''}" onclick="App.tbAnio(${y})" style="${on ? `border-color:${colA(y)};box-shadow:inset 0 -3px 0 ${colA(y)}` : ''}">${on ? '✔ ' : ''}${y}${y === new Date().getFullYear() ? ' <small>(en curso)</small>' : ''}</button>`; }).join('');
+    ($('#tbAnios') || {}).innerHTML = an.map(y => { const on = f.sel.indexOf(String(y)) >= 0; return `<button class="chip-op ${on ? 'on' : ''}" onclick="App.tbAnio(${y})" style="${on ? `border-color:${colA(y)};box-shadow:inset 0 -3px 0 ${colA(y)}` : ''}">${on ? '✔ ' : ''}${y}${y === new Date().getFullYear() ? ' <small>(en curso)</small>' : ''}</button>`; }).join('');
     $('#tbFechaL').style.display = +f.a === new Date().getFullYear() && f.sel.length > 1 ? '' : 'none';
     const tabs = TB_TABS.filter(([k]) => k !== 'proveedores' || r.verCompras).filter(([k]) => k !== 'sucursales' || r.sucursales).filter(([k]) => (k !== 'tipos' && k !== 'listas') || r[k]).filter(([k]) => k !== 'inventario' || puedeRotacion());
     if (!tabs.some(t => t[0] === f.tab)) f.tab = 'resumen';
-    $('#tbTabs').innerHTML = tabs.map(([k, t]) => `<button class="${f.tab === k ? 'activo' : ''}" onclick="App.tbTab('${k}')">${t}</button>`).join('');
+    ($('#tbTabs') || {}).innerHTML = tabs.map(([k, t]) => `<button class="${f.tab === k ? 'activo' : ''}" onclick="App.tbTab('${k}')">${t}</button>`).join('');
     if (!r.anios.length) { el.innerHTML = '<div class="vacio">Aún no hay ventas registradas.</div>'; return; }
     if (f.tab === 'resumen') return pintarTbResumen(el);
     if (f.tab === 'cartera') { $('#tbAnios').parentElement.style.opacity = '.45'; return pintarTbCartera(el); }
@@ -15546,7 +15547,7 @@ const App = (() => {
     if (!d) {
       cont.querySelectorAll('.grafica').forEach(g => g.style.opacity = '.35');
       try { d = await pedir('analisis', { sucursal: f.suc, cliente: f.cli || '', detalle: ids ? { tipo: TB_TIPO[tab], ids: ids } : { tipo: TB_TIPO[tab] } }, true); S.tbSer[clave] = d; }
-      catch (e) { if (tk === S.tbSerTk && $('#tbSerie')) $('#tbSerie').innerHTML = '<div class="tarjeta"><div class="vacio">Las gráficas mes a mes necesitan conexión.</div></div>'; return; }
+      catch (e) { if (tk === S.tbSerTk && $('#tbSerie')) ($('#tbSerie') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">Las gráficas mes a mes necesitan conexión.</div></div>'; return; }
     }
     if (tk !== S.tbSerTk || !$('#tbSerie')) return;
     $('#tbSerie').querySelectorAll('.grafica').forEach(g => g.style.opacity = '');
@@ -15590,7 +15591,7 @@ const App = (() => {
   }
   V.mapa = () => {
     const f = S.fMapa = S.fMapa || { casa: 1, rancho: 1, visita: 1, estado: '', vend: '', q: '' };
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
         <label style="flex:2 1 200px">Buscar cliente<input id="mpQ" value="${esc(f.q)}" placeholder="Nombre, rancho o localidad"></label>
         ${esJefe() ? `<label>Vendedor<select id="mpVend">${opts((D().vendedores || []).map(v => [v.id, v.nombre]), f.vend, 'Todos')}</select></label>` : ''}
         ${puede('seguimiento') ? `<label>Estado de compra<select id="mpEst">${opts(['Toca comprar', 'Atrasado', 'Dormido', 'Al día', 'Perdido'].map(x => [x, x]), f.estado, 'Todos')}</select></label>` : ''}
@@ -15605,7 +15606,7 @@ const App = (() => {
   async function cargarMapa() {
     let Lf, r;
     try { [Lf, r] = await Promise.all([cargarLeaflet(), pedir('mapaClientes', {}, true)]); }
-    catch (e) { if ($('#mpMapa')) $('#mpMapa').innerHTML = `<div class="vacio">${e.red ? 'El mapa necesita conexión la primera vez.' : /desconocida/i.test(e.message) ? '🗺️ El mapa se activa en cuanto se publique la actualización del servidor (157).' : esc(e.message)}</div>`; return; }
+    catch (e) { if ($('#mpMapa')) ($('#mpMapa') || {}).innerHTML = `<div class="vacio">${e.red ? 'El mapa necesita conexión la primera vez.' : /desconocida/i.test(e.message) ? '🗺️ El mapa se activa en cuanto se publique la actualización del servidor (157).' : esc(e.message)}</div>`; return; }
     S.mp = r; const el = $('#mpMapa'); if (!el) return; el.innerHTML = '';
     if (S.mpMap) { try { S.mpMap.remove(); } catch (e) {} }
     const m = S.mpMap = Lf.map(el, { zoomControl: true, attributionControl: true }).setView([18.5, -90.5], 7);
@@ -15649,7 +15650,7 @@ const App = (() => {
     if (S.mpYo) Lf.circleMarker(S.mpYo, { radius: 9, color: '#fff', weight: 3, fillColor: '#2a78d6', fillOpacity: 1 }).bindTooltip('Tú estás aquí').addTo(S.mpGrupo);
     if (ajustar && pts.length) m.fitBounds(Lf.latLngBounds(pts).pad(0.12), { maxZoom: 13 });
     const cuenta = k => l.filter(c => k === 'casa' ? c.casa : k === 'rancho' ? c.ranchoU : (c.visita && !c.casa && !c.ranchoU)).length;
-    $('#mpCapas').innerHTML = ['casa', 'rancho', 'visita'].map(k => `<button class="chip-op ${f[k] ? 'on' : ''}" onclick="App.mapaCapa('${k}')">${MP_ICO[k]} ${MP_TXT[k]} <b>${nf(cuenta(k))}</b></button>`).join('') +
+    ($('#mpCapas') || {}).innerHTML = ['casa', 'rancho', 'visita'].map(k => `<button class="chip-op ${f[k] ? 'on' : ''}" onclick="App.mapaCapa('${k}')">${MP_ICO[k]} ${MP_TXT[k]} <b>${nf(cuenta(k))}</b></button>`).join('') +
       (puede('seguimiento') ? `<span class="mp-ley">${['Toca comprar', 'Atrasado', 'Dormido', 'Al día', 'Perdido'].map(e => `<i style="background:${MP_COL[e]}"></i>${e}`).join('')}<i style="background:${MP_COL['']}"></i>Sin historial</span>` : '');
     pintarLadoMapa(l);
   }
@@ -15863,7 +15864,7 @@ const App = (() => {
   function evAPng(uri) { return new Promise(ok => { const i = new Image(); i.onload = () => { const k = Math.min(1, 500 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL('image/png')); }; i.onerror = () => ok(''); i.src = uri; }); }
   async function evOrgTomar(i) {
     const o = (S.evOrgOps || [])[i]; if (!o) return;
-    $('#evOrgN').value = o.n; $('#evOrgQ').value = ''; $('#evOrgRes').innerHTML = ''; S.evOrgLogo = '';
+    $('#evOrgN').value = o.n; $('#evOrgQ').value = ''; ($('#evOrgRes') || {}).innerHTML = ''; S.evOrgLogo = '';
     const pv = $('#evOrgPrev'); pv.innerHTML = '<span class="muted peq">Buscando su imagen…</span>';
     let uri = ''; if (o.f) { try { const r = await pedir('minisArchivo', { tipo: o.t, ids: [o.id] }, true); uri = r[o.id] || ''; } catch (x) {} }
     if (uri) { S.evOrgLogo = await evAPng(uri); pv.innerHTML = `<img src="${S.evOrgLogo}" alt=""> <span class="muted peq">Se usará esta imagen. Si prefieres otra, elige el archivo abajo.</span>`; }
@@ -15907,7 +15908,7 @@ const App = (() => {
   }
   function evAgregarCli(id) {
     const c = (D().clientes || []).find(x => String(x.id) === String(id)); if (!c || S.evInv.cli.some(x => x.id === c.id)) return;
-    S.evInv.cli.push({ id: c.id, nombre: c.razon || c.nombre }); $('#evCliQ').value = ''; $('#evCliRes').innerHTML = ''; evPintarSel();
+    S.evInv.cli.push({ id: c.id, nombre: c.razon || c.nombre }); $('#evCliQ').value = ''; ($('#evCliRes') || {}).innerHTML = ''; evPintarSel();
   }
   function evAgregarExt() {
     const n = $('#evExN').value.trim(); if (!n) return toast('Escribe el nombre del invitado', true);
@@ -15918,8 +15919,8 @@ const App = (() => {
   }
   function evQuitar(t, i) { S.evInv[t].splice(i, 1); evPintarSel(); }
   function evPintarSel() {
-    $('#evCliSel').innerHTML = S.evInv.cli.map((c, i) => `<span class="ev-chip on">${esc(c.nombre)} <button type="button" onclick="App.evQuitar('cli',${i})">✕</button></span>`).join('');
-    $('#evExtSel').innerHTML = S.evInv.ext.map((c, i) => `<span class="ev-chip on">${esc(c.nombre)}${c.empresa ? ' · ' + esc(c.empresa) : ''} <button type="button" onclick="App.evQuitar('ext',${i})">✕</button></span>`).join('');
+    ($('#evCliSel') || {}).innerHTML = S.evInv.cli.map((c, i) => `<span class="ev-chip on">${esc(c.nombre)} <button type="button" onclick="App.evQuitar('cli',${i})">✕</button></span>`).join('');
+    ($('#evExtSel') || {}).innerHTML = S.evInv.ext.map((c, i) => `<span class="ev-chip on">${esc(c.nombre)}${c.empresa ? ' · ' + esc(c.empresa) : ''} <button type="button" onclick="App.evQuitar('ext',${i})">✕</button></span>`).join('');
     evCuenta();
   }
   function evSeleccion() {
@@ -16475,7 +16476,7 @@ const App = (() => {
     const n = $('#evSede').value.trim(); if (!n) return toast('Escribe el nombre de la sede', true);
     const f = ($('#evSedeArch') || {}).files ? $('#evSedeArch').files[0] : null;
     try { const r = await pedir('guardarSedeEvento', { id: S.evSedeId || undefined, nombre: n, direccion: $('#evDir').value.trim(), mapa: $('#evMapa').value.trim(), logo: f ? await evLogoReducido(f) : undefined });
-      S.evSedes = null; await evCatalogos(); S.evSedeId = r.id; $('#evSedeSel').innerHTML = evSedeOpts(); evSedeElegir(r.id); toast('✔ Sede guardada: la tendrás lista en las siguientes reuniones'); } catch (e) {}
+      S.evSedes = null; await evCatalogos(); S.evSedeId = r.id; ($('#evSedeSel') || {}).innerHTML = evSedeOpts(); evSedeElegir(r.id); toast('✔ Sede guardada: la tendrás lista en las siguientes reuniones'); } catch (e) {}
   }
   async function evSedes() {
     S.evSedes = null; await evCatalogos();
@@ -16585,9 +16586,9 @@ const App = (() => {
   function reuCopiar(id) { const r = id ? (S.reu || []).find(x => x.id === id) : S.reuUlt; if (!r) return; try { navigator.clipboard.writeText(r.url); toast('🔗 Enlace copiado'); } catch (e) { prompt('Copia el enlace:', r.url); } }
   function reuCompartir() { const r = S.reuUlt; if (r && navigator.share) navigator.share({ title: 'Invitación a reunión', text: reuMsgWA(r) }).catch(() => {}); }
   V.reuniones = () => {
-    if (!puedeReunion()) { $('#vista').innerHTML = '<div class="vacio">📅 Las reuniones con clientes las manejan el dueño, el Administrador y los Gerentes.</div>'; return; }
+    if (!puedeReunion()) { ($('#vista') || {}).innerHTML = '<div class="vacio">📅 Las reuniones con clientes las manejan el dueño, el Administrador y los Gerentes.</div>'; return; }
     S.fReu = S.fReu || { est: '', q: '' };
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila"><label style="flex:2 1 220px">Buscar<input id="reuQ" value="${esc(S.fReu.q)}" placeholder="Cliente o tema"></label>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label style="flex:2 1 220px">Buscar<input id="reuQ" value="${esc(S.fReu.q)}" placeholder="Cliente o tema"></label>
       <label>Estado<select id="reuEst">${opts([['', 'Todas'], ['activas', 'Pendientes y confirmadas']].concat(Object.keys(REU_TXT).map(k => [k, REU_TXT[k]])), S.fReu.est)}</select></label>
       <button class="btn fijo" onclick="App.cargarReuniones(true)">⟳ Actualizar</button></div>
       <p class="muted peq" style="margin:4px 0 0">Para invitar a un cliente abre su ficha (Clientes) y toca <b>📅 Invitar a reunión</b>.${puede('dueno') || U().rol === 'Administrador' ? ' Para reunirte con una sucursal: <button class="btn chico" onclick="App.formReunionSuc()">🏬 Invitar a una sucursal</button>' : ''}</p></div><div id="reuRes"><div class="vacio">Cargando…</div></div>`;
@@ -16674,7 +16675,7 @@ const App = (() => {
   /* ---------------- 📲 MENSAJES DEL DÍA (WhatsApp con un toque, sin costo) ---------------- */
   const MSJ_T = { reunion: ['🤝', 'Reuniones de mañana'], visita: ['📅', 'Visitas de mañana'], porVencer: ['⏰', 'Notas por vencer'], vencida: ['💰', 'Cobranza vencida'], compra: ['🛒', 'Les toca comprar'], cumple: ['🎂', 'Cumpleaños de hoy'], aniversario: ['🎉', 'Aniversarios de hoy'], monedero: ['🎁', 'Monederos por vencer'], monederoVencido: ['🎁', 'Monederos vencidos'] };
   V.mensajes = () => {
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila" style="justify-content:space-between;align-items:center;margin:0">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="justify-content:space-between;align-items:center;margin:0">
         <p style="margin:0">Mensajes listos para enviar desde <b>tu WhatsApp</b>, sin costo. Toca <b>💬 Enviar</b>: se abre con el texto escrito y aún puedes corregirlo o no mandarlo.</p>
         <button class="btn fijo" onclick="App.cargarMensajes(true)">⟳ Actualizar</button></div></div><div id="msjRes"><div class="vacio">Juntando los mensajes del día…</div></div>`;
     cargarMensajes();
@@ -16744,7 +16745,7 @@ const App = (() => {
   }
   V.visitas = () => {
     const f = S.fVis = alDia(S.fVis || { desde: sumaDias(hoyISO(), -7), hasta: sumaDias(hoyISO(), 60), hastaHoy: '', vend: '', estado: '' });
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
         <label>Desde<input type="date" id="vsDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="vsHasta" value="${f.hasta}"></label>
         ${esJefe() ? `<label>Vendedor<select id="vsVend">${opts((D().vendedores || []).filter(v => U().todasSucursales || v.suc === U().sucursal).map(v => [v.id, v.nombre]), f.vend, 'Todos')}</select></label>` : ''}
         <label>Estado<select id="vsEst">${opts([['Programada', 'Programadas'], ['Vencida', 'Vencidas (no se hicieron)'], ['Realizada', 'Realizadas'], ['Cancelada', 'Canceladas']], f.estado, 'Todas')}</select></label>
@@ -16759,7 +16760,7 @@ const App = (() => {
     const f = S.fVis; if (!f || !$('#vsDesde')) return;
     f.desde = $('#vsDesde').value; f.hasta = $('#vsHasta').value; f.vend = $('#vsVend') ? $('#vsVend').value : ''; f.estado = $('#vsEst').value; marcarHoy(f);
     let r; try { r = await pedir('listarVisitas', { desde: f.desde, hasta: f.hasta, vendedor: f.vend, estado: f.estado }, true); }
-    catch (e) { if ($('#vsRes')) $('#vsRes').innerHTML = `<div class="vacio">${e.red ? 'Consultar visitas requiere conexión (puedes registrar visitas sin conexión).' : esc(e.message)}</div>`; return; }
+    catch (e) { if ($('#vsRes')) ($('#vsRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Consultar visitas requiere conexión (puedes registrar visitas sin conexión).' : esc(e.message)}</div>`; return; }
     if (!$('#vsRes')) return;
     const k = r.kpi, kpi = (t, v, s) => `<div class="kpi"><small>${t}</small><b>${v}</b><span>${s || ''}</span></div>`;
     const ag = r.visitas.filter(v => !v.realizada && !v.cancelada).sort((a, b) => isoDe(a.fecha).localeCompare(isoDe(b.fecha)));
@@ -16770,7 +16771,7 @@ const App = (() => {
       { t: 'Estado', h: v => `<span class="etq ${v.estado === 'Realizada' ? 'ok' : v.estado === 'Vencida' ? 'mal' : v.estado === 'Cancelada' ? '' : 'av'}">${esc(v.estado)}</span>` },
       { t: 'Resultado', h: v => v.realizada ? (v.venta ? `🧾 ${esc(v.venta.folio)}${puede('ver_importes') ? ' · ' + $$(v.venta.total) : ''}` : v.pedido ? '🧾 Pedido' : `<span class="muted">${esc(v.motivo || 'Sin pedido')}</span>`) + (v.cobranzaMonto ? ` · 💵 ${$$(v.cobranzaMonto)}` : '') + (v.fotos ? ` · 📷${v.fotos}` : '') : '' }]
       .concat(esJefe() ? [{ t: 'Vendedor', cls: 'ocultar-movil', h: v => esc(v.vendedor) }] : []);
-    $('#vsRes').innerHTML = `<div class="kpis">${kpi('Programadas', nf(k.programadas), k.vencidas ? `<span class="error">${k.vencidas} vencidas</span>` : 'por hacer')}${kpi('Realizadas', nf(k.realizadas), '')}
+    ($('#vsRes') || {}).innerHTML = `<div class="kpis">${kpi('Programadas', nf(k.programadas), k.vencidas ? `<span class="error">${k.vencidas} vencidas</span>` : 'por hacer')}${kpi('Realizadas', nf(k.realizadas), '')}
         ${kpi('Con pedido', nf(k.conPedido), k.realizadas ? Math.round(k.conPedido / k.realizadas * 100) + ' % de efectividad' : '')}${puede('ver_importes') ? kpi('Vendido en visitas', $$(k.vendido), '') : ''}${k.cobrado !== null ? kpi('Cobrado en visitas', $$(k.cobrado), '') : ''}</div>
       ${ag.length ? `<div class="tarjeta"><h3>📅 Agenda</h3>${tabla(cols, ag, { clic: 'App.abrirVisita' })}</div>` : ''}
       <div class="tarjeta"><h3>✅ Realizadas</h3>${tabla(cols, hechas, { clic: 'App.abrirVisitaR', vacio: 'Sin visitas realizadas en el periodo' })}</div>
@@ -16850,7 +16851,7 @@ const App = (() => {
     if (!$('#vsCots') || S.visForm !== F || F.cli !== cli) return;
     const l = r.cotizaciones.filter(c => c.estado !== 'Cancelada' && (c.estado !== 'Vendida' || c.id === F.cot)).slice(0, 15);
     S.visCots = l;
-    $('#vsCots').innerHTML = !l.length ? '<span class="muted">Este cliente no tiene cotizaciones abiertas.</span>' :
+    ($('#vsCots') || {}).innerHTML = !l.length ? '<span class="muted">Este cliente no tiene cotizaciones abiertas.</span>' :
       `<div class="vs-cots">${[{ id: '', folio: 'Ninguna' }].concat(l).map(c => `<label class="vs-cot ${c.id === F.cot ? 'on' : ''}"><input type="radio" name="vsCot" value="${esc(c.id)}" ${c.id === F.cot ? 'checked' : ''}>
         <span><b>${esc(c.folio)}</b>${c.id ? ` · ${esc(c.fecha)} · ${puede('ver_importes') ? $$(c.total) + ' · ' : ''}${c.renglones} producto${c.renglones === 1 ? '' : 's'}<br><small class="${c.estado === 'Vencida' ? 'error' : 'muted'}">${esc(c.estado)}${c.estado === 'Abierta' ? ' · vence ' + esc(c.vigencia) : ''}</small>` : ''}</span></label>`).join('')}</div>`;
     $('#vsCots').querySelectorAll('input[name=vsCot]').forEach(i => i.onchange = () => {
@@ -17063,7 +17064,7 @@ const App = (() => {
       .filter((o, i, a) => a.findIndex(y => String(y[1]).trim().toUpperCase() === String(o[1]).trim().toUpperCase()) === i);
     const sel = S.rx.surtNom && ops.some(o => o[1] === S.rx.surtNom) ? S.rx.surtNom : (ops[0] || [])[1];
     S.rx.surtNom = sel || '';
-    $('#rxSurtNom').innerHTML = ops.length ? `<p class="muted peq" style="margin:6px 0 4px">¿Con qué nombre aparece en la receta?</p>` + ops.map(o => `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0">
+    ($('#rxSurtNom') || {}).innerHTML = ops.length ? `<p class="muted peq" style="margin:6px 0 4px">¿Con qué nombre aparece en la receta?</p>` + ops.map(o => `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0">
       <input type="radio" name="rxSurtN" value="${esc(o[1])}" ${o[1] === sel ? 'checked' : ''} onchange="App.rxSurtElegir(this.value)"> <span><small class="muted">${o[0]}:</small> <b>${esc(o[1])}</b></span></label>`).join('') +
       `<p class="peq" style="margin:6px 0 0;padding:6px 8px;border:1px dashed var(--borde);border-radius:8px">En la receta: <b>Surta su receta en:</b> <span id="rxSurtPrev">${esc(sel || '')}</span>${dir ? ' · ' + esc(dir) : ''}</p>` : '';
   }
@@ -17071,7 +17072,7 @@ const App = (() => {
   async function cargarPerfilCompras(id) {
     const el = $('#pcCont'); if (!el || el.dataset.id !== String(id)) return;
     try { S.pc = await pedir('perfilCompras', { id: id }, true); S.pc._id = id; }
-    catch (e) { if ($('#pcCont')) $('#pcCont').innerHTML = `<span class="muted">${e.red ? 'El historial se consulta con conexión.' : esc(e.message || 'No disponible')}</span>`; return; }
+    catch (e) { if ($('#pcCont')) ($('#pcCont') || {}).innerHTML = `<span class="muted">${e.red ? 'El historial se consulta con conexión.' : esc(e.message || 'No disponible')}</span>`; return; }
     S.pcTab = S.pcTab || 'productos'; S.pcQ = ''; pintarPerfilCompras();
   }
   function pcTab(t) { S.pcTab = t; pintarPerfilCompras(); }
@@ -17080,7 +17081,7 @@ const App = (() => {
     const r = S.pc, el = $('#pcCont'); if (!r || !el || el.dataset.id !== String(r._id)) return;
     const t = S.pcTab, I = r.importes, q = String(S.pcQ || '').toLowerCase().trim(), nRx = r.recetas.length + r.externas.length;
     const tabs = [['productos', '📦 Por producto · ' + r.productos.length], ['detalle', '🧾 Detalle de compras · ' + r.lineas.length], ['notas', '🗂️ Notas · ' + r.notas.length], ['recetas', '💊 Kardex de recetas · ' + nRx + (r.sinReceta.length ? ' ⚠️' : '')]];
-    if ($('#pcTabs')) $('#pcTabs').innerHTML = tabs.map(x => `<button class="${t === x[0] ? 'activo' : ''}" onclick="App.pcTab('${x[0]}')">${x[1]}</button>`).join('');
+    if ($('#pcTabs')) ($('#pcTabs') || {}).innerHTML = tabs.map(x => `<button class="${t === x[0] ? 'activo' : ''}" onclick="App.pcTab('${x[0]}')">${x[1]}</button>`).join('');
     const fil = (l, f) => q ? l.filter(x => f(x).toLowerCase().indexOf(q) >= 0) : l;
     const busca = ph => `<div class="fila" style="margin:8px 0"><input id="pcTxt" placeholder="${ph}" value="${esc(S.pcQ || '')}" oninput="App.pcFiltro(this.value)"></div>`;
     const nota = (idv, fol) => idv && fol ? `<a href="#" onclick="event.preventDefault();App.verVentaId('${esc(idv)}')">${esc(fol)}</a>` : esc(fol || '');
@@ -17089,13 +17090,13 @@ const App = (() => {
       const l = fil(r.productos, x => x.nombre + ' ' + x.prod);
       h = tabla([{ t: 'Producto', h: x => `<b>${esc(x.nombre)}</b>` }, { t: 'Veces', num: 1, h: x => nf(x.veces) }, { t: 'Piezas', num: 1, h: x => nf(x.cant) }, { t: 'Última compra', h: x => esc(x.ultFecha) }]
         .concat(I ? [{ t: 'Último precio', num: 1, cls: 'ocultar-movil', h: x => $$(x.ultPrecio) }, { t: 'Total comprado', num: 1, h: x => $$(x.importe) }] : []), l, { vacio: 'Sin compras registradas' });
-      if (soloTabla && $('#pcTabla')) { $('#pcTabla').innerHTML = h; return; }
+      if (soloTabla && $('#pcTabla')) { ($('#pcTabla') || {}).innerHTML = h; return; }
       h = busca('Buscar producto') + `<div id="pcTabla">${h}</div>`;
     } else if (t === 'detalle') {
       const l = fil(r.lineas, x => x.nombre + ' ' + x.folio + ' ' + x.fecha + ' ' + x.lote);
       h = tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Nota', h: x => nota(x.idVenta, x.folio) }, { t: 'Producto', h: x => esc(x.nombre) + (x.lote && !/^sin lote$/i.test(x.lote) ? `<br><small class="muted">Lote ${esc(x.lote)}</small>` : '') },
         { t: 'Cant.', num: 1, h: x => nf(x.cant) }].concat(I ? [{ t: 'Precio', num: 1, cls: 'ocultar-movil', h: x => $$(x.precio) }, { t: 'Importe', num: 1, h: x => $$(x.importe) }] : []), l.slice(0, 600), { vacio: 'Sin compras registradas' });
-      if (soloTabla && $('#pcTabla')) { $('#pcTabla').innerHTML = h; return; }
+      if (soloTabla && $('#pcTabla')) { ($('#pcTabla') || {}).innerHTML = h; return; }
       h = busca('Buscar producto, nota, fecha o lote') + `<div id="pcTabla">${h}</div>`;
     } else if (t === 'notas') {
       h = tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Nota', h: x => `<b>${nota(x.id, x.folio)}</b>` }, { t: 'Sucursal', cls: 'ocultar-movil', h: x => esc(x.suc) }]
@@ -17156,7 +17157,7 @@ const App = (() => {
   async function cfgRx() { if (!S.rxCfg) { try { S.rxCfg = await pedir('configReceta', {}, true); } catch (e) { S.rxCfg = { vigencia: 15, especies: RX_ESPECIES, maxT: 8 }; } } return S.rxCfg; }
   V.recetas = () => {
     const f = S.fRx = alDia(S.fRx || { desde: hoyISO().slice(0, 8) + '01', hasta: hoyISO(), hastaHoy: hoyISO(), q: '' });
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila">
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila">
         <label>Desde<input type="date" id="rxDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="rxHasta" value="${f.hasta}"></label>
         <label>Surtir en<select id="rxSucF">${optsSuc(f.suc || '', true, 'Todas')}</select></label>
         <label style="flex:2 1 220px">Buscar<input id="rxQ" value="${esc(f.q)}" placeholder="Folio, propietario, animal, diagnóstico o medicamento"></label>
@@ -17170,7 +17171,7 @@ const App = (() => {
     const f = S.fRx; if (!$('#rxDesde')) return;
     f.desde = $('#rxDesde').value; f.hasta = $('#rxHasta').value; f.suc = $('#rxSucF') ? $('#rxSucF').value : ''; marcarHoy(f);
     try { S.rxLista = (await pedir('listarRecetas', { desde: f.desde, hasta: f.hasta, sucCompra: f.suc }, true)).recetas; }
-    catch (e) { if ($('#rxRes')) $('#rxRes').innerHTML = `<div class="vacio">${e.red ? 'Consultar recetas requiere conexión.' : esc(e.message)}</div>`; return; }
+    catch (e) { if ($('#rxRes')) ($('#rxRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Consultar recetas requiere conexión.' : esc(e.message)}</div>`; return; }
     pintarRecetas();
   }
   function pintarRecetas() {
@@ -17531,7 +17532,7 @@ const App = (() => {
   async function cargarCfgReceta() {
     const el = $('#cfRx'); if (!el) return;
     S.rxCfg = null; const c = await cfgRx(); if (!$('#cfRx')) return;
-    $('#cfRx').innerHTML = `<div class="fila"><label style="flex:2 1 240px">Nombre del MVZ que firma<input id="cfMvz" value="${esc(c.mvz || '')}" placeholder="MVZ José Manuel López Orozco"></label><label>Cédula profesional<input id="cfCed" value="${esc(c.cedula || '')}"></label></div>
+    ($('#cfRx') || {}).innerHTML = `<div class="fila"><label style="flex:2 1 240px">Nombre del MVZ que firma<input id="cfMvz" value="${esc(c.mvz || '')}" placeholder="MVZ José Manuel López Orozco"></label><label>Cédula profesional<input id="cfCed" value="${esc(c.cedula || '')}"></label></div>
       <div class="fila"><label style="flex:2 1 240px">Título / especialidad<input id="cfTit" value="${esc(c.titulo || '')}"></label><label>Vigencia (días)<input type="number" id="cfVig" min="1" max="90" value="${c.vigencia || 15}"></label></div>
       <label>Leyenda al pie de la receta<input id="cfLey" value="${esc(c.leyenda || '')}" placeholder="Medicamento de uso veterinario. Respete dosis, vía y tiempos de retiro."></label>
       <div class="acciones"><button class="btn primario" onclick="App.guardarCfgReceta()">💾 Guardar</button></div>`;
@@ -17555,7 +17556,7 @@ const App = (() => {
   V.pedido = () => {
     const pp = Object.assign({}, PED_DEF, LS.get('pedidoParams', {}) || {});
     const num = (id, t, v, ayuda) => `<label title="${esc(ayuda)}">${t}<input type="number" id="${id}" min="0" value="${v}"></label>`;
-    $('#vista').innerHTML = `<div class="tarjeta no-imprimir"><h3>🛒 Pedido sugerido y riesgo de caducidad</h3>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><h3>🛒 Pedido sugerido y riesgo de caducidad</h3>
       <p class="muted">Se calcula al momento con lo que se vendió, lo que hay en cada sucursal (por lote y caducidad) y lo que ya viene en órdenes de compra. Cambia los días y presiona <b>Calcular</b>.</p>
       <div class="fila">
         <label title="Con cuántos días de venta se calcula el promedio diario">Venta base<select id="pdDias">${[30, 60, 90, 120, 180, 365].map(d => `<option value="${d}" ${+pp.dias === d ? 'selected' : ''}>Últimos ${d} días</option>`).join('')}</select></label>
@@ -17581,8 +17582,8 @@ const App = (() => {
   async function calcularPedido() {
     const p = { dias: +$('#pdDias').value, entrega: +$('#pdEnt').value, cobertura: +$('#pdCob').value, seguridad: +$('#pdSeg').value, horizonte: +$('#pdHor').value };
     LS.set('pedidoParams', p);
-    $('#pdRes').innerHTML = '<div class="vacio">Calculando… (puede tardar unos segundos)</div>';
-    try { S.ped = await pedir('pedidoSugerido', p); } catch (e) { if ($('#pdRes')) $('#pdRes').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message || 'No se pudo calcular')}</div>`; return; }
+    ($('#pdRes') || {}).innerHTML = '<div class="vacio">Calculando… (puede tardar unos segundos)</div>';
+    try { S.ped = await pedir('pedidoSugerido', p); } catch (e) { if ($('#pdRes')) ($('#pdRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message || 'No se pudo calcular')}</div>`; return; }
     S.ped.comprarEdit = {}; if ($('#pdRes')) pintarPedido();   // si ya se cambió de pantalla, se pinta al volver
   }
   const pdNom = id => ((S.ped && S.ped.productos[id]) || {}).n || id;
@@ -17597,7 +17598,7 @@ const App = (() => {
     const piezasTr = r.traspasos.reduce((a, t) => a + t.q, 0), valRz = r.riesgo.reduce((a, x) => a + (x.valor || 0), 0), cadN = r.riesgo.filter(x => x.dias < 0).length;
     const sinRot = r.global.filter(g => g.sinRot);
     const tb = (id, n) => `<button class="${tab === id ? 'activo' : ''}" onclick="App.pedTab('${id}')">${n}</button>`;
-    $('#pdRes').innerHTML = `<div class="kpis">
+    ($('#pdRes') || {}).innerHTML = `<div class="kpis">
       <div class="kpi kpi-clic" onclick="App.pedTab('compra')"><small>Compra sugerida</small><b>${r.verCostos ? $$(tot) : nf(comprar.reduce((a, g) => a + g.comprar, 0)) + ' piezas'}</b><span>${nf(comprar.length)} productos${r.verCostos ? ' · ' + nf(comprar.reduce((a, g) => a + g.comprar, 0)) + ' piezas' : ''}</span></div>
       <div class="kpi kpi-clic" onclick="App.pedTab('traspasos')"><small>Antes de comprar: traspasos</small><b>${nf(r.traspasos.length)}</b><span>${nf(piezasTr)} piezas que ya tienes en otra sucursal</span></div>
       <div class="kpi kpi-clic" onclick="App.pedTab('riesgo')"><small>Riesgo de caducidad</small><b>${r.verCostos ? $$(valRz) : nf(r.riesgo.length) + ' lotes'}</b><span>${nf(r.riesgo.length)} lotes · ${nf(cadN)} ya caducados</span></div>
@@ -17616,7 +17617,7 @@ const App = (() => {
     const grupos = {};
     filas.forEach(g => { const k = g.prov || '_' + (pdLab(g.p) || 'Sin proveedor'); (grupos[k] = grupos[k] || { prov: g.prov, n: g.provN || pdLab(g.p) || 'Sin proveedor', l: [] }).l.push(g); });
     const cant = g => r.comprarEdit[g.p] !== undefined ? r.comprarEdit[g.p] : g.comprar;
-    $('#pdTab').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Buscar<input id="pdTxt" value="${esc(f.txt)}" placeholder="Producto, laboratorio o proveedor"></label>
+    ($('#pdTab') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Buscar<input id="pdTxt" value="${esc(f.txt)}" placeholder="Producto, laboratorio o proveedor"></label>
       <label>Clase<select id="pdAbc">${opts([['A', 'A (80 % de la venta)'], ['B', 'B'], ['C', 'C']], f.abc, 'Todas')}</select></label>
       <label class="check fijo"><input type="checkbox" id="pdSolo" ${f.solo ? 'checked' : ''}> Solo lo que hay que comprar</label>
       <button class="btn fijo" onclick="App.imprimir()">🖨️ Imprimir</button></div></div>` +
@@ -17651,7 +17652,7 @@ const App = (() => {
   function pdPorSuc() {
     const r = S.ped; S.pdSuc = S.pdSuc || (r.sucursales.find(s => s.id === sucTrabajo()) || r.sucursales[0] || {}).id;
     const f = r.filas.filter(x => x.s === S.pdSuc && (x.sug > 0 || x.ex > 0 || x.vd > 0)).sort((a, b) => b.sug - a.sug || b.dd - a.dd);
-    $('#pdTab').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Sucursal<select id="pdSucSel">${opts(r.sucursales, S.pdSuc)}</select></label>
+    ($('#pdTab') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Sucursal<select id="pdSucSel">${opts(r.sucursales, S.pdSuc)}</select></label>
       <span class="muted">${f.filter(x => x.sug > 0).length} productos por surtir · ${nf(f.reduce((a, x) => a + x.sug, 0))} piezas</span></div></div>` +
       tabla([{ t: 'Producto', h: x => `<b>${esc(pdNom(x.p))}</b><br><small class="muted">${esc(x.p)} · ${esc(pdLab(x.p))}</small>` },
         { t: `Vendido ${r.params.dias} d`, num: 1, h: x => nf(x.vd) }, { t: 'Venta / día', num: 1, h: x => nf(x.dd) },
@@ -17666,7 +17667,7 @@ const App = (() => {
   function pdTraspasos() {
     const r = S.ped, rutas = {};
     r.traspasos.forEach(t => { const k = t.de + '>' + t.a; (rutas[k] = rutas[k] || { de: t.de, a: t.a, l: [] }).l.push(t); });
-    $('#pdTab').innerHTML = Object.keys(rutas).length ? Object.keys(rutas).map(k => { const R = rutas[k];
+    ($('#pdTab') || {}).innerHTML = Object.keys(rutas).length ? Object.keys(rutas).map(k => { const R = rutas[k];
       return `<div class="tarjeta"><div class="pd-prov"><h3>${esc(pdSuc(R.de))} → ${esc(pdSuc(R.a))}</h3><span class="muted">${R.l.length} productos · ${nf(R.l.reduce((a, t) => a + t.q, 0))} piezas</span>
         ${puede('traspasos') ? `<button class="btn primario chico no-imprimir" onclick="App.pedidoATraspaso('${esc(R.de)}','${esc(R.a)}')">🚚 Armar traspaso</button>` : ''}</div>` +
         tabla([{ t: 'Producto', h: t => `<b>${esc(pdNom(t.p))}</b><br><small class="muted">${esc(t.p)} · ${esc(pdLab(t.p))}</small>` }, { t: 'Piezas', num: 1, h: t => `<b>${nf(t.q)}</b>` }], R.l) + '</div>'; }).join('')
@@ -17686,7 +17687,7 @@ const App = (() => {
     const l = S.pdRL = r.riesgo.filter(x => (!f.suc || x.s === f.suc) && (!f.tipo || (f.tipo === 'cad' ? x.dias < 0 : x.dias >= 0)));
     const wa = (c, x) => { const tel = String(c.cel || '').replace(/\D/g, '').slice(-10); if (!tel) return ''; const msg = 'Hola, le saluda Interés Veterinario®. Tenemos disponible ' + pdNom(x.p) + ' con precio especial. ¿Le interesa que se lo apartemos?';
       return `<a class="btn chico" target="_blank" rel="noopener" href="${WA_BASE}52${tel}?text=${encodeURIComponent(msg)}">💬</a>`; };
-    $('#pdTab').innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Sucursal<select id="pdRSuc">${opts(r.sucursales, f.suc, 'Todas')}</select></label>
+    ($('#pdTab') || {}).innerHTML = `<div class="tarjeta no-imprimir"><div class="fila"><label>Sucursal<select id="pdRSuc">${opts(r.sucursales, f.suc, 'Todas')}</select></label>
       <label>Mostrar<select id="pdRTipo">${opts([['prox', 'Por caducar'], ['cad', 'Ya caducados']], f.tipo, 'Todos')}</select></label></div>
       <p class="muted" style="margin:8px 0 0;font-size:13px">Lotes que <b>no se alcanzarán a vender</b> antes de su caducidad al ritmo actual de esa sucursal (o que ya caducaron). Para cada uno: a qué sucursal conviene mandarlo y quiénes concentran el 80 % de la compra de ese producto.</p></div>` +
       (l.length ? l.map((x, i) => `<div class="tarjeta pd-rz ${x.dias < 0 ? 'cad' : x.dias <= 60 ? 'urg' : ''}">
@@ -17720,7 +17721,7 @@ const App = (() => {
   function pdSinRot() {
     const r = S.ped, l = r.global.filter(g => g.sinRot).sort((a, b) => b.ex - a.ex);
     const porSuc = p => r.filas.filter(x => x.p === p && x.ex > 0).map(x => esc(pdSuc(x.s)) + ' ' + nf(x.ex)).join(' · ');
-    $('#pdTab').innerHTML = `<p class="muted">Productos con existencia que no se vendieron en los últimos ${r.params.dias} días. Candidatos a promoción, devolución al proveedor o traspaso; no se vuelven a comprar mientras no se muevan.</p>` +
+    ($('#pdTab') || {}).innerHTML = `<p class="muted">Productos con existencia que no se vendieron en los últimos ${r.params.dias} días. Candidatos a promoción, devolución al proveedor o traspaso; no se vuelven a comprar mientras no se muevan.</p>` +
       tabla([{ t: 'Producto', h: g => `<b>${esc(pdNom(g.p))}</b><br><small class="muted">${esc(g.p)} · ${esc(pdLab(g.p))}</small>` }, { t: 'Existencia', num: 1, h: g => nf(g.ex) },
         { t: 'Dónde está', h: g => `<small>${porSuc(g.p)}</small>` }, ...(r.verCostos ? [{ t: 'Valor', num: 1, h: g => $$(g.ex * (g.cu || 0)) }] : [])], l, { vacio: 'Todo tuvo venta ✔' });
   }
@@ -17728,12 +17729,12 @@ const App = (() => {
   /* ---------- PROVEEDORES ---------- */
   V.proveedores = () => {
     const nIn = (D().proveedores || []).filter(p => !p.activo).length;
-    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila"><label>Buscar<input id="pvTxt" placeholder="Nombre o RFC"></label>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label>Buscar<input id="pvTxt" placeholder="Nombre o RFC"></label>
       <label>Estado<select id="pvEst"><option value="SI">Activos</option><option value="NO">Inactivos${nIn ? ' (' + nIn + ')' : ''}</option><option value="">Todos</option></select></label>
       <button class="btn primario fijo" onclick="App.formProveedor(null)">+ Nuevo proveedor</button></div>
       ${nIn ? `<p class="muted" style="margin:8px 0 0;font-size:13px">Hay ${nIn} ${nIn === 1 ? 'proveedor inactivo' : 'proveedores inactivos'}: no aparecen en compras ni en los documentos. Para volver a usar uno, elige <b>Inactivos</b> y tócale <b>Activar</b>.</p>` : ''}</div><div class="espacio"></div><div id="pvRes"></div>`;
     const pintar = () => { const t = $('#pvTxt').value, est = $('#pvEst').value; const l = (D().proveedores || []).filter(p => (!est || (est === 'SI') === !!p.activo) && (!t || coincide(p.nombre + ' ' + p.razon + ' ' + p.rfc, t))); S.lista = l;
-      $('#pvRes').innerHTML = tabla([{ t: 'Proveedor', h: p => `<div class="con-avatar">${avatar('provLogo', p.id, p.logo, p.nombre)}<b>${esc(p.nombre)}</b>${p.csf ? ' <span title="Tiene constancia de situación fiscal">🧾</span>' : ''}</div>` }, { t: 'RFC', k: 'rfc' }, { t: 'Contacto', k: 'contacto' }, { t: 'Teléfono', k: 'tel' }, { t: 'Crédito', num: 1, h: p => p.credito + ' d' },
+      ($('#pvRes') || {}).innerHTML = tabla([{ t: 'Proveedor', h: p => `<div class="con-avatar">${avatar('provLogo', p.id, p.logo, p.nombre)}<b>${esc(p.nombre)}</b>${p.csf ? ' <span title="Tiene constancia de situación fiscal">🧾</span>' : ''}</div>` }, { t: 'RFC', k: 'rfc' }, { t: 'Contacto', k: 'contacto' }, { t: 'Teléfono', k: 'tel' }, { t: 'Crédito', num: 1, h: p => p.credito + ' d' },
         { t: 'Estado', h: p => p.activo ? '<span class="etq ok">Activo</span>' : `<span class="etq mal">Inactivo</span>${puede('proveedores') ? ` <button class="btn chico" onclick="event.stopPropagation();App.activarProveedor('${esc(p.id)}')">✅ Activar</button>` : ''}` }], l, { clic: 'App.abrirProveedor', vacio: $('#pvEst').value === 'NO' ? 'No hay proveedores inactivos' : 'Sin proveedores' }); cargarAvatares($('#pvRes')); };
     $('#pvTxt').oninput = pintar; $('#pvEst').onchange = pintar; pintar();
   };
@@ -17801,7 +17802,7 @@ const App = (() => {
   V.config = async () => {
     const u = U();
     setTimeout(() => { CQ.contar().then(n => { const x = $('#cqNum'); if (x) x.textContent = n || 0; }); if (puede('dueno')) { cargarSucsCfg(); cargarRespaldos(); cargarErroresCfg(); cargarTimbCfg(); } if (verDatosFac()) cargarDatosFac(); }, 0);
-    $('#vista').innerHTML = `<div class="tarjeta"><h3>Mi sesión</h3><p>${esc(u.nombre)} · <b>${esc(u.rolNombre || u.rol)}</b> · ${esc(u.correo)}<br>Sucursal: ${esc(sucNom(u.sucursal))} · Acceso: ${u.todasSucursales ? 'todas las sucursales' : 'solo su sucursal'}</p>
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><h3>Mi sesión</h3><p>${esc(u.nombre)} · <b>${esc(u.rolNombre || u.rol)}</b> · ${esc(u.correo)}<br>Sucursal: ${esc(sucNom(u.sucursal))} · Acceso: ${u.todasSucursales ? 'todas las sucursales' : 'solo su sucursal'}</p>
       <p class="muted">Datos guardados en este dispositivo: ${(D().productos || []).length} productos, ${(D().clientes || []).length} clientes, ${(D().stock || []).length} lotes. Última actualización: ${D().servidor ? new Date(D().servidor).toLocaleString('es-MX') : '—'}</p>
       <div class="fila"><button class="btn fijo" onclick="App.recargar()">⟳ Recargar datos del servidor</button>${bioSoporta() ? (bioCred() ? '<button class="btn fijo" onclick="App.bioDesactivar()">🔐 Quitar Face ID / huella</button>' : '<button class="btn fijo" onclick="App.bioActivar()">🔐 Activar Face ID / huella en este equipo</button>') : ''}<button class="btn fijo" onclick="App.formMiClave()">🔑 Cambiar mi contraseña</button><button class="btn fijo" onclick="App.verNovedades()">✨ Novedades</button>${puede('dueno') ? '<button class="btn fijo" onclick="App.formRestablecerClave()">🔑 Contraseña de otro usuario</button>' : ''}${puede('seguimiento') ? '<button class="btn fijo" onclick="App.formPlantillas()">📲 Mensajes de WhatsApp</button>' : ''}${puede('ventas') || puede('dueno') ? '<button class="btn fijo" onclick="App.formCumple()">🎂 Regalo de cumpleaños</button>' : ''}<button class="btn fijo" onclick="App.salir()">Cerrar sesión</button></div></div>
       ${puede('dueno') ? '<div class="tarjeta"><h3>🛟 Respaldos automáticos</h3><div id="cfResp"><span class="muted">Revisando…</span></div></div>' : ''}
@@ -17843,9 +17844,9 @@ const App = (() => {
     if (puede('configuracion')) {
       try { const f = await pedir('folios', {}, true);
         f.sort((a, b) => (a.suc + a.tipo).localeCompare(b.suc + b.tipo));
-        $('#cfFol').innerHTML = tabla([{ t: 'Sucursal', h: x => esc(sucNom(x.suc)) }, { t: 'Documento', k: 'tipo' },
+        ($('#cfFol') || {}).innerHTML = tabla([{ t: 'Sucursal', h: x => esc(sucNom(x.suc)) }, { t: 'Documento', k: 'tipo' },
           { t: 'Último', h: x => `<input type="number" style="width:110px" value="${x.ultimo}" onchange="App.guardarFolio('${esc(x.suc)}','${esc(x.tipo)}',this.value)">` }], f);
-      } catch (e) { $('#cfFol').innerHTML = '<div class="vacio">Requiere conexión</div>'; }
+      } catch (e) { ($('#cfFol') || {}).innerHTML = '<div class="vacio">Requiere conexión</div>'; }
     }
   };
   async function verEquipo() {
@@ -17865,7 +17866,7 @@ const App = (() => {
       const r = await pedir('revisarSaldos', { aplicar: aplicar }), oc = r.compras || [];
       if (aplicar) { toast('✔ ' + r.corregidas + ' notas y ' + (r.corregidasOC || 0) + ' órdenes corregidas'); return revisarSaldos(false); }
       const n = r.diferencias.length + oc.length;
-      $('#cfSaldos').innerHTML = !n ? '<div class="vacio">Todas las notas y órdenes coinciden con sus cobros y pagos ✔</div>' :
+      ($('#cfSaldos') || {}).innerHTML = !n ? '<div class="vacio">Todas las notas y órdenes coinciden con sus cobros y pagos ✔</div>' :
         (r.diferencias.length ? `<p><b>${r.diferencias.length}</b> notas de venta no coinciden:</p>` + tabla([{ t: 'Nota', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Cliente', k: 'cliente' }, { t: 'Estatus', h: x => etqEstatus(x.estatus) },
           { t: 'Total', num: 1, h: x => $$(x.total) }, { t: 'Pagado en la nota', num: 1, h: x => $$(x.cobradoHoja) }, { t: 'Pagado real (Cobranza)', num: 1, h: x => `<b>${$$(x.cobradoReal)}</b>` },
           { t: 'Saldo en la nota', num: 1, h: x => $$(x.saldoHoja) }, { t: 'Saldo real', num: 1, h: x => `<b>${$$(x.saldoReal)}</b>` }], r.diferencias) : '') +
@@ -17881,7 +17882,7 @@ const App = (() => {
   }
   function pintarGrupos() {
     const g = S.grupos;
-    $('#cfGrupos').innerHTML = `<div class="tabla-cont"><table><thead><tr><th>Tipo</th><th>Emisor contiene / Categoría</th><th>Grupo</th><th>Depreciación % anual</th><th title="Pagos que cubren varios meses (seguro anual): se reparten en partes iguales">Repartir en meses</th><th>Nota</th><th></th></tr></thead><tbody>
+    ($('#cfGrupos') || {}).innerHTML = `<div class="tabla-cont"><table><thead><tr><th>Tipo</th><th>Emisor contiene / Categoría</th><th>Grupo</th><th>Depreciación % anual</th><th title="Pagos que cubren varios meses (seguro anual): se reparten en partes iguales">Repartir en meses</th><th>Nota</th><th></th></tr></thead><tbody>
       ${g.filas.map((f, i) => `<tr data-i="${i}"><td>${g.catalogo ? '<small>Proveedor</small>' : `<select data-f="tipo">${opts([['Emisor', 'Emisor'], ['Categoria', 'Categoría']], f.tipo)}</select>`}</td>
         <td><input data-f="valor" value="${esc(f.valor)}"></td><td><select data-f="grupo">${opts(g.grupos.map(x => [x, x]), f.grupo)}</select></td>
         <td>${f.grupo === 'Inversión' ? `<input type="number" data-f="tasa" style="width:80px" placeholder="auto" value="${f.tasa === '' || f.tasa === undefined ? '' : f.tasa}">` : '<small class="muted">—</small>'}</td>
@@ -17906,7 +17907,7 @@ const App = (() => {
       const grupos = [['Renglones de compra', r.comprasRenglones], ['Renglones de venta', r.ventasRenglones], ['Renglones de traspaso', r.traspasosRenglones],
         ['Órdenes por marcar como recibidas', r.ordenesPorMarcarRecibidas], ['Notas por marcar como entregadas', r.notasPorMarcarEntregadas]];
       const total = grupos.reduce((t, g) => t + g[1].length, 0);
-      $('#cfReg').innerHTML = !total ? '<div class="vacio">Todo en orden ✔</div>' :
+      ($('#cfReg') || {}).innerHTML = !total ? '<div class="vacio">Todo en orden ✔</div>' :
         grupos.filter(g => g[1].length).map(g => `<p><b>${g[0]} (${g[1].length})</b><br><small class="muted">${g[1].slice(0, 40).map(esc).join(' · ')}${g[1].length > 40 ? ' …' : ''}</small></p>`).join('') +
         `<div class="acciones"><button class="btn primario" onclick="App.repararRegistros(true)">Corregir ${total}</button></div>`;
     } catch (e) {}
@@ -18095,7 +18096,7 @@ const App = (() => {
     if (f.tab === 'nueva') return rclNueva(barra);
     if (f.tab === 'ver') return rclVer(barra);
     const cli = f.tab === 'Cliente';
-    $('#vista').innerHTML = barra + `<div class="tarjeta no-imprimir"><div class="fila">
+    ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta no-imprimir"><div class="fila">
       <label>Desde<input type="date" id="rcDesde" value="${f.desde}"></label><label>Hasta<input type="date" id="rcHasta" value="${f.hasta}"></label>
       <label>Estado<select id="rcEst">${opts([['vivas', 'Pendientes (sin cerrar)']].concat(['Abierta', 'En revisión', 'Procede', 'Procede parcial', 'No procede', 'Cerrada', 'Cancelada'].map(x => [x, x])), f.estado, 'Todas')}</select></label>
       ${U().todasSucursales ? `<label>Sucursal<select id="rcSuc">${optsSuc(f.sucursal || '', false, 'Todas')}</select></label>` : ''}
@@ -18114,7 +18115,7 @@ const App = (() => {
     const f = S.rcl;
     if ($('#rcDesde')) Object.assign(f, marcarHoy({ desde: $('#rcDesde').value, hasta: $('#rcHasta').value, estado: $('#rcEst').value, texto: $('#rcTxt').value.trim(), sucursal: $('#rcSuc') ? $('#rcSuc').value : f.sucursal }));
     let r; try { r = await pedir('listarReclamaciones', { tipo: f.lista, desde: f.desde, hasta: f.hasta, estado: f.estado, texto: f.texto, sucursal: f.sucursal }, true); }
-    catch (e) { if ($('#rcLista')) $('#rcLista').innerHTML = `<div class="vacio">${rclErr(e)}</div>`; return; }
+    catch (e) { if ($('#rcLista')) ($('#rcLista') || {}).innerHTML = `<div class="vacio">${rclErr(e)}</div>`; return; }
     S.rclCat = r.cat; S.rclPer = r.per; S.rclLista = r.lista;
     const el = $('#rcLista'); if (!el) return;
     const k = r.kpi || {}, ver = k.reclamado !== null && k.reclamado !== undefined, cli = f.lista === 'Cliente';
@@ -18144,14 +18145,14 @@ const App = (() => {
   function rclNueva(barra) {
     const N = S.rclN = S.rclN || { tipo: S.rcl.lista === 'Proveedor' && puede('compras') ? 'Proveedor' : 'Cliente' };
     if (!N.prep && (N.idDoc || N.idOrigen)) {
-      $('#vista').innerHTML = barra + '<div class="vacio">Cargando…</div>';
+      ($('#vista') || {}).innerHTML = barra + '<div class="vacio">Cargando…</div>';
       pedir('prepararRecl', N.idOrigen ? { tipo: 'Proveedor', idOrigen: N.idOrigen } : N.tipo === 'Cliente' ? { tipo: 'Cliente', idVenta: N.idDoc } : { tipo: 'Proveedor', idOC: N.idDoc })
-        .then(p => { N.prep = p; N.idDoc = ''; V.reclamaciones(); }).catch(e => { N.idDoc = ''; N.idOrigen = ''; $('#vista').innerHTML = barra + `<div class="vacio">${rclErr(e)}</div>`; });
+        .then(p => { N.prep = p; N.idDoc = ''; V.reclamaciones(); }).catch(e => { N.idDoc = ''; N.idOrigen = ''; ($('#vista') || {}).innerHTML = barra + `<div class="vacio">${rclErr(e)}</div>`; });
       return;
     }
     if (!N.prep) {
       const cli = N.tipo === 'Cliente';
-      $('#vista').innerHTML = barra + `<div class="tarjeta"><h3 style="margin-top:0">📣 Nueva reclamación</h3>
+      ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta"><h3 style="margin-top:0">📣 Nueva reclamación</h3>
         ${puede('compras') ? `<div class="pestanas" style="margin-bottom:10px"><button class="${cli ? 'activo' : ''}" onclick="App.rclNTipo('Cliente')">👥 Me reclama un cliente</button><button class="${!cli ? 'activo' : ''}" onclick="App.rclNTipo('Proveedor')">🏭 Reclamo a un proveedor</button></div>` : ''}
         <div class="fila"><label style="flex:3 1 260px">${cli ? 'Busca la nota de venta (folio, cliente, RFC o guía)' : 'Busca la orden de compra (folio, proveedor, RFC o factura)'}<input id="rnBus" placeholder="${cli ? 'Ej. 0625 o RANCHO EL SOL' : 'Ej. O/C 0012 o EQUIVET'}"></label>
         <button class="btn primario fijo" onclick="App.rclBuscar()">Buscar</button></div>
@@ -18165,10 +18166,10 @@ const App = (() => {
   function rclNTipo(t) { S.rclN = { tipo: t }; V.reclamaciones(); }
   async function rclBuscar() {
     const N = S.rclN, t = $('#rnBus').value.trim(); if (t.length < 2) return toast('Escribe al menos 2 letras', true);
-    $('#rnRes').innerHTML = '<div class="vacio">Buscando…</div>';
-    let l; try { l = await pedir('buscarOrigenRecl', { tipo: N.tipo, texto: t }); } catch (e) { $('#rnRes').innerHTML = `<div class="vacio">${rclErr(e)}</div>`; return; }
+    ($('#rnRes') || {}).innerHTML = '<div class="vacio">Buscando…</div>';
+    let l; try { l = await pedir('buscarOrigenRecl', { tipo: N.tipo, texto: t }); } catch (e) { ($('#rnRes') || {}).innerHTML = `<div class="vacio">${rclErr(e)}</div>`; return; }
     S.rclRes = l;
-    $('#rnRes').innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: N.tipo === 'Cliente' ? 'Nota' : 'Orden', h: x => `<b>${esc(x.folio)}</b>` }, { t: N.tipo === 'Cliente' ? 'Cliente' : 'Proveedor', h: x => esc(x.nombre) },
+    ($('#rnRes') || {}).innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: N.tipo === 'Cliente' ? 'Nota' : 'Orden', h: x => `<b>${esc(x.folio)}</b>` }, { t: N.tipo === 'Cliente' ? 'Cliente' : 'Proveedor', h: x => esc(x.nombre) },
       { t: N.tipo === 'Cliente' ? 'Estatus' : 'Factura', cls: 'ocultar-movil', h: x => esc(N.tipo === 'Cliente' ? x.estatus : x.factura) }].concat(l.some(x => x.total !== null && x.total !== undefined) ? [{ t: 'Total', num: 1, h: x => $$(x.total) }] : [])
       .concat(U().todasSucursales ? [{ t: 'Sucursal', cls: 'ocultar-movil', h: x => esc(sucNom(x.suc)) }] : []), l, { clic: 'App.rclElegir', vacio: 'No encontré documentos con ese texto' });
   }
@@ -18187,13 +18188,13 @@ const App = (() => {
     const t = $('#rnBus').value.trim(); if (t.length < 2) return;
     let l; try { l = await pedir('buscarOrigenRecl', { tipo: 'Proveedor', texto: t }); } catch (e) { return; }
     S.rclRes = l;
-    $('#rnRes').innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Orden', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Proveedor', h: x => esc(x.nombre) }, { t: 'Factura', h: x => esc(x.factura) }], l, { clic: 'App.rclElegir', vacio: 'Sin órdenes' });
+    ($('#rnRes') || {}).innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Orden', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Proveedor', h: x => esc(x.nombre) }, { t: 'Factura', h: x => esc(x.factura) }], l, { clic: 'App.rclElegir', vacio: 'Sin órdenes' });
   }
   function rclForm(barra) {
     const N = S.rclN, P = N.prep, cli = P.tipo === 'Cliente', ver = P.lineas.some(l => l.precio !== null && l.precio !== undefined), mot = (P.cat || {}).motivos || [];
     const paga = (P.cat || {}).paga || ['Nosotros', 'Cliente', 'Proveedor'];
     const desdeOrigen = !!P.origen;
-    $('#vista').innerHTML = barra + `<div class="tarjeta"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div>
+    ($('#vista') || {}).innerHTML = barra + `<div class="tarjeta"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div>
         <h3 style="margin:0">📣 ${cli ? 'Reclamación de cliente' : 'Reclamación a proveedor'}</h3>
         <p class="muted" style="margin:4px 0 0">${cli ? `Nota <b>${esc(P.nota)}</b> · ${esc(P.cliente || '')}${P.factura ? ' · Factura ' + esc(P.factura) : ''}${P.envio && P.envio.guia ? ' · se envió por ' + esc(P.envio.nombre || '') + ' guía ' + esc(P.envio.guia) : ''}`
           : `${P.orden ? 'Orden <b>' + esc(P.orden) + '</b> · ' + esc(P.proveedor || '') + (P.facturaProv ? ' · Factura ' + esc(P.facturaProv) : '') : '<span class="error">Sin orden de compra: elígela</span>'} <button class="btn chico" onclick="App.rclElegirOC()">${P.orden ? 'Cambiar' : 'Elegir'} orden</button>`}
@@ -18243,8 +18244,8 @@ const App = (() => {
 
   /* ---- detalle ---- */
   async function rclVer(barra) {
-    $('#vista').innerHTML = barra + '<div id="rcVer"><div class="vacio">Cargando…</div></div>';
-    let d; try { d = await pedir('detalleReclamacion', { id: S.rcl.verId }); } catch (e) { if ($('#rcVer')) $('#rcVer').innerHTML = `<div class="vacio">${rclErr(e)}</div>`; return; }
+    ($('#vista') || {}).innerHTML = barra + '<div id="rcVer"><div class="vacio">Cargando…</div></div>';
+    let d; try { d = await pedir('detalleReclamacion', { id: S.rcl.verId }); } catch (e) { if ($('#rcVer')) ($('#rcVer') || {}).innerHTML = `<div class="vacio">${rclErr(e)}</div>`; return; }
     S.rclD = d; const t = document.querySelector('.pestanas button.activo'); if (t) t.textContent = '📣 ' + d.folio;
     pintarRcl();
   }
@@ -18441,7 +18442,7 @@ const App = (() => {
     const f = S.fCrm = S.fCrm || { tab: 'embudo', texto: '', vend: '', ver: 'abiertos' };
     if (tab) f.tab = tab;
     const t = (id, n) => `<button class="${f.tab === id ? 'activo' : ''}" onclick="App.crmTab('${id}')">${n}</button>`;
-    $('#vista').innerHTML = `<div class="pestanas">${t('embudo', '🧲 Embudo')}${t('lista', '📋 Prospectos')}${t('origen', '📈 Origen de clientes')}${t('nomanejo', '🔄 Lo que nos piden')}</div><div id="crmCont"><div class="vacio">Cargando…</div></div>`;
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${t('embudo', '🧲 Embudo')}${t('lista', '📋 Prospectos')}${t('origen', '📈 Origen de clientes')}${t('nomanejo', '🔄 Lo que nos piden')}</div><div id="crmCont"><div class="vacio">Cargando…</div></div>`;
     if (f.tab === 'origen') return crmOrigen();
     if (f.tab === 'nomanejo') return crmNoManejo();
     crmCargar();
@@ -18478,7 +18479,7 @@ const App = (() => {
     const f = S.fCrm;
     if (forzar || !S.crm || Date.now() - S.crm._t > 120000) {
       try { S.crm = await pedir('listarProspectos', {}, true); S.crm._t = Date.now(); }
-      catch (e) { if ($('#crmCont')) $('#crmCont').innerHTML = `<div class="vacio">${e.red ? 'Los prospectos requieren conexión la primera vez.' : /desconocida/i.test(e.message || '') ? '🎯 Prospectos se activa en cuanto se publique la actualización del servidor (167).' : esc(e.message)}</div>`; return; }
+      catch (e) { if ($('#crmCont')) ($('#crmCont') || {}).innerHTML = `<div class="vacio">${e.red ? 'Los prospectos requieren conexión la primera vez.' : /desconocida/i.test(e.message || '') ? '🎯 Prospectos se activa en cuanto se publique la actualización del servidor (167).' : esc(e.message)}</div>`; return; }
     }
     f.tab === 'lista' ? crmLista() : crmEmbudo();
   }
@@ -18639,9 +18640,9 @@ const App = (() => {
       const b64 = await new Promise((ok, mal) => { const r = new FileReader(); r.onerror = mal; r.onload = () => ok(String(r.result)); r.readAsDataURL(f); });
       S.intArch.push({ nombre: f.name, b64: b64 });
     }
-    $('#inArchL').innerHTML = S.intArch.map((a, i) => `<span class="ichip">📎 ${esc(a.nombre)} <a href="javascript:void(0)" onclick="App.intQuitarArch(${i})">✕</a></span>`).join('');
+    ($('#inArchL') || {}).innerHTML = S.intArch.map((a, i) => `<span class="ichip">📎 ${esc(a.nombre)} <a href="javascript:void(0)" onclick="App.intQuitarArch(${i})">✕</a></span>`).join('');
   }
-  function intQuitarArch(i) { S.intArch.splice(i, 1); $('#inArchL').innerHTML = S.intArch.map((a, k) => `<span class="ichip">📎 ${esc(a.nombre)} <a href="javascript:void(0)" onclick="App.intQuitarArch(${k})">✕</a></span>`).join(''); }
+  function intQuitarArch(i) { S.intArch.splice(i, 1); ($('#inArchL') || {}).innerHTML = S.intArch.map((a, k) => `<span class="ichip">📎 ${esc(a.nombre)} <a href="javascript:void(0)" onclick="App.intQuitarArch(${k})">✕</a></span>`).join(''); }
   async function guardarInteraccion() {
     const o = S.intDe || {}, p = { idNuevo: uid(), idCliente: o.idCliente || '', idProspecto: o.idProspecto || '', tipo: $('#inTipo').value, resumen: $('#inRes').value.trim(), proximo: $('#inProx').value.trim(), fechaProx: $('#inFec').value, fecha: $('#inCuando').value };
     const sust = p.tipo === CRM_SUST;
@@ -18666,7 +18667,7 @@ const App = (() => {
   }
   async function crmOrigenCargar() {
     const f = S.fOrig; if ($('#orDesde')) Object.assign(f, marcarHoy({ desde: $('#orDesde').value, hasta: $('#orHasta').value }));
-    let r; try { r = await pedir('reporteOrigen', { desde: f.desde, hasta: f.hasta }, true); } catch (e) { if ($('#orRes')) $('#orRes').innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
+    let r; try { r = await pedir('reporteOrigen', { desde: f.desde, hasta: f.hasta }, true); } catch (e) { if ($('#orRes')) ($('#orRes') || {}).innerHTML = `<div class="vacio">${e.red ? 'Requiere conexión.' : esc(e.message)}</div>`; return; }
     const el = $('#orRes'); if (!el) return;
     const tv = r.lista.reduce((t, x) => t + (x.ventas || 0), 0);
     el.innerHTML = `<div class="rejilla-2"><div class="tarjeta"><h3>💰 ${r.verImp ? 'Ventas' : 'Clientes que compraron'} por origen</h3><div class="grafica" style="height:${Math.max(240, r.lista.length * 30 + 40)}px"><canvas id="orG1"></canvas></div></div>
