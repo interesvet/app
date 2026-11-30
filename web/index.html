@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <title>Interés Veterinario® | Productos veterinarios para ganadería y mascotas en Chiapas y Campeche</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Distribuidora de productos veterinarios: antibióticos, desparasitantes, vitaminas, sales minerales y más para bovinos, ovinos, porcinos, equinos, perros y gatos. Atendemos farmacias veterinarias, ranchos y técnicos en Chiapas y Campeche. Arma tu cotización y envíala por WhatsApp.">
+  <meta name="theme-color" content="#0b1f44">
+  <link rel="canonical" href="https://interesveterinario.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Interés Veterinario® · Productos veterinarios con asesoría">
+  <meta property="og:description" content="Ganadería y mascotas. Arma tu lista de productos y recibe tu cotización por WhatsApp.">
+  <meta property="og:image" content="https://interesveterinario.com/og.jpg">
+  <meta property="og:locale" content="es_MX">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Store","name":"Interés Veterinario","url":"https://interesveterinario.com","image":"https://interesveterinario.com/og.jpg","telephone":"+52 967 125 9693",
+   "address":{"@type":"PostalAddress","streetAddress":"Av. Palmeras 7206, Fracc. Jardines del Grijalva","postalCode":"29165","addressLocality":"Chiapa de Corzo","addressRegion":"Chiapas","addressCountry":"MX"},
+   "areaServed":["Chiapas","Campeche"],"description":"Distribuidora de productos veterinarios para ganadería y mascotas."}
+  </script>
+  <style>
+    :root { --navy: #0b1f44; --navy2: #14336e; --azul: #1d5fd1; --verde: #4caf3a; --verde2: #3c9a2c; --verdef: #eaf6e6; --fondo: #f5f7fb; --txt: #17213a; --gris: #5d6779; --borde: #e2e7f0; --r: 16px; --sombra: 0 10px 30px rgba(11,31,68,.08); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body { margin: 0; font: 16px/1.55 Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--txt); background: #fff; }
+    h1, h2, h3 { font-family: Montserrat, Inter, sans-serif; color: var(--navy); line-height: 1.15; margin: 0; }
+    a { color: var(--azul); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    img { max-width: 100%; display: block; }
+    .cont { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    .oculto { display: none !important; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid transparent; border-radius: 999px; padding: 12px 22px; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; white-space: nowrap; }
+    .btn:active { transform: scale(.98); }
+    .btn.verde { background: var(--verde); color: #fff; box-shadow: 0 8px 20px rgba(76,175,58,.3); } .btn.verde:hover { background: var(--verde2); }
+    .btn.navy { background: var(--navy); color: #fff; } .btn.navy:hover { background: var(--navy2); }
+    .btn.borde { border-color: var(--navy); color: var(--navy); background: #fff; } .btn.borde:hover { background: var(--navy); color: #fff; }
+    .btn.chico { padding: 8px 14px; font-size: 14px; }
+    .btn:disabled { opacity: .6; cursor: default; }
+
+    /* encabezado */
+    header.top { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--borde); }
+    header.top .cont { display: flex; align-items: center; gap: 18px; height: 64px; }
+    header.top .marca img { height: 44px; width: auto; }
+    header.top nav { display: flex; gap: 4px; margin-left: auto; }
+    header.top nav a { text-decoration: none; color: var(--navy); font-weight: 600; font-size: 15px; padding: 8px 12px; border-radius: 10px; }
+    header.top nav a:hover { background: var(--fondo); }
+    header.top .portal { margin-left: 6px; }
+    .menuBtn { display: none; margin-left: auto; border: 0; background: var(--fondo); width: 42px; height: 42px; border-radius: 12px; font-size: 20px; cursor: pointer; }
+    @media (max-width: 900px) {
+      header.top nav { position: fixed; top: 64px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 10px 16px 18px; border-bottom: 1px solid var(--borde); box-shadow: var(--sombra); display: none; }
+      header.top nav.abierto { display: flex; }
+      header.top nav a { padding: 12px; }
+      .menuBtn { display: block; }
+      header.top .portal { display: none; }
+    }
+
+    /* portada */
+    .hero { position: relative; overflow: hidden; background: radial-gradient(1200px 500px at 80% -10%, #dfe9ff 0%, rgba(223,233,255,0) 60%), linear-gradient(180deg, #f7faff 0%, #fff 100%); padding: 56px 0 64px; }
+    .hero::before, .hero::after { content: ''; position: absolute; border-radius: 40px; transform: rotate(-28deg); pointer-events: none; }
+    .hero::before { width: 520px; height: 70px; right: -140px; bottom: 60px; background: linear-gradient(90deg, rgba(76,175,58,0), rgba(76,175,58,.35)); }
+    .hero::after { width: 420px; height: 46px; left: -160px; top: 120px; background: linear-gradient(90deg, rgba(29,95,209,.22), rgba(29,95,209,0)); }
+    .hero .cont { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; position: relative; z-index: 1; }
+    .hero .sello { display: inline-flex; align-items: center; gap: 8px; background: var(--verdef); color: var(--verde2); font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; margin-bottom: 16px; }
+    .hero h1 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 900; letter-spacing: -.5px; }
+    .hero h1 span { color: var(--azul); }
+    .hero p.lead { font-size: 18px; color: var(--gris); margin: 16px 0 26px; max-width: 560px; }
+    .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero .logoG { width: 100%; max-width: 520px; margin: 0 auto; filter: drop-shadow(0 20px 40px rgba(11,31,68,.18)); }
+    .cifras { display: flex; gap: 26px; margin-top: 30px; flex-wrap: wrap; }
+    .cifras div b { display: block; font: 800 28px/1 Montserrat, sans-serif; color: var(--navy); }
+    .cifras div small { color: var(--gris); font-size: 13px; }
+    @media (max-width: 860px) { .hero { padding: 28px 0 44px; } .hero .cont { grid-template-columns: 1fr; gap: 10px; } .hero .logoG { max-width: 210px; order: -1; margin-bottom: 6px; } .cifras { gap: 20px; } }
+
+    section.bloque { padding: 72px 0; }
+    section.gris { background: var(--fondo); }
+    .tit { text-align: center; max-width: 720px; margin: 0 auto 36px; }
+    .tit small { display: block; color: var(--verde2); font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; font-size: 13px; margin-bottom: 8px; }
+    .tit h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
+    .tit p { color: var(--gris); margin: 12px 0 0; font-size: 17px; }
+
+    /* para quién */
+    .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: var(--r); padding: 26px; box-shadow: var(--sombra); }
+    .tarjeta .ico { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; background: var(--fondo); margin-bottom: 14px; }
+    .tarjeta h3 { font-size: 20px; margin-bottom: 8px; }
+    .tarjeta ul { margin: 10px 0 0; padding: 0; list-style: none; color: var(--gris); }
+    .tarjeta li { padding: 5px 0 5px 26px; position: relative; }
+    .tarjeta li::before { content: '✔'; position: absolute; left: 0; color: var(--verde); font-weight: 700; }
+    @media (max-width: 860px) { .tres { grid-template-columns: 1fr; } }
+
+    /* pasos */
+    .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: p; }
+    .paso { position: relative; padding: 24px 20px 20px; background: #fff; border-radius: var(--r); border: 1px solid var(--borde); }
+    .paso::before { counter-increment: p; content: counter(p); position: absolute; top: -16px; left: 20px; width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; font: 800 16px/34px Montserrat, sans-serif; text-align: center; }
+    .paso b { display: block; color: var(--navy); margin: 6px 0 4px; font-size: 17px; }
+    .paso span { color: var(--gris); font-size: 15px; }
+    @media (max-width: 860px) { .pasos { grid-template-columns: 1fr 1fr; row-gap: 30px; } }
+    @media (max-width: 520px) { .pasos { grid-template-columns: 1fr; } }
+
+    /* catálogo */
+    .filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filtros input, .filtros select { border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; background: #fff; outline: none; }
+    .filtros input { flex: 1 1 280px; }
+    .filtros select { flex: 0 1 220px; }
+    .filtros input:focus, .filtros select:focus, .campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(29,95,209,.12); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .chip { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--navy); }
+    .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .prod { background: #fff; border: 1px solid var(--borde); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .15s, transform .15s; }
+    .prod:hover { box-shadow: var(--sombra); transform: translateY(-2px); }
+    .prod .foto { aspect-ratio: 1 / 1; background: #f3f5f9 center/contain no-repeat; display: flex; align-items: center; justify-content: center; font-size: 42px; cursor: pointer; border-bottom: 1px solid var(--borde); }
+    .prod .info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .prod .info b { font-size: 15px; line-height: 1.3; cursor: pointer; color: var(--navy); }
+    .prod .info small { color: var(--gris); font-size: 13px; }
+    .prod .acc { margin-top: auto; padding-top: 10px; display: flex; gap: 8px; align-items: center; }
+    .cant { display: flex; align-items: center; border: 2px solid var(--verde); border-radius: 999px; overflow: hidden; }
+    .cant button { border: 0; background: var(--verdef); width: 36px; height: 36px; font-size: 18px; font-weight: 800; color: var(--verde2); cursor: pointer; }
+    .cant input { width: 44px; border: 0; text-align: center; font-weight: 800; padding: 6px 0; outline: none; }
+    .prod .acc .btn { flex: 1; }
+    .mas { text-align: center; margin-top: 22px; }
+    .vacio { text-align: center; color: var(--gris); padding: 30px; grid-column: 1 / -1; }
+    .esq { aspect-ratio: 3 / 4; border-radius: var(--r); background: linear-gradient(90deg, #eef1f6 25%, #f7f8fb 50%, #eef1f6 75%); background-size: 200% 100%; animation: brillo 1.2s infinite; }
+    @keyframes brillo { to { background-position: -200% 0; } }
+    .labs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 30px; }
+    .labs span { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 16px; font-weight: 700; color: var(--navy); }
+
+    /* sucursales */
+    .sucs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .suc h3 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
+    .suc .etq { font: 700 11px/1 Inter, sans-serif; background: var(--verdef); color: var(--verde2); padding: 4px 8px; border-radius: 999px; }
+    .suc p { color: var(--gris); margin: 8px 0 14px; }
+    .suc .acc { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* cliente */
+    .alta { display: grid; grid-template-columns: .9fr 1.1fr; gap: 36px; align-items: start; }
+    .alta .lado h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 800; margin-bottom: 12px; }
+    .alta .lado p { color: var(--gris); }
+    .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .campo { display: flex; flex-direction: column; gap: 4px; }
+    .campo.ancho { grid-column: 1 / -1; }
+    .campo label { font-size: 13px; font-weight: 700; color: var(--gris); }
+    .campo input, .campo select, .campo textarea { border: 1px solid var(--borde); border-radius: 12px; padding: 11px 13px; background: #fff; outline: none; width: 100%; }
+    .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .priv { font-size: 13px; color: var(--gris); display: flex; gap: 8px; align-items: flex-start; }
+    .priv input { margin-top: 3px; } .campo.priv { flex-direction: row; }
+    @media (max-width: 860px) { .alta { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .campos { grid-template-columns: 1fr; } }
+
+    .portalB { background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%); color: #fff; border-radius: 22px; padding: 34px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .portalB h3 { color: #fff; font-size: 24px; margin-bottom: 6px; }
+    .portalB p { margin: 0; opacity: .85; }
+
+    footer { background: var(--navy); color: rgba(255,255,255,.8); padding: 40px 0 calc(28px + env(safe-area-inset-bottom)); font-size: 14px; }
+    footer .cont { display: flex; gap: 24px; justify-content: space-between; flex-wrap: wrap; align-items: center; }
+    footer a { color: #fff; }
+    footer img { height: 48px; background: #fff; border-radius: 12px; padding: 4px 8px; }
+
+    /* cotización flotante */
+    .flot { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 10px; background: var(--verde); color: #fff; border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 800; box-shadow: 0 12px 30px rgba(76,175,58,.45); cursor: pointer; }
+    .flot .n { background: #fff; color: var(--verde2); min-width: 26px; height: 26px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; padding: 0 6px; }
+    .velo { position: fixed; inset: 0; z-index: 60; background: rgba(11,31,68,.55); display: flex; justify-content: flex-end; }
+    .velo.centro { justify-content: center; align-items: center; padding: 16px; }
+    .panel { background: #fff; width: 100%; max-width: 480px; height: 100%; overflow: auto; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); animation: entra .2s ease-out; }
+    .velo.centro .panel { height: auto; max-height: 92vh; border-radius: 20px; max-width: 620px; }
+    @keyframes entra { from { transform: translateX(30px); opacity: 0; } }
+    .panel h3 { font-size: 22px; margin-bottom: 4px; padding-right: 40px; }
+    .cerrar { float: right; border: 0; background: var(--fondo); width: 38px; height: 38px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+    .linea { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+    .linea .nom { flex: 1; font-size: 14px; font-weight: 600; color: var(--navy); }
+    .linea .quitar { border: 0; background: none; color: #b3261e; font-size: 18px; cursor: pointer; }
+    .nota { background: var(--verdef); color: #22561a; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin: 12px 0; }
+    .ficha .fotoG { width: 100%; max-height: 300px; object-fit: contain; background: #f6f7fa; border-radius: 14px; margin: 12px 0; }
+    .ficha .sec { margin-top: 12px; } .ficha .sec b { display: block; color: var(--navy); font-size: 13px; letter-spacing: .4px; text-transform: uppercase; }
+    .ficha .sec div { white-space: pre-line; font-size: 15px; color: #333; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 70; background: var(--navy); color: #fff; padding: 11px 18px; border-radius: 12px; box-shadow: var(--sombra); font-weight: 600; max-width: 92vw; }
+    .toast.mal { background: #b3261e; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="cont">
+      <a class="marca" href="#inicio" aria-label="Interés Veterinario, inicio"><img src="logo.png" alt="Interés Veterinario" width="62" height="44"></a>
+      <button class="menuBtn" id="menuBtn" aria-label="Menú">☰</button>
+      <nav id="menu">
+        <a href="#nosotros">Para quién</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#sucursales">Sucursales</a>
+        <a href="#cliente">Quiero ser cliente</a>
+        <a href="https://app.interesveterinario.com/portal/">Portal de clientes</a>
+      </nav>
+      <a class="btn navy chico portal" href="#catalogo">🛒 Cotizar</a>
+    </div>
+  </header>
+
+  <section class="hero" id="inicio">
+    <div class="cont">
+      <div>
+        <span class="sello">🐄 Ganadería · 🐶 Mascotas · 💊 Farmacias</span>
+        <h1>Productos veterinarios con <span>asesoría de verdad</span></h1>
+        <p class="lead">Surtimos a farmacias veterinarias, ranchos y técnicos con los laboratorios que conoces. Arma tu lista, mándala por WhatsApp a tu sucursal y recibe tu cotización con el precio que te corresponde.</p>
+        <div class="ctas"><a class="btn verde" href="#catalogo">Ver catálogo y cotizar</a><a class="btn borde" href="#cliente">Quiero ser cliente</a></div>
+        <div class="cifras"><div><b id="nProd">400+</b><small>productos</small></div><div><b id="nLab">8</b><small>laboratorios</small></div><div><b id="nSuc">3</b><small>sucursales</small></div></div>
+      </div>
+      <img class="logoG" src="logo.webp" alt="Interés Veterinario: caballo, vaca, borrego, chivo, cerdo, perro, gato y gallina" width="800" height="530">
+    </div>
+  </section>
+
+  <section class="bloque" id="nosotros">
+    <div class="cont">
+      <div class="tit"><small>Para quién trabajamos</small><h2>Un proveedor que entiende tu negocio</h2><p>Cada cliente tiene su lista de precios según su perfil y su volumen. Tu asesor te acompaña desde la cotización hasta la entrega.</p></div>
+      <div class="tres">
+        <div class="tarjeta"><div class="ico">💊</div><h3>Farmacias veterinarias</h3><p>Surte tu mostrador con un solo proveedor.</p><ul><li>Precio de distribuidor según tu volumen</li><li>Crédito para clientes recurrentes</li><li>Facturación y estado de cuenta en línea</li></ul></div>
+        <div class="tarjeta"><div class="ico">🐄</div><h3>Ganaderos y ranchos</h3><p>Sanidad, nutrición y reproducción para tu hato.</p><ul><li>Desparasitantes, vitaminas y sales minerales</li><li>Asesoría en calendarios de vacunación</li><li>Entrega en tu zona</li></ul></div>
+        <div class="tarjeta"><div class="ico">🩺</div><h3>Técnicos y MVZ</h3><p>Lo que necesitas para tus servicios en campo y clínica.</p><ul><li>Fichas técnicas, dosis y tiempos de retiro</li><li>Productos para grandes especies y mascotas</li><li>Atención directa por WhatsApp</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque gris">
+    <div class="cont">
+      <div class="tit"><small>Así de fácil</small><h2>Cotiza en 4 pasos</h2></div>
+      <div class="pasos">
+        <div class="paso"><b>Arma tu lista</b><span>Busca en el catálogo y agrega los productos con sus cantidades.</span></div>
+        <div class="paso"><b>Elige tu sucursal</b><span>La que te queda más cerca; tu lista le llega a ella.</span></div>
+        <div class="paso"><b>Envíala por WhatsApp</b><span>Un solo mensaje con toda tu cotización.</span></div>
+        <div class="paso"><b>Recibe tu precio</b><span>Tu asesor te confirma precio, existencia y entrega.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque" id="catalogo">
+    <div class="cont">
+      <div class="tit"><small>Catálogo</small><h2>Encuentra lo que necesitas</h2><p>Los precios dependen de tu perfil de cliente: agrega productos a tu cotización y te respondemos por WhatsApp.</p></div>
+      <div class="filtros">
+        <input id="q" type="search" placeholder="Buscar por nombre, laboratorio o padecimiento…" aria-label="Buscar producto">
+        <select id="fCat" aria-label="Línea"><option value="">Todas las líneas</option></select>
+        <select id="fLab" aria-label="Laboratorio"><option value="">Todos los laboratorios</option></select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="rejilla" id="rejilla"></div>
+      <div class="mas oculto" id="mas"><button class="btn borde" id="bMas">Ver más productos</button></div>
+      <div class="labs" id="labs"></div>
+    </div>
+  </section>
+
+  <section class="bloque gris" id="sucursales">
+    <div class="cont">
+      <div class="tit"><small>Sucursales</small><h2>Estamos cerca de ti</h2><p>Escríbenos o visítanos; tu cotización le llega a la sucursal que elijas.</p></div>
+      <div class="sucs" id="sucs"><div class="esq" style="aspect-ratio:auto;height:180px"></div><div class="esq" style="aspect-ratio:auto;height:180px"></div><div class="esq" style="aspect-ratio:auto;height:180px"></div></div>
+    </div>
+  </section>
+
+  <section class="bloque" id="cliente">
+    <div class="cont alta">
+      <div class="lado">
+        <h2>¿Quieres ser cliente?</h2>
+        <p>Déjanos tus datos y un asesor de tu sucursal te contacta para darte de alta con la lista de precios que te corresponde según tu perfil: farmacia, rancho, técnico o distribuidor.</p>
+        <div class="nota">✔ Sin costo · ✔ Te contactamos por WhatsApp · ✔ Crédito para clientes recurrentes</div>
+      </div>
+      <form class="tarjeta" id="fCliente" novalidate>
+        <div class="campos">
+          <div class="campo"><label for="cNombre">Tu nombre *</label><input id="cNombre" required autocomplete="name"></div>
+          <div class="campo"><label for="cNegocio">Negocio o rancho</label><input id="cNegocio" autocomplete="organization"></div>
+          <div class="campo"><label for="cTipo">Soy…</label><select id="cTipo"><option>Farmacia</option><option>Rancho / productor</option><option>MVZ</option><option>Clínica veterinaria</option><option>Distribuidor</option><option>Persona</option></select></div>
+          <div class="campo"><label for="cTel">WhatsApp (10 dígitos) *</label><input id="cTel" inputmode="tel" autocomplete="tel" required></div>
+          <div class="campo"><label for="cCorreo">Correo</label><input id="cCorreo" type="email" autocomplete="email"></div>
+          <div class="campo"><label for="cLoc">Localidad / municipio</label><input id="cLoc"></div>
+          <div class="campo"><label for="cEdo">Estado</label><select id="cEdo"><option>Chiapas</option><option>Campeche</option><option>Tabasco</option><option>Yucatán</option><option>Quintana Roo</option><option>Veracruz</option><option>Oaxaca</option><option>Otro</option></select></div>
+          <div class="campo"><label for="cSuc">Sucursal</label><select id="cSuc"></select></div>
+          <div class="campo ancho"><label for="cMsg">¿Qué productos usas o qué necesitas?</label><textarea id="cMsg" rows="3"></textarea></div>
+          <div class="trampa" aria-hidden="true"><label>Sitio web<input id="cWeb" tabindex="-1" autocomplete="off"></label></div>
+          <label class="priv campo ancho"><input type="checkbox" id="cPriv"> <span>Acepto que Interés Veterinario use mis datos para contactarme, de acuerdo con el <a href="#" data-aviso>aviso de privacidad</a>.</span></label>
+          <div class="campo ancho"><button class="btn verde" id="bCliente">Enviar mis datos</button></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="bloque" style="padding-top:0">
+    <div class="cont"><div class="portalB"><div><h3>¿Ya eres cliente?</h3><p>Consulta tu saldo, descarga tu estado de cuenta y tus facturas, y haz tus pedidos en el portal de clientes.</p></div><a class="btn verde" href="https://app.interesveterinario.com/portal/">Entrar al portal</a></div></div>
+  </section>
+
+  <footer>
+    <div class="cont">
+      <div style="display:flex;gap:14px;align-items:center"><img src="logo.png" alt="Interés Veterinario"><div><b style="color:#fff">Interés Veterinario®</b><br>Av. Palmeras 7206, Jardines del Grijalva, Chiapa de Corzo, Chis.</div></div>
+      <div><a href="#" data-aviso>Aviso de privacidad</a> · <a href="https://app.interesveterinario.com/portal/">Portal de clientes</a><br>© <span id="anio">2026</span> Interés Veterinario. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <button class="flot oculto" id="flot">🧾 Mi cotización <span class="n" id="flotN">0</span></button>
+
+  <script>
+  (function () {
+    'use strict';
+    var API = window.IV_API || 'https://script.google.com/macros/s/AKfycby_COWhQc48JTGNUSBqSmzM3ODoPCGvRlAx-7bwYuTpMnBU9SNllmDLjNTOfud3ndsR/exec';
+    var LS = 'ivw_cot', S = { cat: [], sucs: [], cot: {}, f: { q: '', cat: '', lab: '', esp: '' }, ver: 24, fotos: {} };
+    var $ = function (s) { return document.querySelector(s); };
+    var esc = function (v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+    var cap = function (s) { s = String(s || '').toLowerCase(); return s.replace(/(^|\s)\S/g, function (m) { return m.toUpperCase(); }); };
+    var nf = function (n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('es-MX'); };
+    var tel = function (t) { t = String(t || '').replace(/\D/g, '').slice(-10); return t.slice(0, 3) + ' ' + t.slice(3, 6) + ' ' + t.slice(6); };
+    try { S.cot = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { S.cot = {}; }
+    var guardar = function () { try { localStorage.setItem(LS, JSON.stringify(S.cot)); } catch (e) {} };
+    var ESPECIES = [['', 'Todas'], ['bovino', '🐄 Bovinos'], ['ovino|caprino|borreg|chivo|cabra', '🐑 Ovinos y caprinos'], ['porcino|cerdo|lechon', '🐖 Porcinos'], ['equino|caballo', '🐎 Equinos'], ['canino|perro|felino|gato', '🐶 Perros y gatos'], ['ave|gallina|pollo', '🐔 Aves']];
+
+    function llamar(accion, p) {
+      return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'web', args: [accion, p || {}] }) })
+        .then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw new Error(r.error || 'Error'); return r.data; })
+        .catch(function (e) { if (/fetch|network|load failed/i.test(String(e.message))) e.message = 'Sin conexión, intenta de nuevo.'; throw e; });
+    }
+    function toast(t, mal) { var el = document.createElement('div'); el.className = 'toast' + (mal ? ' mal' : ''); el.textContent = t; document.body.appendChild(el); setTimeout(function () { el.remove(); }, mal ? 5000 : 2600); }
+    $('#anio').textContent = new Date().getFullYear();
+    $('#menuBtn').onclick = function () { $('#menu').classList.toggle('abierto'); };
+    $('#menu').onclick = function (e) { if (e.target.closest('a')) $('#menu').classList.remove('abierto'); };
+
+    /* ---------- datos ---------- */
+    $('#rejilla').innerHTML = new Array(8).join('<div class="esq"></div>');
+    llamar('datos').then(function (d) {
+      S.cat = d.catalogo.filter(function (p) { return p.cat !== 'SERVICIOS'; }); S.sucs = d.sucursales;
+      var labs = {}, cats = {}; S.cat.forEach(function (p) { if (p.lab) labs[p.lab] = (labs[p.lab] || 0) + 1; if (p.cat) cats[p.cat] = 1; });
+      var labsOrd = Object.keys(labs).filter(function (l) { return labs[l] > 2; }).sort(function (a, b) { return labs[b] - labs[a]; });
+      $('#nProd').textContent = S.cat.length; $('#nLab').textContent = labsOrd.length; $('#nSuc').textContent = S.sucs.length;
+      Object.keys(cats).sort().forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = cap(c); $('#fCat').appendChild(o); });
+      Object.keys(labs).sort().forEach(function (l) { var o = document.createElement('option'); o.value = l; o.textContent = l; $('#fLab').appendChild(o); });
+      $('#labs').innerHTML = labsOrd.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('');
+      pintarSucs(); pintarCat(); pintarFlot();
+      $('#cSuc').innerHTML = S.sucs.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.nombre) + '</option>'; }).join('');
+    }).catch(function (e) { $('#rejilla').innerHTML = '<div class="vacio">No pudimos cargar el catálogo (' + esc(e.message) + '). <button class="btn borde chico" onclick="location.reload()">Reintentar</button></div>'; });
+
+    $('#chips').innerHTML = ESPECIES.map(function (x, i) { return '<button class="chip' + (i === 0 ? ' on' : '') + '" data-e="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
+    $('#chips').onclick = function (e) { var b = e.target.closest('.chip'); if (!b) return; document.querySelectorAll('#chips .chip').forEach(function (c) { c.classList.toggle('on', c === b); }); S.f.esp = b.dataset.e; S.ver = 24; pintarCat(); };
+    $('#q').oninput = function () { S.f.q = this.value; S.ver = 24; pintarCat(); };
+    $('#fCat').onchange = function () { S.f.cat = this.value; S.ver = 24; pintarCat(); };
+    $('#fLab').onchange = function () { S.f.lab = this.value; S.ver = 24; pintarCat(); };
+    $('#bMas').onclick = function () { S.ver += 36; pintarCat(); };
+
+    function filtrados() {
+      var q = norm(S.f.q).split(/\s+/).filter(Boolean), re = S.f.esp ? new RegExp(S.f.esp) : null;
+      return S.cat.filter(function (p) {
+        if (S.f.cat && p.cat !== S.f.cat) return false; if (S.f.lab && p.lab !== S.f.lab) return false;
+        if (re && !re.test(norm(p.esp + ' ' + p.nombre))) return false;
+        var t = norm(p.nombre + ' ' + p.lab + ' ' + p.cat + ' ' + p.esp); return q.every(function (w) { return t.indexOf(w) >= 0; });
+      });
+    }
+    function tarjeta(p) {
+      var q = S.cot[p.id] ? S.cot[p.id].cant : 0;
+      return '<div class="prod" data-id="' + esc(p.id) + '"><div class="foto" data-ficha="1">' + (S.fotos[p.id] ? '' : '💊') + '</div><div class="info"><b data-ficha="1">' + esc(p.nombre) + '</b><small>' + esc([p.lab, cap(p.cat)].filter(Boolean).join(' · ')) + '</small>' +
+        '<div class="acc">' + (q ? '<div class="cant"><button data-d="-1" aria-label="Menos">−</button><input value="' + nf(q) + '" inputmode="decimal" data-q="1" aria-label="Cantidad"><button data-d="1" aria-label="Más">+</button></div>' : '<button class="btn verde chico" data-d="1">+ Cotizar</button>') + '</div></div></div>';
+    }
+    function pintarCat() {
+      var l = filtrados(), el = $('#rejilla');
+      el.innerHTML = l.length ? l.slice(0, S.ver).map(tarjeta).join('') : '<div class="vacio">No encontramos ese producto. Escríbelo en el comentario de tu cotización y te lo conseguimos.</div>';
+      $('#mas').classList.toggle('oculto', l.length <= S.ver);
+      el.querySelectorAll('.prod').forEach(function (r) { pintarFoto(r.dataset.id); obs.observe(r); });
+    }
+    /* fotos: se piden en lotes cuando la tarjeta se ve */
+    var pendFotos = [], tFotos = null;
+    var obs = 'IntersectionObserver' in window ? new IntersectionObserver(function (ents) {
+      ents.forEach(function (e) { if (!e.isIntersecting) return; obs.unobserve(e.target); var id = e.target.dataset.id, p = S.cat.find(function (x) { return x.id === id; });
+        if (p && p.foto && S.fotos[id] === undefined && pendFotos.indexOf(id) < 0) pendFotos.push(id); });
+      clearTimeout(tFotos); tFotos = setTimeout(pedirFotos, 120);
+    }, { rootMargin: '300px' }) : { observe: function () {}, unobserve: function () {} };
+    function pedirFotos() {
+      while (pendFotos.length) {
+        (function (lote) {
+          lote.forEach(function (id) { S.fotos[id] = null; });
+          llamar('fotos', { ids: lote }).then(function (r) { lote.forEach(function (id) { var u = r[id]; S.fotos[id] = u && u.charAt(0) !== '#' ? u : ''; pintarFoto(id); }); }).catch(function () { lote.forEach(function (id) { delete S.fotos[id]; }); });
+        })(pendFotos.splice(0, 30));
+      }
+    }
+    function selId(id) { return '[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'; }
+    function pintarFoto(id) { var u = S.fotos[id]; if (!u) return; document.querySelectorAll(selId(id) + ' .foto').forEach(function (f) { f.style.backgroundImage = 'url("' + u.replace(/"/g, '%22') + '")'; f.textContent = ''; }); }
+
+    /* ---------- cotización ---------- */
+    document.addEventListener('click', function (e) {
+      var av = e.target.closest('[data-aviso]'); if (av) { e.preventDefault(); return aviso(); }
+      var row = e.target.closest('[data-id]'); if (!row) return; var id = row.dataset.id;
+      if (e.target.closest('[data-ficha]')) return ficha(id);
+      var b = e.target.closest('[data-d]'); if (b) { var cur = S.cot[id] ? S.cot[id].cant : 0; poner(id, Math.max(0, cur + Number(b.dataset.d))); }
+      if (e.target.closest('[data-quitar]')) poner(id, 0);
+    });
+    document.addEventListener('change', function (e) { if (!e.target.matches('[data-q]')) return; var row = e.target.closest('[data-id]'); poner(row.dataset.id, Math.max(0, Math.round((parseFloat(String(e.target.value).replace(',', '.')) || 0) * 100) / 100)); });
+    function prodDe(id) { return S.cat.find(function (p) { return p.id === id; }) || { id: id, nombre: (S.cot[id] || {}).nombre || id }; }
+    function poner(id, n) {
+      var antes = !!S.cot[id];
+      if (n > 0) S.cot[id] = { cant: n, nombre: prodDe(id).nombre }; else delete S.cot[id];
+      guardar();
+      document.querySelectorAll('.prod' + selId(id)).forEach(function (r) { var t = document.createElement('div'); t.innerHTML = tarjeta(prodDe(id)); r.replaceWith(t.firstChild); pintarFoto(id); });
+      if ($('#lCot')) pintarCot();
+      pintarFlot(); if (!antes && n > 0) toast('Agregado a tu cotización');
+    }
+    function pintarFlot() { var n = Object.keys(S.cot).length; $('#flot').classList.toggle('oculto', !n); $('#flotN').textContent = n; }
+    $('#flot').onclick = function () { abrirCot(); };
+    function panel(html, centro) { cerrar(); var v = document.createElement('div'); v.className = 'velo' + (centro ? ' centro' : ''); v.id = 'velo'; v.innerHTML = '<div class="panel">' + html + '</div>'; v.onclick = function (e) { if (e.target === v || e.target.closest('[data-cerrar]')) cerrar(); }; document.body.appendChild(v); document.body.style.overflow = 'hidden'; }
+    function cerrar() { var v = $('#velo'); if (v) v.remove(); document.body.style.overflow = ''; }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+    function abrirCot() {
+      var g = function (k, d) { try { return localStorage.getItem('ivw_' + k) || d; } catch (e) { return d; } };
+      panel('<button class="cerrar" data-cerrar aria-label="Cerrar">×</button><h3>Mi cotización</h3><p style="color:var(--gris);margin:0">Tu asesor te responde por WhatsApp con el precio que te corresponde.</p><div id="lCot"></div>' +
+        '<form id="fCot" class="campos" style="margin-top:14px" novalidate>' +
+        '<div class="campo"><label for="qNombre">Tu nombre *</label><input id="qNombre" autocomplete="name" value="' + esc(g('nombre', '')) + '"></div>' +
+        '<div class="campo"><label for="qTel">WhatsApp *</label><input id="qTel" inputmode="tel" autocomplete="tel" value="' + esc(g('tel', '')) + '"></div>' +
+        '<div class="campo"><label for="qTipo">Soy…</label><select id="qTipo">' + ['Farmacia', 'Rancho / productor', 'MVZ', 'Clínica veterinaria', 'Distribuidor', 'Persona'].map(function (x) { return '<option' + (g('tipo', '') === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+        '<div class="campo"><label for="qLoc">Localidad</label><input id="qLoc" value="' + esc(g('loc', '')) + '"></div>' +
+        '<div class="campo ancho"><label for="qSuc">Enviar a la sucursal</label><select id="qSuc">' + S.sucs.map(function (s) { return '<option value="' + esc(s.id) + '"' + (g('suc', '') === s.id ? ' selected' : '') + '>' + esc(s.nombre) + (s.direccion ? ' · ' + esc(s.direccion.split(',').slice(-2).join(',').trim()) : '') + '</option>'; }).join('') + '</select></div>' +
+        '<div class="campo ancho"><label for="qNota">Comentario (opcional)</label><textarea id="qNota" rows="2" placeholder="Ej. lo necesito el viernes; también busco…"></textarea></div>' +
+        '<div class="trampa" aria-hidden="true"><input id="qWeb" tabindex="-1" autocomplete="off"></div>' +
+        '<label class="priv campo ancho"><input type="checkbox" id="qPriv" checked> <span>Acepto el <a href="#" data-aviso>aviso de privacidad</a>.</span></label>' +
+        '<div class="campo ancho"><button class="btn verde" id="bCot">📲 Enviar por WhatsApp</button></div></form>');
+      pintarCot();
+      $('#fCot').onsubmit = enviarCot;
+    }
+    function pintarCot() {
+      var ids = Object.keys(S.cot), el = $('#lCot'); if (!el) return;
+      el.innerHTML = ids.length ? ids.map(function (id) { var c = S.cot[id]; return '<div class="linea" data-id="' + esc(id) + '"><div class="nom">' + esc(c.nombre) + '</div><div class="cant"><button type="button" data-d="-1">−</button><input value="' + nf(c.cant) + '" inputmode="decimal" data-q="1"><button type="button" data-d="1">+</button></div><button type="button" class="quitar" data-quitar aria-label="Quitar">🗑</button></div>'; }).join('')
+        : '<p style="color:var(--gris);padding:16px 0">Aún no agregas productos. <a href="#catalogo" data-cerrar>Ve al catálogo</a>.</p>';
+    }
+    function enviarCot(e) {
+      e.preventDefault();
+      var ids = Object.keys(S.cot); if (!ids.length) return toast('Agrega al menos un producto', true);
+      var v = function (id) { return ($(id) || {}).value || ''; }, d = { nombre: v('#qNombre').trim(), tel: v('#qTel'), tipo: v('#qTipo'), localidad: v('#qLoc').trim(), sucursal: v('#qSuc'), nota: v('#qNota').trim(), web: v('#qWeb'),
+        lineas: ids.map(function (id) { return { id: id, cant: S.cot[id].cant }; }) };
+      if (d.nombre.length < 3) return toast('Escribe tu nombre', true);
+      if (d.tel.replace(/\D/g, '').length < 10) return toast('Escribe tu WhatsApp a 10 dígitos', true);
+      if (!$('#qPriv').checked) return toast('Acepta el aviso de privacidad', true);
+      try { localStorage.setItem('ivw_nombre', d.nombre); localStorage.setItem('ivw_tel', d.tel); localStorage.setItem('ivw_tipo', d.tipo); localStorage.setItem('ivw_loc', d.localidad); localStorage.setItem('ivw_suc', d.sucursal); } catch (x) {}
+      var suc = S.sucs.find(function (s) { return s.id === d.sucursal; }) || S.sucs[0] || {};
+      var msg = 'Hola, soy *' + d.nombre + '*' + (d.tipo ? ' (' + d.tipo + ')' : '') + (d.localidad ? ' de ' + d.localidad : '') + '. Quiero cotizar:\n\n' + ids.map(function (id) { return '• ' + S.cot[id].nombre + ' × ' + nf(S.cot[id].cant); }).join('\n') + (d.nota ? '\n\nComentario: ' + d.nota : '') + '\n\n(Enviado desde interesveterinario.com)';
+      var wa = 'https://wa.me/52' + String(suc.tel || '').slice(-10) + '?text=' + encodeURIComponent(msg);
+      var b = $('#bCot'); b.disabled = true; b.textContent = 'Enviando…';
+      llamar('cotizacion', d).catch(function (er) { if (/varias solicitudes|nombre|WhatsApp|producto/i.test(er.message)) throw er; return null; }).then(function () {
+        S.cot = {}; guardar(); pintarFlot(); pintarCat();
+        panel('<button class="cerrar" data-cerrar aria-label="Cerrar">×</button><h3>✔ ¡Listo!</h3><p>Tu cotización quedó registrada en la sucursal <b>' + esc(suc.nombre || '') + '</b>. Toca el botón para mandarla por WhatsApp; tu asesor te responde con tu precio.</p>' +
+          '<a class="btn verde" style="width:100%;margin-top:6px" href="' + esc(wa) + '" target="_blank" rel="noopener">📲 Abrir WhatsApp y enviar</a>', true);
+        try { window.open(wa, '_blank', 'noopener'); } catch (x) {}
+      }).catch(function (er) { toast(er.message, true); b.disabled = false; b.textContent = '📲 Enviar por WhatsApp'; });
+    }
+    function ficha(id) {
+      var p = prodDe(id);
+      panel('<button class="cerrar" data-cerrar aria-label="Cerrar">×</button><div class="ficha" data-id="' + esc(id) + '"><h3>' + esc(p.nombre) + '</h3><div id="fCuerpo" style="color:var(--gris);padding:20px 0">Cargando ficha…</div></div>', true);
+      llamar('ficha', { id: id }).then(function (f) {
+        var sec = function (t, v) { return v ? '<div class="sec"><b>' + t + '</b><div>' + esc(v) + '</div></div>' : ''; }, q = S.cot[id] ? S.cot[id].cant : 0;
+        $('#fCuerpo').outerHTML = '<div style="color:var(--gris);font-size:14px">' + esc([f.lab, cap(f.cat), f.registro ? 'Reg. SADER ' + f.registro : ''].filter(Boolean).join(' · ')) + '</div>' + (f.foto ? '<img class="fotoG" src="' + esc(f.foto) + '" alt="' + esc(f.nombre) + '">' : '') +
+          sec('Especies', f.especies) + sec('Indicaciones', f.indicaciones) + sec('Dosis', f.dosis) + sec('Tiempo de retiro', f.retiro) + sec('Descripción', f.descripcion) + sec('Advertencias', f.advertencias) +
+          '<div style="margin-top:16px"><button class="btn verde" data-d="1">' + (q ? '+1 (llevas ' + nf(q) + ')' : '+ Agregar a mi cotización') + '</button></div>';
+      }).catch(function (e) { $('#fCuerpo').textContent = e.message; });
+    }
+
+    /* ---------- sucursales ---------- */
+    function pintarSucs() {
+      $('#sucs').innerHTML = S.sucs.map(function (s) {
+        var mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Interés Veterinario ' + (s.direccion || s.nombre));
+        return '<div class="tarjeta suc"><h3>📍 ' + esc(s.nombre) + (s.matriz ? ' <span class="etq">MATRIZ</span>' : '') + '</h3><p>' + esc(s.direccion || '') + '</p><div class="acc">' +
+          (s.tel ? '<a class="btn verde chico" href="https://wa.me/52' + esc(s.tel) + '?text=' + encodeURIComponent('Hola, los encontré en su página web. ') + '" target="_blank" rel="noopener">WhatsApp</a><a class="btn borde chico" href="tel:+52' + esc(s.tel) + '">📞 ' + esc(tel(s.tel)) + '</a>' : '') +
+          (s.direccion && /\d/.test(s.direccion) ? '<a class="btn borde chico" href="' + mapa + '" target="_blank" rel="noopener">Cómo llegar</a>' : '') + '</div></div>';
+      }).join('');
+    }
+
+    /* ---------- quiero ser cliente ---------- */
+    $('#fCliente').onsubmit = function (e) {
+      e.preventDefault();
+      var v = function (id) { return ($(id) || {}).value || ''; }, d = { nombre: v('#cNombre').trim(), negocio: v('#cNegocio').trim(), tipo: v('#cTipo'), tel: v('#cTel'), correo: v('#cCorreo').trim(), localidad: v('#cLoc').trim(), estado: v('#cEdo'), sucursal: v('#cSuc'), mensaje: v('#cMsg').trim(), web: v('#cWeb') };
+      if (d.nombre.length < 3) return toast('Escribe tu nombre', true);
+      if (d.tel.replace(/\D/g, '').length < 10) return toast('Escribe tu WhatsApp a 10 dígitos', true);
+      if (!$('#cPriv').checked) return toast('Acepta el aviso de privacidad', true);
+      var b = $('#bCliente'); b.disabled = true; b.textContent = 'Enviando…';
+      llamar('cliente', d).then(function (r) {
+        $('#fCliente').innerHTML = '<h3>✔ ¡Gracias, ' + esc(d.nombre.split(' ')[0]) + '!</h3><p style="color:var(--gris)">Recibimos tus datos. Un asesor de la sucursal <b>' + esc(r.sucursal || '') + '</b> te contactará por WhatsApp muy pronto.</p>';
+      }).catch(function (er) { toast(er.message, true); b.disabled = false; b.textContent = 'Enviar mis datos'; });
+    };
+
+    function aviso() {
+      panel('<button class="cerrar" data-cerrar aria-label="Cerrar">×</button><h3>Aviso de privacidad</h3><div style="font-size:14px;color:#333">' +
+        '<p><b>Interés Veterinario</b>, con domicilio en Av. Palmeras 7206, Fracc. Jardines del Grijalva, C.P. 29165, Chiapa de Corzo, Chiapas, es responsable del tratamiento de los datos personales que nos proporcionas.</p>' +
+        '<p><b>Datos que recabamos:</b> nombre, nombre del negocio, teléfono o WhatsApp, correo electrónico, localidad y los productos de tu interés.</p>' +
+        '<p><b>Para qué los usamos:</b> contactarte, enviarte cotizaciones, darte de alta como cliente, darte seguimiento comercial y atender tus pedidos. No vendemos ni compartimos tus datos con terceros ajenos a Interés Veterinario y sus sucursales.</p>' +
+        '<p><b>Tus derechos (ARCO):</b> puedes pedir acceder, rectificar, cancelar u oponerte al uso de tus datos, o revocar tu consentimiento, escribiendo a <a href="mailto:interesveterinariomx@gmail.com">interesveterinariomx@gmail.com</a> o por WhatsApp al 967 125 9693.</p>' +
+        '<p>Cualquier cambio a este aviso se publicará en esta página.</p></div>', true);
+    }
+  })();
+  </script>
+</body>
+</html>
