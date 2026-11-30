@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>Portal de clientes · Interés Veterinario®</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f1f3d">
+  <meta name="theme-color" content="#070f1f">
   <meta name="robots" content="noindex">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="IV Clientes">
@@ -124,6 +124,36 @@
     @keyframes gira { to { transform: rotate(360deg); } }
     .esqueleto { height: 90px; border-radius: var(--r); background: linear-gradient(90deg, #eceff4 25%, #f6f7f9 50%, #eceff4 75%); background-size: 200% 100%; animation: brillo 1.2s infinite; margin-bottom: 12px; }
     @keyframes brillo { to { background-position: -200% 0; } }
+
+    /* ================= TEMA OSCURO (igual que interesveterinario.com) ================= */
+    :root { --fondo: #070f1f; --tarjeta: #0d1830; --sup2: #13213f; --txt: #dfe7f5; --gris: #9fb0cc; --borde: #24365e; --okf: rgba(58,168,69,.16); --ok: #8fe07c; --malf: rgba(239,83,80,.16); --mal: #ff8a80; --avf: rgba(242,182,50,.16); --av: #f2cf5b; color-scheme: dark; }
+    body { background: var(--fondo); color: var(--txt); }
+    h2, .acceso h1, .ventana h3, .ventana .sec b { color: #fff; }
+    .btn { background: var(--sup2); color: var(--txt); border-color: var(--borde); }
+    .btn.prim { background: #3aa845; border-color: #3aa845; color: #fff; }
+    .btn.amb { color: #0f1f3d; }
+    input, select, textarea { background: var(--sup2); color: #fff; border-color: var(--borde); }
+    input::placeholder, textarea::placeholder { color: #7f90ad; }
+    .acceso { background: radial-gradient(circle at 30% 20%, #13213f 0%, #070f1f 70%); }
+    .acceso .caja { background: var(--tarjeta); border: 1px solid var(--borde); color: var(--txt); }
+    .acceso .caja img { background: #fff; border-radius: 12px; padding: 4px 8px; }
+    header.barra { background: rgba(7,15,31,.92); border-bottom: 1px solid var(--borde); backdrop-filter: blur(10px); }
+    header.barra select { background: var(--sup2); }
+    nav.tabs { background: rgba(13,24,48,.97); border-top-color: var(--borde); }
+    nav.tabs button { color: var(--gris); } nav.tabs button.on { color: #fff; }
+    .saldo { background: linear-gradient(135deg, #13213f 0%, #0b2a4a 100%); border: 1px solid var(--borde); }
+    .tarjeta, .lista, .ventana { background: var(--tarjeta); border-color: var(--borde); color: var(--txt); }
+    .lista > * { border-color: var(--borde) !important; }
+    .cant button { background: var(--sup2); color: #fff; }
+    .carrito { background: var(--tarjeta); border: 1px solid var(--borde); color: var(--txt); }
+    .toast { background: #13213f; border: 1px solid var(--borde); }
+    .bancos .banco { border-top-color: var(--borde); }
+    a { color: #8fe07c; }
+    .muted { color: var(--gris); }
+    .aviso { color: #f2cf5b; border: 1px solid rgba(242,182,50,.3); } .aviso b { color: #ffe08a; }
+    details summary { color: #8fe07c; }
+    .etq { background: var(--sup2); color: var(--gris); } .etq.az { background: rgba(96,165,250,.16); color: #93c5fd; }
+    @media (min-width: 900px) { nav.tabs { background: transparent; } }
   </style>
 </head>
 <body>
