@@ -1126,6 +1126,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 429, f: '30/11/2026', t: [{ x: '🧾 Nuevo diseño del PDF del corte quincenal de sucursal: con el logotipo de la sucursal (súbelo en Sucursales › la sucursal › Logotipo), el nombre del gerente en «Autorizó» y el resumen de pagos.', p: 'dueno' }] },
     { v: 428, f: '30/11/2026', t: [{ x: '👀 Quién entra al portal: Ventas › 🌐 Pedidos del portal › Mostrar «👀 Quién entra al portal». Ves la última visita de cada cliente, cuántos días entró (7 y 30 días), sus pedidos y quién nunca ha entrado (con botón para mandarle su acceso por WhatsApp). En Registrados de la página también ves su última visita.', p: 'ventas' }] },
     { v: 427, f: '30/11/2026', t: [{ x: '📷 Cada punto de venta de un aliado puede tener su propio logotipo (si no le pones, usa el del aliado).', p: 'dueno' }] },
     { v: 426, f: '30/11/2026', t: [{ x: '📲 Acceso por celular para quien no usa correo: en la página se pueden registrar solo con su celular (tú los apruebas y les mandas su enlace por WhatsApp con un toque). En la ficha del cliente: «📲 Enviar acceso por WhatsApp» para el portal y para la página (Aula Ganadera).', p: 'dueno' }] },
@@ -3060,13 +3061,13 @@ const App = (() => {
   const verAdjCob = (id, f) => verAdj('cobro', id, f), subirAdjCob = (id, i) => subirAdj('cobro', id, i), quitarAdjCob = (id, f) => quitarAdj('cobro', id, f);
   /* ---------- FOTOS Y DOCUMENTOS: clientes, ventas, compras, vendedores, proveedores ---------- */
   const ARCH_TIT = { cliFoto: '📷 Foto del cliente', cliCsf: '🧾 Constancia de situación fiscal', ventaGuia: '📦 Guía de envío', ventaRx: '💊 Receta del MVZ (foto o PDF)', ocGuia: '📦 Guía de envío', trGuia: '📦 Guía de envío', vendFoto: '📷 Foto del vendedor', provLogo: '🏷️ Logotipo del proveedor', provCsf: '🧾 Constancia de situación fiscal',
-    visFoto: '📷 Fotos de la visita', recFirma: '✍️ Firma', recPdf: '📄 Receta anterior (AppSheet)', sucFoto: '🏬 Foto de la sucursal', liqComp: '🧾 Comprobante de pago (transferencia)',
+    visFoto: '📷 Fotos de la visita', recFirma: '✍️ Firma', recPdf: '📄 Receta anterior (AppSheet)', sucFoto: '🏬 Foto de la sucursal', sucLogo: '🏷️ Logotipo de la sucursal (sale en su corte quincenal)', liqComp: '🧾 Comprobante de pago (transferencia)',
     ocFactura: '🧾 Factura del proveedor (PDF y XML)', ocNota: '📝 Nota de venta / cotización del proveedor (foto o PDF)', prodFicha: '📑 Ficha técnica (PDF)', ventaFirma: '✍️ Firma de recibido', ocFirma: '✍️ Firma de recepción', trFirma: '✍️ Firma de recibido', devDoc: '🧾 Documento fiscal de cancelación (XML y PDF)' };
   const ARCH_ACEPTA = { devDoc: 'application/pdf,.xml,text/xml,application/xml', ocFactura: 'application/pdf,.xml,text/xml,application/xml', prodFicha: 'application/pdf' };
   const ARCH_BTN = { devDoc: '➕ Agregar XML o PDF', ocFactura: '➕ Adjuntar PDF o XML', prodFicha: '📑 Subir ficha técnica (PDF)' };
   const ARCH_FIRMA = { ventaFirma: 1, ocFirma: 1, trFirma: 1 };
   const ARCH_MULTIFOTO = { visFoto: 1 }, ARCH_SOLOVER = { recFirma: 1, recPdf: 1 };
-  const ARCH_FOTO = { cliFoto: 1, vendFoto: 1, provLogo: 1, sucFoto: 1 };
+  const ARCH_FOTO = { cliFoto: 1, vendFoto: 1, provLogo: 1, sucFoto: 1, sucLogo: 1 };
   const ACEPTA_FOTO = 'image/jpeg,image/png,image/heic,image/webp', ACEPTA_DOC = ACEPTA_FOTO + ',application/pdf';
   const bloqueArch = (tipo, id) => `<div class="fact-bloque arch-bloque no-imprimir" data-arch="${tipo}" data-id="${esc(id)}"><h4>${ARCH_TIT[tipo]}</h4><span class="muted">Cargando…</span></div>`;
   function cargarArchs(cont) { (cont || document).querySelectorAll('[data-arch]').forEach(el => cargarArch(el.dataset.arch, el.dataset.id)); }
@@ -3115,7 +3116,7 @@ const App = (() => {
     visor(`<h4 style="margin:0 0 8px;word-break:break-all">${esc(r.nombre)}</h4>${vista}<div class="acciones">${cerrar}<a class="btn" href="${url}" download="${esc(r.nombre)}">⬇️ Descargar</a><a class="btn" target="_blank" rel="noopener" href="${url}">Abrir aparte</a>${drive}</div>`);
   }
   async function leerArch(tipo, f) {
-    if (ARCH_FOTO[tipo] || ARCH_MULTIFOTO[tipo]) return reducirImagen(f, tipo === 'provLogo' ? 600 : tipo === 'sucFoto' ? 800 : 1000, (tipo === 'sucFoto' || tipo === 'provLogo') && /png|webp|gif/i.test(f.type || ''));
+    if (ARCH_FOTO[tipo] || ARCH_MULTIFOTO[tipo]) return reducirImagen(f, tipo === 'provLogo' || tipo === 'sucLogo' ? 600 : tipo === 'sucFoto' ? 800 : 1000, (tipo === 'sucFoto' || tipo === 'provLogo' || tipo === 'sucLogo') && /png|webp|gif/i.test(f.type || ''));
     if (tipo === 'ocFactura' && (/\.xml$/i.test(f.name || '') || /xml/i.test(f.type || ''))) return leerXml(f);
     const u = await leerComprobante(f);
     if ((tipo === 'prodFicha' || tipo === 'ocFactura') && !/^data:application\/pdf/.test(u)) throw new Error(tipo === 'prodFicha' ? 'La ficha técnica debe ser PDF' : 'La factura se adjunta en PDF o XML');
@@ -3259,7 +3260,7 @@ const App = (() => {
   /** Imagen de la sucursal: Matriz usa el logotipo general; las demás su foto (con Cambiar / Quitar). */
   function bloqueFotoSuc(id) {
     return esMatriz(id) ? `<div class="fact-bloque arch-bloque"><h4>🏬 Imagen de la sucursal</h4><div class="arch-foto">${window.LOGO ? `<img src="${window.LOGO}" alt="" style="background:#fff">` : '<span class="muted">Sin logotipo</span>'}</div>
-      <p class="muted" style="margin:6px 0 0;font-size:13px">Matriz usa el <b>logotipo general</b> de la app (en notas y documentos solo sale una vez). Se cambia en Configuración → Logotipo de la empresa.</p></div>` : bloqueArch('sucFoto', id);
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Matriz usa el <b>logotipo general</b> de la app (en notas y documentos solo sale una vez). Se cambia en Configuración → Logotipo de la empresa.</p></div>` : bloqueArch('sucFoto', id) + bloqueArch('sucLogo', id);
   }
   /* ---------- VENDEDORES (fotos) y LOGOTIPO DE LA EMPRESA ---------- */
   async function cargarVendedores() {
