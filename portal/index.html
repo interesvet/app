@@ -133,10 +133,10 @@
       <h1>Portal de clientes</h1>
       <p class="sub muted">Tu cuenta, tus facturas y tus pedidos</p>
       <form id="fCorreo">
-        <label for="aCorreo">Tu correo</label>
-        <input id="aCorreo" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com" required>
-        <button class="btn prim ancho" style="margin-top:14px" id="bCodigo">Enviarme un código</button>
-        <p class="muted peq" style="margin:12px 0 0">Usa el correo que tienes registrado con nosotros. Si no tienes acceso, pídelo a tu asesor.</p>
+        <label for="aCorreo">Tu correo o celular</label>
+        <input id="aCorreo" type="text" autocomplete="email" placeholder="Correo o celular a 10 dígitos" required>
+        <button class="btn prim ancho" style="margin-top:14px" id="bCodigo">Continuar</button>
+        <p class="muted peq" style="margin:12px 0 0">Con tu correo te llega un código. Si no usas correo, escribe tu celular y tu asesor te manda tu acceso por WhatsApp.</p>
       </form>
       <form id="fCodigo" class="oculto">
         <p style="margin:6px 0 0">Si <b id="aCorreoTxt"></b> está registrado y tu acceso al portal está activo, en un minuto te llega un código de 6 dígitos. Revisa también la carpeta de spam o promociones.</p>
@@ -211,6 +211,11 @@
     }
     $('#fCorreo').onsubmit = function (e) {
       e.preventDefault(); var c = $('#aCorreo').value.trim().toLowerCase(); $('#aErr').textContent = ''; $('#bCodigo').disabled = true;
+      if (c.indexOf('@') < 0 && c.replace(/\D/g, '').length >= 10) {
+        llamar('telefono', { tel: c }).then(function () { ls.set(LS_C, c); $('#aErr').innerHTML = '<span style="color:#1f7a35">📲 Listo. Si tu celular está registrado, tu asesor te enviará tu acceso por WhatsApp en breve. Ábrelo en este celular y quedas dentro.</span>'; })
+          .catch(function (er) { $('#aErr').textContent = er.message; }).finally(function () { $('#bCodigo').disabled = false; });
+        return;
+      }
       llamar('codigo', { correo: c }).then(function () {
         S.correo = c; ls.set(LS_C, c); $('#aCorreoTxt').textContent = c; $('#fCorreo').classList.add('oculto'); $('#fCodigo').classList.remove('oculto'); $('#aCodigo').value = ''; $('#aCodigo').focus();
       }).catch(function (er) { $('#aErr').textContent = er.message; }).finally(function () { $('#bCodigo').disabled = false; });
@@ -223,6 +228,15 @@
     };
     $('#aCodigo').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); if (this.value.length === 6) $('#bEntrar').click(); };
     $('#bOtro').onclick = mostrarAcceso;
+    /* enlace de acceso enviado por WhatsApp (?acceso=…): entra sin correo; sirve una vez */
+    function canjearEnlace() {
+      var inv = ''; try { inv = new URLSearchParams(location.search).get('acceso') || ''; } catch (e) {}
+      if (!inv) return false;
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      llamar('canjear', { inv: inv }).then(function (r) { S.token = r.token; ls.set(LS_T, r.token); S.cuenta = (r.cuentas[0] || {}).id || ''; ls.set(LS_CU, S.cuenta); toast('✔ ¡Bienvenido!'); iniciar(); })
+        .catch(function (er) { mostrarAcceso(); $('#aErr').textContent = er.message; });
+      return true;
+    }
     function salir(silencioso) { ls.del(LS_T); S.token = null; S.d = null; if (!silencioso) toast('Sesión cerrada'); mostrarAcceso(); }
     $('#bSalir').onclick = function () { salir(); };
 
@@ -413,7 +427,7 @@
 
     /* ---------- arranque ---------- */
     S.token = ls.get(LS_T, null); S.correo = ls.get(LS_C, '') || ''; S.cuenta = ls.get(LS_CU, '') || '';
-    if (S.token) iniciar(); else mostrarAcceso();
+    if (!canjearEnlace()) { if (S.token) iniciar(); else mostrarAcceso(); }
   })();
   </script>
 </body>
