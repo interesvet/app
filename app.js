@@ -18164,7 +18164,7 @@ const App = (() => {
     S.aliLogo = null; S.aliQuitarLogo = false;
     modal('🏪 Aliado comercial en la página', `<p class="muted peq" style="margin-top:0">Lo que pongas aquí lo ven los ganaderos en interesveterinario.com › Sucursales y aliados. Pide autorización al aliado para publicar sus datos.</p>
       <div class="rejilla">
-        <label class="check" style="grid-column:1/-1"><input type="checkbox" id="alVis" ${a.visible ? 'checked' : ''}> <b>Mostrar en la página web</b></label>
+        <label class="check" style="grid-column:1/-1"><input type="checkbox" id="alVis" ${a.visible || !a.idCliente ? 'checked' : ''}> <b>Mostrar en la página web</b> <small class="muted">(desmárcalo para guardarlo sin publicarlo)</small></label>
         <div style="grid-column:1/-1;display:flex;gap:14px;align-items:center"><div id="alLogoPrev" style="width:96px;height:96px;border:1px solid var(--borde);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff">${a.logo ? `<img src="${esc(a.logo)}" alt="" style="max-width:100%;max-height:100%">` : '<span class="muted peq">Sin logo</span>'}</div>
           <div><label class="btn chico">📷 Logo o foto de la fachada<input type="file" accept="image/*" hidden onchange="App.aliLogo(this)"></label>${a.logo ? ' <button class="btn chico" onclick="App.aliLogoQuitar()">Quitar</button>' : ''}</div></div>
         <label style="grid-column:1/-1">Nombre comercial *<input id="alNom" maxlength="100" value="${esc(nom)}"></label>
@@ -18199,7 +18199,7 @@ const App = (() => {
     if (!g.nombre) return toast('Escribe el nombre comercial', true);
     if (g.visible && String(g.tel).replace(/\D/g, '').length < 10) return toast('Pon el WhatsApp del aliado a 10 dígitos', true);
     const b = $('#alOk'); if (b) { b.disabled = true; b.textContent = 'Guardando…'; }
-    try { await pedir('webAliados', { guardar: g }); toast(g.visible ? '✔ Aliado guardado y visible en la página' : '✔ Aliado guardado (oculto)'); if (S.cliIdx !== undefined && $('#modal')) verCliente(S.cliIdx); else { cerrarModal(); cargarAliCfg(); } }
+    try { await pedir('webAliados', { guardar: g }); toast(g.visible ? '✔ Aliado guardado y visible en la página' : '✔ Aliado guardado, pero OCULTO: marca «Mostrar en la página web» para publicarlo', !g.visible); if (S.cliIdx !== undefined && $('#modal')) verCliente(S.cliIdx); else { cerrarModal(); cargarAliCfg(); } }
     catch (e) { if (b) { b.disabled = false; b.textContent = '💾 Guardar'; } }
   }
   async function aliQuitar(id) {
