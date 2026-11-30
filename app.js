@@ -6665,23 +6665,24 @@ const App = (() => {
     try {
       let l = await pedir('listarCompras', { desde: $('#oDesde').value, hasta: $('#oHasta').value, texto: $('#oTxt').value, pendientes: $('#oPend').checked, idProveedor: S.comprasProv ? S.comprasProv.id : '' });
       if (nq !== S.qCompras || !$('#lOC')) return;
-      if (S.soloSaldoOC) { l = l.filter(x => x.saldo > 0.009 && (x.conFactura !== undefined ? x.conFactura : !!String(x.factura || '').trim())); S.soloSaldoOC = false; }
+      if (S.soloSaldoOC) { l = l.filter(x => x.saldo > 0.009 && esDeudaOC(x)); S.soloSaldoOC = false; }
       /* S.lista se fija abajo con el filtro del cuadro */
       // solo cuentan como compra las órdenes con factura o nota del proveedor
       const conF = x => x.conFactura !== undefined ? x.conFactura : !!String(x.factura || '').trim();
       const lf = l.filter(conF), sinF = l.filter(x => !conF(x) && !/CANCELADA/i.test(String(x.recibido)));
-      const tot = lf.reduce((a, x) => a + x.total, 0), pag = lf.reduce((a, x) => a + x.pagado, 0), sal = lf.reduce((a, x) => a + Math.max(0, x.saldo), 0);
+      const tot = lf.reduce((a, x) => a + x.total, 0), pag = lf.reduce((a, x) => a + x.pagado, 0), ld = l.filter(esDeudaOC), sal = ld.reduce((a, x) => a + Math.max(0, x.saldo), 0);
       const kfC = S.kfC || '', kcC = k => `kpi kpi-clic${kfC === k ? ' kpi-activo' : ''}" onclick="App.kFiltro('C','${k}')" title="${kfC === k ? 'Quitar el filtro' : 'Ver solo estas órdenes en la lista'}`;
-      const lc = kfC === 'conf' ? lf : kfC === 'pag' ? lf.filter(x => x.pagado > 0.009) : kfC === 'saldo' ? lf.filter(x => x.saldo > 0.009) : l;
+      const lc = kfC === 'conf' ? lf : kfC === 'pag' ? lf.filter(x => x.pagado > 0.009) : kfC === 'saldo' ? ld.filter(x => x.saldo > 0.009) : l;
       S.lista = lc;
-      const conSal = lf.filter(x => x.saldo > 0.009).length, porRec = l.filter(x => !/^(SI|CANCELADA)$/i.test(String(x.recibido))).length, totSinF = sinF.reduce((a, x) => a + x.total, 0);
+      const conSal = ld.filter(x => x.saldo > 0.009).length, porRec = l.filter(x => !/^(SI|CANCELADA)$/i.test(String(x.recibido))).length, totSinF = sinF.reduce((a, x) => a + x.total, 0);
       ($('#lOC') || {}).innerHTML = `<div class="kpis">
         <div class="${kcC('conf')}"><small>Compras del periodo</small><b>${$$(tot)}</b><span>${lf.length} ${lf.length === 1 ? 'orden con factura' : 'órdenes con factura'}${porRec ? ' · ' + porRec + ' por recibir' : ''}${sinF.length ? `<br>${sinF.length} sin factura (${$$(totSinF)}) no se cuentan` : ''}</span></div>
         <div class="${kcC('pag')}"><small>Pagado de esas compras</small><b>${$$(pag)}</b><span>${tot > 0 ? Math.round(pag / tot * 100) + ' % del total' : '—'}</span></div>
-        <div class="${kcC('saldo')}"><small>Por pagar del periodo</small><b>${$$(sal)}</b><span>${conSal} ${conSal === 1 ? 'orden' : 'órdenes'} con saldo</span></div>
-        <div class="kpi kpi-clic" id="kCxP" onclick="App.verCxP()" title="Saldo de las órdenes con factura o nota del proveedor (todas las fechas)"><small>Cuentas por pagar (total)</small><b>…</b><span>calculando</span></div>
-      </div>` + (kfC ? `<p class="kf-aviso">🔎 La lista muestra solo: <b>${{ conf: 'órdenes con factura o nota', pag: 'órdenes con pago', saldo: 'órdenes con saldo' }[kfC]}</b> (${nf(lc.length)}) <button class="btn chico" onclick="App.kFiltro('C','')">✕ Ver todas</button></p>` : '') + tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Proveedor', k: 'proveedor' }, { t: 'Factura / nota', h: x => x.factura ? esc(x.factura) + (x.nota ? `<br><small class="muted">nota ${esc(x.nota)}</small>` : '') : x.nota ? `<span class="muted">nota</span> ${esc(x.nota)}` : '' },
-        { t: 'Destino', cls: 'ocultar-movil', h: x => esc(sucNom(x.suc)) }, { t: 'Total', num: 1, h: x => $$(x.total) }, { t: 'Saldo', num: 1, h: x => x.saldo > 0.009 ? `<b>${$$(x.saldo)}</b>` : '—' },
+        <div class="${kcC('saldo')}"><small>Por pagar del periodo</small><b>${$$(sal)}</b><span>${conSal} ${conSal === 1 ? 'orden' : 'órdenes'} con saldo · recibidas o con abono</span></div>
+        <div class="kpi kpi-clic" id="kCxP" onclick="App.verCxP()" title="Saldo de las órdenes ya recibidas o con abono (todas las fechas). Vence: fecha de recepción + días de crédito del proveedor"><small>Cuentas por pagar (total)</small><b>…</b><span>calculando</span></div>
+      </div>` + (kfC ? `<p class="kf-aviso">🔎 La lista muestra solo: <b>${{ conf: 'órdenes con factura o nota', pag: 'órdenes con pago', saldo: 'órdenes recibidas o con abono que tienen saldo' }[kfC]}</b> (${nf(lc.length)}) <button class="btn chico" onclick="App.kFiltro('C','')">✕ Ver todas</button></p>` : '') + tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Proveedor', k: 'proveedor' }, { t: 'Factura / nota', h: x => x.factura ? esc(x.factura) + (x.nota ? `<br><small class="muted">nota ${esc(x.nota)}</small>` : '') : x.nota ? `<span class="muted">nota</span> ${esc(x.nota)}` : '' },
+        { t: 'Destino', cls: 'ocultar-movil', h: x => esc(sucNom(x.suc)) }, { t: 'Total', num: 1, h: x => $$(x.total) }, { t: 'Saldo', num: 1, h: x => !(x.saldo > 0.009) ? '—' : esDeudaOC(x) ? `<b>${$$(x.saldo)}</b>` : `<span class="muted" title="Todavía no es deuda: cuenta al recibirla o al abonarle">${$$(x.saldo)}</span>` },
+        { t: 'Vence', cls: 'ocultar-movil', h: x => !(x.saldo > 0.009) || !esDeudaOC(x) || !x.venc ? '' : isoDe(x.venc) < hoyISO() ? `<b class="txt-mal" title="Vencida">${esc(x.venc)}</b>` : esc(x.venc) },
         { t: 'Recibida', h: x => `<span style="white-space:nowrap"><span class="etq ${String(x.recibido).toUpperCase() === 'SI' ? 'ok' : /CANCELADA/i.test(x.recibido) ? 'mal' : 'av'}">${esc(x.recibido || 'NO')}</span>` +
           (puede('compras') && !/^(SI|CANCELADA)$/i.test(String(x.recibido)) ? ` <button class="btn chico no-imprimir" title="Editar productos, cantidades, precios, lote y caducidad" onclick="event.stopPropagation();App.editarCompraId('${esc(x.id)}')">✏️ Editar</button>` : '') + '</span>' }], lc, { clic: 'App.abrirCompra' });
       totalCxP();
@@ -6692,7 +6693,7 @@ const App = (() => {
     let r = S.cacheTot && S.cacheTot.cxp && Date.now() - S.cacheTot.cxp.t < 120000 ? S.cacheTot.cxp.r : null;
     if (!r) {
       try {
-        const l = (await pedir('listarCompras', { pendientes: true }, true)).filter(x => x.saldo > 0.009 && (x.conFactura !== undefined ? x.conFactura : !!String(x.factura || '').trim())), hoy = hoyISO();
+        const l = (await pedir('listarCompras', { pendientes: true }, true)).filter(x => x.saldo > 0.009 && esDeudaOC(x)), hoy = hoyISO();
         const venc = l.filter(x => x.venc && isoDe(x.venc) && isoDe(x.venc) < hoy);
         r = { total: l.reduce((a, x) => a + x.saldo, 0), n: l.length, vencido: venc.reduce((a, x) => a + x.saldo, 0) };
         S.cacheTot = S.cacheTot || {}; S.cacheTot.cxp = { t: Date.now(), r: r };
@@ -6702,6 +6703,8 @@ const App = (() => {
     el.querySelector('b').textContent = $$(r.total);
     el.querySelector('span').innerHTML = r.n + (r.n === 1 ? ' orden' : ' órdenes') + (r.vencido > 0.009 ? ` · <b class="txt-mal">vencido ${$$(r.vencido)}</b>` : ' · nada vencido');
   }
+  /** 💳 Una orden es deuda con el proveedor solo cuando ya se recibió o ya se le abonó algo. */
+  function esDeudaOC(x) { return x.deuda !== undefined ? !!x.deuda : (!/CANCELADA/i.test(String(x.recibido)) && (/^SI$/i.test(String(x.recibido)) || x.pagado > 0.009)); }
   function verCxP() {
     $('#oDesde').value = ''; $('#oHasta').value = ''; $('#oPend').checked = true; S.soloSaldoOC = true;
     buscarCompras();
