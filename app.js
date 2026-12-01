@@ -6201,7 +6201,8 @@ const App = (() => {
     t.notas = Object.keys(vs).length; Object.keys(t).forEach(k => t[k] = r2(t[k])); return t;
   }
   function pintarAgTot() { const t = agTotales(), el = $('#agKpi'); if (!el) return;
-    el.innerHTML = `<div class="kpi"><small>Total a facturar</small><b>${$$(t.total)}</b><span>${t.notas} notas · ${t.conceptos} renglones</span></div><div class="kpi"><small>Base IVA 16 %</small><b>${$$(t.base16)}</b><span>IVA ${$$(t.iva16)}</span></div><div class="kpi"><small>Base IVA 0 %</small><b>${$$(t.base0)}</b><span></span></div>`;
+    const vs = {}; let cj = 0, bn = 0, sn = 0; agIncluidos().conceptos.forEach(x => { if (vs[x.idVenta]) return; vs[x.idVenta] = 1; (x.cuentas || []).forEach(c => { const d = destCobro(c); if (d === 'caja') cj += c.monto; else if (d === 'banco') bn += c.monto; else sn += c.monto; }); });
+    el.innerHTML = `<div class="kpi"><small>Total a facturar</small><b>${$$(t.total)}</b><span>${t.notas} notas · ${t.conceptos} renglones</span></div><div class="kpi"><small>Cobrado de esas notas</small><b style="font-size:1rem">💵 Caja ${$$(cj)}<br>🏦 Banco ${$$(bn)}</b><span>${sn > 0.009 ? 'sin cuenta ' + $$(sn) : 'según la «Cuenta / caja» de cada cobro'}</span></div><div class="kpi"><small>Base IVA 16 %</small><b>${$$(t.base16)}</b><span>IVA ${$$(t.iva16)}</span></div><div class="kpi"><small>Base IVA 0 %</small><b>${$$(t.base0)}</b><span></span></div>`;
     const b = $('#agLigar'); if (b) b.textContent = 'Ligar estos ' + agIncluidos().cobros.length + ' abonos'; }
   async function armarGlobal() {
     S.ag = { desde: $('#agD').value, hasta: $('#agH').value, suc: $('#agS') ? $('#agS').value : '' }; S.agEx = {};
@@ -6214,9 +6215,11 @@ const App = (() => {
       ${r.yaFacturadas.length ? `<div class="tarjeta" style="border-color:var(--aviso);background:var(--aviso-suave)">ℹ️ <b>${r.yaFacturadas.length} notas ya estaban facturadas en parte o completas</b>: de ellas solo entra a la global lo que les faltaba facturar. Si alguna se facturó <b>a crédito (PPD)</b>, sus abonos no van en la global: llevan complemento de pago.
         <small>${esc(r.yaFacturadas.slice(0, 10).map(x => x.folio + ' (cobrado ' + $$(x.cobrado) + ', a la global ' + $$(x.global) + ')').join(' · '))}${r.yaFacturadas.length > 10 ? '…' : ''}</small></div>` : ''}
       ${r.revisar.length ? `<div class="tarjeta" style="border-color:var(--peligro)">❓ <b>${r.revisar.length} notas por revisar</b> (tienen una factura con monto por definir; asígnale el monto en la factura): ${esc(r.revisar.slice(0, 10).map(x => x.folio).join(', '))}</div>` : ''}
-      <p class="muted peq">Desmarca las notas que <b>no</b> deben ir (por ejemplo, un cliente que sí te va a pedir su factura).</p>
+      <style>.gl-caja{background:rgba(242,182,50,.18);color:#b07d00;border:1px solid rgba(242,182,50,.5);font-weight:600}.gl-banco{background:rgba(52,120,246,.15);color:#2f6fe0;border:1px solid rgba(52,120,246,.45);font-weight:600}</style>
+      <div class="fila" style="align-items:flex-end"><p class="muted peq" style="flex:1;margin:0">Desmarca las notas que <b>no</b> deben ir (por ejemplo, un cliente que sí te va a pedir su factura). La columna <b>Entró a</b> dice si lo cobrado fue a 💵 caja o al 🏦 banco.</p>
+        <label class="fijo">Marcar<select id="agDest" onchange="App.agMarcarDest(this.value)">${opts([['', 'Todas las notas'], ['caja', 'Solo las que entraron a 💵 caja'], ['banco', 'Solo las que entraron al 🏦 banco']], '')}</select></label></div>
       ${tabla([{ t: '', h: x => { if (primero[x.idVenta]) return ''; primero[x.idVenta] = 1; return `<input type="checkbox" data-ag="${esc(x.idVenta)}" checked>`; } },
-        { t: 'No. identificación', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Cliente', cls: 'ocultar-movil', h: x => esc(x.cliente) + (x.rfc ? ` <span class="etq">RFC ${esc(x.rfc)}</span>` : '') }, { t: 'Cobrado el', cls: 'ocultar-movil', h: x => esc(x.fechas) },
+        { t: 'No. identificación', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Cliente', cls: 'ocultar-movil', h: x => esc(x.cliente) + (x.rfc ? ` <span class="etq">RFC ${esc(x.rfc)}</span>` : '') }, { t: 'Cobrado el', cls: 'ocultar-movil', h: x => esc(x.fechas) }, { t: 'Entró a', h: x => (x.cuentas || []).map(c => etqDestCobro(c) + ((x.cuentas || []).length > 1 ? ` <small>${$$(c.monto)}</small>` : '')).join('<br>') || '<span class="muted">—</span>' },
         { t: 'IVA', h: x => pc(x.tasa) }, { t: 'Valor unitario (sin IVA)', num: 1, h: x => $$(x.base) }, { t: 'IVA $', num: 1, h: x => $$(x.iva) }, { t: 'Total', num: 1, h: x => `<b>${$$(x.total)}</b>` }], r.conceptos, { vacio: 'No hay cobros por facturar en el periodo' })}
       ${tb ? `<div class="tarjeta" id="agTimb" style="margin-top:10px;border-color:var(--ok)"><b>🧾 Timbrar la global desde la app</b> ${timbEtq(S.timb.amb)} <span id="agSf" class="muted"></span>
         <p class="muted peq" style="margin:4px 0">Se timbra con Facturama a <b>PUBLICO EN GENERAL</b> (XAXX010101000, régimen 616, uso S01, C.P. de Matriz), PUE, un renglón por nota marcada. Al terminar queda registrada en Facturación y sus abonos se ligan solos.</p>
@@ -6242,6 +6245,13 @@ const App = (() => {
     const ft = $('#agFormaTxt'); if (ft) { const fs = Object.keys(x.porForma || {}); ft.textContent = fs.length > 1 ? 'Cobros por forma: ' + fs.map(k => k + ' ' + $$(x.porForma[k])).join(' · ') + '. El SAT pide la forma con la que se cobró más dinero.' : ''; }
   }
   const agExcluidos = () => Object.keys(S.agEx || {}).filter(k => S.agEx[k]);
+  /** Marca solo las notas cuyo cobro entró a caja o al banco (una nota con las dos queda marcada en ambas). */
+  function agMarcarDest(d) {
+    const r = S.agR; if (!r) return; S.agEx = {};
+    document.querySelectorAll('[data-ag]').forEach(ch => { const id = ch.dataset.ag, cs = (r.conceptos.find(x => x.idVenta === id) || {}).cuentas || [];
+      const si = !d || cs.some(c => destCobro(c) === d); ch.checked = si; S.agEx[id] = !si; });
+    pintarAgTot();
+  }
   async function timbrarGlobal() {
     const r = S.agR; if (!r) return; const t = agTotales(); if (!t.conceptos) return toast('No hay notas marcadas', true);
     const per = $('#agPer').value, mes = $('#agMes').value, anio = $('#agAnio').value, forma = $('#agForma').value, prod = S.timb.amb === 'produccion';
@@ -19257,7 +19267,7 @@ const App = (() => {
 
   /* ---------------- API pública (para onclick) ---------------- */
   return {
-    formArmarGlobal, armarGlobal, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
+    formArmarGlobal, armarGlobal, agMarcarDest, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
     cargarMensajes, msjAccion, msjCopiar, formPlantillas, pltVista, pltInsertar, pltOriginal, guardarPlantillas,
