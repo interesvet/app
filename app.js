@@ -6279,6 +6279,10 @@ const App = (() => {
     } catch (e) { toast('No se pudo armar el Excel: ' + (e.message || e), true); }
   }
   /* ---------- FACTURA GLOBAL POR ABONOS (público en general) ---------- */
+  /** ¿A dónde entró el cobro? 'caja' (efectivo / caja chica) o 'banco' (cuenta bancaria), según la «Cuenta / caja» que se eligió al cobrar. */
+  function destCobro(x) { const b = String(x.banco || '').trim(); return !b ? (x.idForma === '1' ? 'caja' : 'sin') : /efectiv|caja/i.test(b) ? 'caja' : 'banco'; }
+  function etqDestCobro(x) { const d = destCobro(x), b = String(x.banco || '').trim();
+    return d === 'caja' ? `<span class="etq gl-caja" title="Entró a caja">💵 ${esc(b || 'Caja')}</span>` : d === 'banco' ? `<span class="etq gl-banco" title="Entró al banco">🏦 ${esc(b)}</span>` : '<span class="etq av" title="Al cobrar no se eligió la cuenta / caja">sin cuenta</span>'; }
   async function formGlobal(idFac, desde, hasta) {
     const f = { desde: desde || ($('#cDesde') ? $('#cDesde').value : ''), hasta: hasta || ($('#cHasta') ? $('#cHasta').value : hoyISO()) };
     let gl, l;
@@ -6290,10 +6294,11 @@ const App = (() => {
       <div class="rejilla"><label style="grid-column:1/-1">Factura global<select id="glFac" onchange="App.glSuma()">${opts([['', '➕ Nueva: capturar serie-folio y total'], ['xml', '📄 Nueva: subir su XML']].concat(gl.map(x => [x.id, x.sf + ' · ' + x.fecha + (x.total !== null ? ' · total ' + $$(x.total) : '') + (x.notas ? ' · ya ligado ' + $$(x.asignado) : '')])), idFac || '')}</select></label>
         <label class="glN">Serie-folio<input id="glSF" placeholder="IV-300"></label><label class="glN">Fecha<input type="date" id="glFecha" value="${esc(f.hasta)}"></label><label class="glN">Total de la factura $<input type="number" step="0.01" id="glTot" oninput="App.glSuma()"></label>
         <label class="glX">XML *<input type="file" id="glX" accept=".xml,text/xml"></label><label class="glX">PDF (opcional)<input type="file" id="glP" accept="application/pdf,.pdf"></label></div>
-      <div class="fila" style="margin-top:8px"><label>Buscar<input id="glTxt" placeholder="Nota, cliente o forma" oninput="App.glSuma()"></label><button class="btn fijo" onclick="App.glMarcar(1)">Marcar visibles</button><button class="btn fijo" onclick="App.glMarcar(0)">Desmarcar todo</button></div>
-      <div style="max-height:44vh;overflow:auto;margin-top:6px">${l.map((x, i) => `<label class="check gl-c" data-txt="${esc((x.folio + ' ' + x.cliente + ' ' + x.forma).toLowerCase())}" style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--borde)">
+      <style>.gl-caja{background:rgba(242,182,50,.18);color:#b07d00;border:1px solid rgba(242,182,50,.5);font-weight:600}.gl-banco{background:rgba(52,120,246,.15);color:#2f6fe0;border:1px solid rgba(52,120,246,.45);font-weight:600}</style>
+      <div class="fila" style="margin-top:8px"><label>Buscar<input id="glTxt" placeholder="Nota, cliente, forma o cuenta" oninput="App.glSuma()"></label><label>Entró a<select id="glDest" onchange="App.glSuma()">${opts([['', 'Todos'], ['caja', '💵 Caja (' + $$(l.filter(x => destCobro(x) === 'caja').reduce((a, x) => a + x.porReportar, 0)) + ')'], ['banco', '🏦 Banco (' + $$(l.filter(x => destCobro(x) === 'banco').reduce((a, x) => a + x.porReportar, 0)) + ')']].concat(l.some(x => destCobro(x) === 'sin') ? [['sin', 'Sin cuenta']] : []), '')}</select></label><button class="btn fijo" onclick="App.glMarcar(1)">Marcar visibles</button><button class="btn fijo" onclick="App.glMarcar(0)">Desmarcar todo</button></div>
+      <div style="max-height:44vh;overflow:auto;margin-top:6px">${l.map((x, i) => `<label class="check gl-c" data-dest="${destCobro(x)}" data-txt="${esc((x.folio + ' ' + x.cliente + ' ' + x.forma + ' ' + (x.banco || '')).toLowerCase())}" style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--borde)">
         <input type="checkbox" class="glChk" value="${i}" ${x.idForma === '1' ? 'checked' : ''} onchange="App.glSuma()" style="width:auto;margin-top:3px">
-        <span style="flex:1"><b>${esc(x.folio)}</b> · ${esc(x.fecha)} · ${esc(x.cliente || '')}<br><small class="muted">${esc(x.forma || '')}${x.suc ? ' · ' + esc(sucNom(x.suc)) : ''}${x.porReportar < x.monto ? ' · abono de ' + $$(x.monto) + ', ya facturado ' + $$(x.montoFac) : ''}</small></span>
+        <span style="flex:1"><b>${esc(x.folio)}</b> · ${esc(x.fecha)} · ${esc(x.cliente || '')}<br>${etqDestCobro(x)} <small class="muted">${esc(x.forma || '')}${x.suc ? ' · ' + esc(sucNom(x.suc)) : ''}${x.porReportar < x.monto ? ' · abono de ' + $$(x.monto) + ', ya facturado ' + $$(x.montoFac) : ''}</small></span>
         <span class="num"><b>${$$(x.porReportar)}</b></span></label>`).join('') || '<div class="vacio">No hay cobros por reportar en esas fechas</div>'}</div>
       <p id="glRes" style="margin-top:8px"></p>
       <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.glGuardar()">Ligar a la factura</button></div>`);
@@ -6304,13 +6309,14 @@ const App = (() => {
     const fac = $('#glFac').value, ex = g.globales.find(x => x.id === fac);
     document.querySelectorAll('.glN').forEach(x => x.style.display = fac === '' ? '' : 'none');
     document.querySelectorAll('.glX').forEach(x => x.style.display = fac === 'xml' ? '' : 'none');
-    const q = ($('#glTxt').value || '').toLowerCase();
-    document.querySelectorAll('.gl-c').forEach(el => { el.style.display = !q || el.dataset.txt.indexOf(q) >= 0 || el.querySelector('.glChk').checked ? '' : 'none'; });
+    const q = ($('#glTxt').value || '').toLowerCase(), dq = ($('#glDest') || {}).value || '';
+    document.querySelectorAll('.gl-c').forEach(el => { el.style.display = ((!q || el.dataset.txt.indexOf(q) >= 0) && (!dq || el.dataset.dest === dq)) || el.querySelector('.glChk').checked ? '' : 'none'; });
     const sel = [...document.querySelectorAll('.glChk')].filter(x => x.checked).map(x => g.lista[+x.value]);
     const suma = sel.reduce((a, x) => a + x.porReportar, 0), notas = new Set(sel.map(x => x.idVenta)).size;
     const total = ex ? ex.total : fac === '' && $('#glTot').value ? +$('#glTot').value : null, previo = ex ? ex.asignado : 0;
     const dif = total === null ? null : total - previo - suma;
-    ($('#glRes') || {}).innerHTML = sel.length ? `${sel.length} cobro(s) de ${notas} nota(s) · seleccionado <b>${$$(suma)}</b>${previo ? ' · ya ligado antes ' + $$(previo) : ''}${total !== null ? ` · factura ${$$(total)} → diferencia <b class="${Math.abs(dif) > 1 ? 'txt-mal' : ''}">${$$(dif)}</b> ${Math.abs(dif) <= 1 ? '✔ cuadra' : dif > 0 ? '(la factura ampara más de lo marcado)' : '(marcaste más de lo que ampara la factura)'}` : ''}` : '<span class="muted">Marca los cobros que ampara la factura.</span>';
+    const sCaja = sel.filter(x => destCobro(x) === 'caja').reduce((a, x) => a + x.porReportar, 0), sBan = sel.filter(x => destCobro(x) === 'banco').reduce((a, x) => a + x.porReportar, 0);
+    ($('#glRes') || {}).innerHTML = sel.length ? `${sel.length} cobro(s) de ${notas} nota(s) · seleccionado <b>${$$(suma)}</b> <small>(💵 caja ${$$(sCaja)} · 🏦 banco ${$$(sBan)}${suma - sCaja - sBan > 0.009 ? ' · sin cuenta ' + $$(suma - sCaja - sBan) : ''})</small>${previo ? ' · ya ligado antes ' + $$(previo) : ''}${total !== null ? ` · factura ${$$(total)} → diferencia <b class="${Math.abs(dif) > 1 ? 'txt-mal' : ''}">${$$(dif)}</b> ${Math.abs(dif) <= 1 ? '✔ cuadra' : dif > 0 ? '(la factura ampara más de lo marcado)' : '(marcaste más de lo que ampara la factura)'}` : ''}` : '<span class="muted">Marca los cobros que ampara la factura.</span>';
   }
   function glMarcar(si) { document.querySelectorAll('.gl-c').forEach(el => { if (!si || el.style.display !== 'none') el.querySelector('.glChk').checked = !!si; }); glSuma(); }
   async function glGuardar() {
