@@ -6,7 +6,7 @@
   if (/[?&]reiniciar/.test(location.search)) {
     navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })
       .then(function () { return window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('iv-app-') === 0; }).map(function (k) { return caches.delete(k); })); }) : 0; })
-      .catch(function () {}).then(function () { location.replace(location.pathname); });
+      .catch(function () {}).then(function () { try { sessionStorage.setItem('ivReinicio', '1'); } catch (e) {} location.replace(location.pathname); });
     return;
   }
   var recargando = false;
@@ -14,7 +14,9 @@
   // versión nueva activa: recién abierta se recarga sola; si ya estás trabajando, solo se avisa (para no perder lo capturado)
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (recargando) return;
-    if (Date.now() - cargada < 20000) { recargando = true; location.reload(); return; }
+    var reinicio = false; try { reinicio = !!sessionStorage.getItem('ivReinicio'); sessionStorage.removeItem('ivReinicio'); } catch (e) {}
+    // recién abierta, o justo después de «Actualizar» (aunque bajar la versión tarde más de 20 s): se recarga sola una vez
+    if (reinicio || Date.now() - cargada < 20000) { recargando = true; location.reload(); return; }
     if (document.getElementById('pwaNueva')) return;
     var b = document.createElement('div'); b.id = 'pwaNueva'; b.className = 'pwa-nueva';
     b.innerHTML = '<span>✨ Hay una versión nueva de la app</span><button class="btn primario chico">Recargar</button>';

@@ -1015,7 +1015,7 @@ const App = (() => {
   }
   async function revisarVersionApp() {
     const pwa = !!window.IV_API, act = pwa ? await versionActiva() : ''; let nueva = '';
-    if (pwa && navigator.onLine !== false) { try { const t = await (await fetch('sw.js?v=' + Date.now(), { cache: 'no-store' })).text(); nueva = (/const VERSION = '([^']+)'/.exec(t) || [])[1] || ''; } catch (e) {} }
+    if (pwa && navigator.onLine !== false) { try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text();   /* sin ?v=: la misma copia que instalará el equipo (si el CDN aún tiene la anterior, no avisa de más) */ nueva = (/const VERSION = '([^']+)'/.exec(t) || [])[1] || ''; } catch (e) {} }
     let srv = S.ver && S.ver.srv || '';
     if (navigator.onLine !== false && S.token) { try { const r = await pedir('ping', {}, true); if (r && r.v) srv = r.v; } catch (e) {} }
     S.ver = { act: act, nueva: nueva, srv: srv }; pintarVersion();

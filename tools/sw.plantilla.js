@@ -6,7 +6,11 @@ const EXTERNOS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.
 
 self.addEventListener('install', e => {
   // la versión nueva se activa de inmediato (no espera a que se cierren todas las ventanas)
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  // Cada archivo se pide con ?v=VERSION: así el CDN de GitHub (que guarda copias hasta 10 min) entrega SIEMPRE los de esta
+  // versión y nunca se mezcla un app.js viejo con un sw.js nuevo (eso hacía que el aviso de actualizar volviera a salir).
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ARCHIVOS.map(u =>
+    fetch(new Request(u + (u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(VERSION), { cache: 'reload' }))
+      .then(r => { if (!r.ok) throw new Error('No se pudo bajar ' + u); return c.put(u, r); })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('iv-app-') && k !== CACHE).map(k => caches.delete(k))))
