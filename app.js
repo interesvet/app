@@ -4532,6 +4532,7 @@ const App = (() => {
   async function verFactura(id) {
     S.facDet = id;
     let d; try { d = await pedir('detalleFactura', { id: id }); } catch (e) { return; }
+    if (facM()) { try { await timbEstado(); } catch (e) {} }
     S.facDetData = d;
     const dif = d.total === null ? null : d.total - d.asignado;
     modal('Factura ' + d.sf, `<div class="kpis"><div class="kpi"><small>Total factura</small><b>${d.total === null ? '—' : $$(d.total)}</b><span>${esc(d.fecha || '')}${d.global ? ' · Global' : ''}</span></div>
@@ -4539,9 +4540,10 @@ const App = (() => {
       <div class="kpi"><small>Diferencia</small><b class="${dif !== null && Math.abs(dif) > 1 ? 'error' : ''}">${dif === null ? '—' : $$(dif)}</b><span>${dif === null ? 'falta el XML' : Math.abs(dif) <= 1 ? 'cuadra ✔' : dif > 0 ? 'falta asignar' : 'se asignó de más'}</span></div></div>
       ${d.estado === 'Cancelada' ? `<div class="aviso-cand">🚫 <b>Cancelada ante el SAT${d.fechaCancelacion ? ' el ' + esc(d.fechaCancelacion) : ''}</b>${d.urlAcuse ? ` · <a href="${esc(d.urlAcuse)}" target="_blank">ver acuse</a>` : ''}<br>
         ${d.sustituidaPor ? `Sustituida por <a href="#" onclick="event.preventDefault();App.verFactura('${esc(d.idSustituidaPor)}')"><b>${esc(d.sustituidaPor)}</b></a>: sus notas pasaron a esa factura.` : `Sus notas quedaron <b>por facturar</b> hasta que subas la factura nueva.<div class="acciones" style="justify-content:flex-start;margin-top:6px"><button class="btn primario" onclick="App.formSustituir('${d.id}')">🔁 Subir la factura que la sustituye</button></div>`}</div>` : ''}
-      ${d.sustituye ? `<p class="muted peq">🔁 Sustituye a <a href="#" onclick="event.preventDefault();App.verFactura('${esc(d.idSustituye)}')">${esc(d.sustituye)}</a> (cancelada).</p>` : ''}${d.avisoSust ? `<div class="aviso-cand">⚠️ ${esc(d.avisoSust)}</div>` : ''}
+      ${d.sustPend && !d.sustPend.cancelada && d.estado !== 'Cancelada' ? `<div class="aviso-cand" style="border-color:var(--ok)">🔁 <b>La sustituye <a href="#" onclick="event.preventDefault();App.verFactura('${esc(d.sustPend.id)}')">${esc(d.sustPend.sf)}</a></b> (ya timbrada, relación 04). Falta <b>cancelar ésta con motivo 01</b>; al quedar cancelada, sus notas y abonos pasan solos a ${esc(d.sustPend.sf)}.<br><small class="muted">Si tiene complementos de pago, primero tienen que quedar cancelados.</small>${facM() ? `<div class="acciones" style="justify-content:flex-start;margin-top:6px"><button class="btn peligro" onclick="App.sustCancelar('${esc(d.id)}')">🚫 Cancelar con motivo 01</button></div>` : ''}</div>` : ''}
+      ${d.sustituye ? `<p class="muted peq">🔁 Sustituye a <a href="#" onclick="event.preventDefault();App.verFactura('${esc(d.idSustituye)}')">${esc(d.sustituye)}</a>${d.idSustituye && !(d.notas || []).length ? ' · sus notas pasan aquí cuando se cancele ' + esc(d.sustituye) : ' (cancelada)'}.</p>` : ''}${d.avisoSust ? `<div class="aviso-cand">⚠️ ${esc(d.avisoSust)}</div>` : ''}
       <p>${esc(d.receptor || '')} ${d.rfc ? '· RFC ' + esc(d.rfc) : ''}${d.uuid ? '<br><small class="muted">UUID ' + esc(d.uuid) + '</small>' : ''}${d.comentarios ? '<br><small class="muted">' + esc(d.comentarios) + '</small>' : ''}</p>
-      <div class="acciones" style="justify-content:flex-start"><button class="btn" onclick="App.ctCobrosFactura('${d.id}')">💵 Cobros y comprobantes</button>${d.estado !== 'Cancelada' && d.origen === 'Timbrada en la app' && facM() ? `<button class="btn peligro" onclick="App.timbCancelarForm('${esc(d.id)}','${esc(d.sf)}')">🚫 Cancelar ante el SAT</button>` : ''}${d.estado !== 'Cancelada' && (d.urlPdf || d.urlXml) ? `<button class="btn" onclick="App.enviarFactCli('${esc(d.id)}')">📤 Enviar al cliente</button>` : ''}${d.urlPdf ? `<a class="btn" target="_blank" href="${esc(d.urlPdf)}">📄 PDF</a>` : ''}${d.urlXml ? `<a class="btn" target="_blank" href="${esc(d.urlXml)}">🧾 XML</a>` : ''}${d.estado !== 'Cancelada' && d.urlXml && verDatosFac() ? `<button class="btn" onclick="App.pdfDisenoForm('${esc(d.id)}','${esc(d.sf)}')">🎨 PDF con mi diseño</button>` : ''}${d.global || d.rfc === 'XAXX010101000' ? `<button class="btn primario" onclick="App.formGlobal('${d.id}', '${esc((d.fechaISO || '').slice(0, 8))}01', '${esc(d.fechaISO || '')}')">➕ Agregar abonos cobrados</button>` : ''}${d.estado !== 'Cancelada' ? `<button class="btn" onclick="App.formCancelarFactura('${d.id}')">🚫 Se canceló (acuse del SAT)</button>` : ''}</div>
+      <div class="acciones" style="justify-content:flex-start"><button class="btn" onclick="App.ctCobrosFactura('${d.id}')">💵 Cobros y comprobantes</button>${d.estado !== 'Cancelada' && !d.global && (d.notas || []).length === 1 && !(d.sustPend && !d.sustPend.cancelada) && facM() && S.timb && S.timb.activo ? `<button class="btn primario" onclick="App.sustForm('${esc(d.id)}')" title="Timbra una factura nueva relacionada con ésta (motivo 01) sin cancelarla todavía">🔁 Sustituir esta factura</button>` : ''}${d.estado !== 'Cancelada' && d.origen === 'Timbrada en la app' && facM() ? `<button class="btn peligro" onclick="App.timbCancelarForm('${esc(d.id)}','${esc(d.sf)}')">🚫 Cancelar ante el SAT</button>` : ''}${d.estado !== 'Cancelada' && (d.urlPdf || d.urlXml) ? `<button class="btn" onclick="App.enviarFactCli('${esc(d.id)}')">📤 Enviar al cliente</button>` : ''}${d.urlPdf ? `<a class="btn" target="_blank" href="${esc(d.urlPdf)}">📄 PDF</a>` : ''}${d.urlXml ? `<a class="btn" target="_blank" href="${esc(d.urlXml)}">🧾 XML</a>` : ''}${d.estado !== 'Cancelada' && d.urlXml && verDatosFac() ? `<button class="btn" onclick="App.pdfDisenoForm('${esc(d.id)}','${esc(d.sf)}')">🎨 PDF con mi diseño</button>` : ''}${d.global || d.rfc === 'XAXX010101000' ? `<button class="btn primario" onclick="App.formGlobal('${d.id}', '${esc((d.fechaISO || '').slice(0, 8))}01', '${esc(d.fechaISO || '')}')">➕ Agregar abonos cobrados</button>` : ''}${d.estado !== 'Cancelada' ? `<button class="btn" onclick="App.formCancelarFactura('${d.id}')">🚫 Se canceló (acuse del SAT)</button>` : ''}</div>
       ${tabla([{ t: 'Nota', h: x => `<b>${esc(x.folio)}</b><br><small class="muted">${esc(x.fecha)}</small>` }, { t: 'Cliente', h: x => esc(x.cliente) },
         { t: 'Total nota', num: 1, h: x => $$(x.totalNota) + (x.nc ? `<br><small class="muted">N/C −${$$(x.nc)} → a facturar ${$$(x.facturable)}</small>` : '') }, { t: 'Monto en esta factura', num: 1, h: x => (x.monto === null ? '<span class="etq av">por definir</span>' : $$(x.monto)) + (x.cobros ? `<br><small class="muted">${x.cobros} abono(s)</small>` : '') },
         { t: 'Otras facturas', h: x => esc(x.otras.join(', ')) },
@@ -7489,6 +7491,7 @@ const App = (() => {
           'Al cancelarse, sus notas quedan «por facturar». Abre la nota (Ventas › Notas o Facturación › Por facturar) y toca 🧾 Timbrar factura: revisa los datos y timbra la nueva.',
           'Si la nueva es PPD y la nota ya tenía abonos: ve a 💳 Complementos de pago; los abonos aparecen pendientes de la factura nueva. Elige la forma de pago y timbra su complemento.',
           'Manda al cliente la factura nueva (📤 Enviar al cliente) y, si aplica, su complemento.']],
+        ['p', '🔁 Sustituir sin esperar (motivo 01): abre la factura vigente › 🔁 Sustituir esta factura. Corrige los datos y timbra: la nueva sale relacionada con la anterior (tipo de relación 04 · sustitución) y la anterior sigue vigente. Cuando sus complementos de pago ya estén cancelados, en la factura anterior toca 🚫 Cancelar con motivo 01 (la app pone sola el folio fiscal de la nueva). Al quedar cancelada (si el cliente debe aceptarla, cuando la acepte), la nota y sus abonos pasan solos a la nueva; si era PPD, timbra en 💳 Complementos de pago el complemento de sus abonos con la factura nueva. Por ahora es para facturas de una sola nota.'],
         ['p', 'Si la factura nueva la hiciste fuera de la app: en la factura cancelada toca 🔁 Subir la factura que la sustituye y sube su XML; las notas y abonos pasan a la nueva con los mismos montos.'],
         ['p', 'Factura global (público en general): mismo proceso; al quedar cancelada, lo cobrado vuelve a quedar por reportar y se junta otra vez en 🧾 Armar global del mes.']] },
       { h: 'Cobrar', p: 'cobranza', b: [['p', 'En la nota toca Registrar cobro: monto (trae el saldo), fecha, forma de pago, cuenta o caja, terminal y referencia si fue con tarjeta, nota y comprobante (foto y/o PDF). Sin señal, el cobro queda guardado y se envía al reconectar.']] },
@@ -10361,10 +10364,12 @@ const App = (() => {
   }
 
   /* ---------- 🧾 Timbrar la factura de una nota ---------- */
-  async function timbrarNotaForm(id) {
+  async function timbrarNotaForm(id, sust) {
     let r; try { r = await pedir('prepararTimbrado', { ID_Venta: id }); } catch (e) { return; }
+    S.timbSust = sust || null;
+    if (sust) r.avisos = r.avisos.filter(a => !/ya tiene factura/i.test(a));
     S.timbP = r; const cat = D().catalogos || {}, rc = r.receptor, t = r.totales;
-    modal('🧾 Factura de la nota ' + r.nota, `<p style="margin-top:0">${timbEtq(r.amb)} ${r.sf ? '· Serie-folio <b>' + esc(r.sf) + '</b>' + (r.amb !== 'produccion' ? ' <small class="muted">(folio de prueba)</small>' : '') : ''} ${r.cpExp ? '· Expedida en C.P. ' + esc(r.cpExp) : ''}</p>
+    modal((sust ? '🔁 Factura que sustituye a ' + sust.sf + ' · nota ' : '🧾 Factura de la nota ') + r.nota, (sust ? `<div class="aviso-cand" style="border-color:var(--ok)">🔁 Se timbra una factura <b>nueva relacionada con ${esc(sust.sf)}</b> (relación 04 · sustitución). ${esc(sust.sf)} <b>sigue vigente</b> hasta que la canceles con <b>motivo 01</b>; en ese momento la nota y sus abonos pasan solos a la nueva. Corrige abajo lo que estaba mal.</div>` : '') + `<p style="margin-top:0">${timbEtq(r.amb)} ${r.sf ? '· Serie-folio <b>' + esc(r.sf) + '</b>' + (r.amb !== 'produccion' ? ' <small class="muted">(folio de prueba)</small>' : '') : ''} ${r.cpExp ? '· Expedida en C.P. ' + esc(r.cpExp) : ''}</p>
       ${r.avisos.map(a => `<div class="aviso-cand">⚠️ ${esc(a)}</div>`).join('')}
       <div class="fila" style="align-items:center;margin:10px 0 4px"><h4 style="margin:0;flex:1">Cliente</h4><button class="btn chico fijo" onclick="App.timbPubGral()" title="Nota que pagaron sin pedir factura: se timbra al RFC genérico XAXX010101000 como venta al público">👥 Público en general</button></div>
       <div class="rejilla"><label>RFC<input id="tfRfc" value="${esc(rc.rfc)}" style="text-transform:uppercase"></label><label>Razón social (como en su constancia, sin "S.A. de C.V.")<input id="tfNom" value="${esc(rc.nombre)}" style="text-transform:uppercase"></label>
@@ -10380,10 +10385,12 @@ const App = (() => {
         { t: 'Cant.', num: 1, h: x => nf(x.q) }, { t: 'Precio', num: 1, h: x => $$(x.precio) }, { t: 'Desc.', num: 1, h: x => x.desc ? $$(x.desc) : '—' }, { t: 'IVA', num: 1, h: x => x.exento ? 'Exento' : Math.round(x.tasa * 100) + '%' }, { t: 'Importe', num: 1, h: x => $$(x.total) }], r.conceptos)}</div>
       ${r.conceptos.some(x => !x.clave) ? `<div class="acciones izq"><button class="btn" onclick="App.clavesSat('${esc(r.id)}')">🏷️ Asignar claves del SAT</button></div>` : ''}
       <p style="text-align:right;margin:8px 0 0">Subtotal <b>${$$(t.sub)}</b>${t.desc ? ' · Descuento <b>' + $$(t.desc) + '</b>' : ''} · IVA <b>${$$(t.iva)}</b> · Total <b class="ok-txt" style="font-size:1.15em">${$$(t.total)}</b></p>
-      <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" ${r.puede ? '' : 'disabled title="Corrige los avisos primero"'} onclick="App.timbrarNota()">🧾 ${r.amb === 'produccion' ? 'Timbrar factura' : 'Timbrar de prueba'}</button></div>`);
+      <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" ${r.puede ? '' : 'disabled title="Corrige los avisos primero"'} onclick="App.timbrarNota()">${sust ? '🔁 ' + (r.amb === 'produccion' ? 'Timbrar la que sustituye' : 'Timbrar sustituta de prueba') : '🧾 ' + (r.amb === 'produccion' ? 'Timbrar factura' : 'Timbrar de prueba')}</button></div>`);
     const so = S.timbSol; S.timbSol = null;
     if (so) { if (so.uso && $('#tfUso')) $('#tfUso').value = so.uso; if (so.metodo && $('#tfMet')) $('#tfMet').value = so.metodo; timbMet(); if (so.forma && $('#tfForma') && so.metodo !== 'PPD') $('#tfForma').value = String(Number(so.forma)); S.timbDeSol = so.id; return; }
-    S.timbDeSol = null; timbMet();
+    S.timbDeSol = null;
+    if (sust && /^(PUE|PPD)$/.test(sust.metodo || '') && $('#tfMet')) { $('#tfMet').value = sust.metodo; const pm = $('#tfMet').closest('label'); if (pm) pm.insertAdjacentHTML('beforeend', `<small class="muted">Se propone el mismo método que ${esc(sust.sf)} (${esc(sust.metodo)}).</small>`); }
+    timbMet();
   }
   /** Llena el formulario para timbrar al público en general (RFC genérico del SAT). */
   function timbPubGral() {
@@ -10401,8 +10408,11 @@ const App = (() => {
     const r = S.timbP; if (!r) return;
     const rec = { rfc: $('#tfRfc').value.trim(), nombre: $('#tfNom').value.trim(), cp: $('#tfCp').value.trim(), regimen: $('#tfReg').value, uso: $('#tfUso').value, email: $('#tfMail').value.trim() };
     const met = $('#tfMet').value, forma = $('#tfForma').value;
-    if (!confirm((r.amb === 'produccion' ? '⚠️ PRODUCCIÓN · ES REAL ANTE EL SAT\n¿Timbrar la factura?' : '🧪 PRUEBAS · sin validez\n¿Timbrar una factura de prueba?') + '\n\n' + rec.nombre + ' · ' + rec.rfc + '\nTotal ' + $$(r.totales.total) + ' · ' + met)) return;
-    let x; try { x = await pedir('timbrarNota', { ID_Venta: r.id, receptor: rec, metodo: met, forma: forma, guardarCliente: $('#tfGuardar').checked }); } catch (e) { return; }
+    const su = S.timbSust;
+    if (!confirm((r.amb === 'produccion' ? '⚠️ PRODUCCIÓN · ES REAL ANTE EL SAT\n¿Timbrar la factura?' : '🧪 PRUEBAS · sin validez\n¿Timbrar una factura de prueba?') + (su ? '\n🔁 Sustituye a ' + su.sf + ' (relación 04)' : '') + '\n\n' + rec.nombre + ' · ' + rec.rfc + '\nTotal ' + $$(r.totales.total) + ' · ' + met)) return;
+    let x; try { x = await pedir(su ? 'timbrarSustituta' : 'timbrarNota', su ? { idFactura: su.id, receptor: rec, metodo: met, forma: forma, guardarCliente: $('#tfGuardar').checked } : { ID_Venta: r.id, receptor: rec, metodo: met, forma: forma, guardarCliente: $('#tfGuardar').checked }); } catch (e) { return; }
+    S.timbSust = null;
+    if (su && !x.prueba) { toast('✅ ' + x.sf + ' timbrada: sustituye a ' + su.sf + '. Ahora cancela ' + su.sf + ' con motivo 01.'); verFactura(su.id); if (S.vista === 'ventas') refrescarVentasVista(); return; }
     S.timbUlt = x;
     if (x.prueba) {
       modal('✅ Factura de prueba timbrada', `<div class="aviso-cand" style="border-color:var(--ok)">🧪 <b>Prueba sin validez ante el SAT</b> · no se ligó a la nota.</div>
@@ -10419,7 +10429,23 @@ const App = (() => {
     const x = S.timbUlt; if (!x || !x.fmId) return;
     try { const r = await pedir('cancelarTimbrada', { fmId: x.fmId, motivo: '02' }); toast('Prueba: ' + (r.estado || 'enviada') + (r.mensaje ? ' · ' + r.mensaje : '')); cerrarModal(); } catch (e) {}
   }
+  /** 🔁 Sustituir una factura vigente: timbra la nueva relacionada (04) con los datos corregidos. */
+  function sustForm(idFac) {
+    const d = S.facDetData; if (!d || d.id !== idFac) return verFactura(idFac);
+    if ((d.notas || []).length !== 1) return toast('Por ahora la sustitución desde la app es para facturas de una sola nota', true);
+    timbrarNotaForm(d.notas[0].id, { id: d.id, sf: d.sf, uuid: d.uuid, metodo: String(d.metodo || '').trim().toUpperCase() });
+  }
+  /** 🔁 Cancela con motivo 01 la factura que ya tiene su sustituta timbrada. */
+  async function sustCancelar(idFac) {
+    const d = S.facDetData || {}, sp = d.sustPend || {};
+    if (!confirm('¿Cancelar ' + (d.sf || 'la factura') + ' ante el SAT con motivo 01 (la sustituye ' + (sp.sf || 'la nueva') + ')?\nNo se puede deshacer.')) return;
+    try { const r = await pedir('cancelarTimbrada', { id: idFac, motivo: '01' });
+      toast(r.estadoSat === 'pendiente' ? '⏳ Cancelación en espera: el cliente debe aceptarla en su buzón del SAT. Cuando la acepte, la nota pasa sola a ' + (sp.sf || 'la nueva') : '🚫 Cancelada · la nota y sus abonos pasaron a ' + (sp.sf || 'la nueva'));
+      verFactura(idFac); if (S.vista === 'ventas') refrescarVentasVista(); } catch (e) {}
+  }
   function timbCancelarForm(idFac, sf) {
+    const dd = S.facDetData && S.facDetData.id === idFac ? S.facDetData : {}, sp = dd.sustPend && !dd.sustPend.cancelada ? dd.sustPend : null;
+    if (sp) return sustCancelar(idFac);
     modal('🚫 Cancelar ante el SAT · ' + sf, `<p class="muted" style="margin-top:0">La cancelación se manda al SAT por medio de Facturama. Si el cliente debe aceptarla, quedará en espera hasta que responda.</p>
       <label>Motivo<select id="tcMot" onchange="document.getElementById('tcSustL').style.display=this.value==='01'?'':'none'">${opts([['02', '02 · Emitida con errores sin relación'], ['01', '01 · Emitida con errores con relación (la sustituye otra)'], ['03', '03 · No se llevó a cabo la operación'], ['04', '04 · Operación nominativa en factura global']], '02')}</select></label>
       <label id="tcSustL" style="display:none">Folio fiscal (UUID) de la factura que la sustituye<input id="tcSust" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" style="text-transform:uppercase"></label>
@@ -19279,7 +19305,7 @@ const App = (() => {
 
   /* ---------------- API pública (para onclick) ---------------- */
   return {
-    formArmarGlobal, armarGlobal, agMarcarDest, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
+    formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
     cargarMensajes, msjAccion, msjCopiar, formPlantillas, pltVista, pltInsertar, pltOriginal, guardarPlantillas,
