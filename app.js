@@ -3608,7 +3608,7 @@ const App = (() => {
         if (l.lote && !ls.some(x => x.k === l.lote)) ls.unshift({ k: l.lote, l: (l.loteTxt || 'Lote guardado'), c: l.cadTxt || 'sin existencia hoy', q: '' });
         const selLote = ls.length ? `<select data-f="lote"><option value="">Auto (caduca primero)</option>${ls.map(x => `<option value="${esc(x.k)}" ${x.k === l.lote ? 'selected' : ''}>${esc(x.l)} · ${esc(x.c)}${x.q !== '' ? ' · ' + nf(x.q) + ' disp.' : ''}</option>`).join('')}</select>`
           : `<small class="${ex > 0 ? 'muted' : 'error'}">${ex > 0 ? 'Sin lote' : 'Sin existencia en ' + esc(sucNom(v.suc))}</small>`;
-        return `<div class="linea" data-i="${i}"><div class="nom"><b>${esc(p.nombre)}</b><small>${esc(l.id)} · Exist. <span style="font-weight:600" class="${ex < (Number(l.cant) || 0) ? 'error' : ''}">${nf(ex)}</span> en ${esc(sucNom(v.suc))}${porLlegarHtml(l.id, v.suc)}${p.iva ? ' · IVA <span data-iva></span>' : ' · Exento de IVA'}</small>${otras ? `<small class="muted">${esc(otras)}</small>` : ''}</div><div>${selLote}</div>
+        return `<div class="linea" data-i="${i}"><div class="nom"><b>${esc(p.nombre)}</b><small>${esc(l.id)} · Exist. <span style="font-weight:600" class="${ex < (Number(l.cant) || 0) ? 'error' : ''}">${nf(ex)}</span> en ${esc(sucNom(v.suc))}${porLlegarHtml(l.id, v.suc)}${p.iva ? ' · IVA <span data-iva></span>' : ' · IVA 0 %'}</small>${otras ? `<small class="muted">${esc(otras)}</small>` : ''}</div><div>${selLote}</div>
           <div><input type="number" data-f="cant" min="0" step="any" value="${l.cant}" inputmode="decimal"></div>
           <div><input type="number" data-f="precio" step="0.01" value="${l.precio}" ${ep ? '' : 'readonly'} inputmode="decimal"><span data-ref>${refPrecio((p.precios || {})[v.lista], l.precio)}</span></div>
           <div><input type="number" data-f="desc" step="0.01" value="${l.desc}" ${ep ? '' : 'readonly'} inputmode="decimal"><small class="ref-precio baja" data-dsc></small></div>
@@ -8556,7 +8556,7 @@ const App = (() => {
         html += `<tr class="grupo"><td colspan="${7 + cols.length}"><label class="lp-grupo no-imprimir" onclick="event.stopPropagation()"><input type="checkbox" ${n === ids.length ? 'checked' : ''} ${n && n < ids.length ? 'data-mixto="1"' : ''} onchange="App.lpMarcarGrupo(${k}, this.checked)"></label>${esc(g)} <small>(${l.filter(x => gk(x) === g).length}${n ? '<span class="no-imprimir"> · ' + n + ' marcados</span>' : ''})</small></td></tr>`;
       }
       html += `<tr class="clic" onclick="App.verPreciosProducto('${esc(p.id)}')"><td class="no-imprimir"><span class="lp-marca"><input type="checkbox" ${f.marc[p.id] ? 'checked' : ''} onclick="event.stopPropagation();App.lpMarcar('${esc(p.id)}', this.checked)">${imgMini(p)}</span></td><td>${esc(p.id)}</td><td><b>${esc(p.nombre)}</b></td><td class="ocultar-movil">${esc(p.unidad)}</td>
-        <td class="ocultar-movil">${esc(f.grupo === 'lab' ? p.categoria : p.lab)}</td><td class="ocultar-movil">${p.iva ? 'Con IVA' : 'Exento'}</td>
+        <td class="ocultar-movil">${esc(f.grupo === 'lab' ? p.categoria : p.lab)}</td><td class="ocultar-movil">${p.iva ? 'Con IVA' : 'Sin IVA (0 %)'}</td>
         ${cols.map(x => `<td class="num">${p.precios[x] ? (cols.length === 1 ? '<b>' + $$(precio(p, x)) + '</b>' : $$(precio(p, x))) : '—'}</td>`).join('')}
         <td class="num no-imprimir">${nf(existencia(p.id, suc))}</td></tr>`;
     });
@@ -8651,7 +8651,7 @@ const App = (() => {
     const cols = [{ t: 'Lista', h: x => x.l === marca ? `<b>${esc(x.l)}</b> <span class="etq ok">${c ? 'Lista del cliente' : 'Seleccionada'}</span>` : esc(x.l) },
       { t: 'Sin IVA', num: 1, h: x => x.v ? $$(x.v) : '—' }, { t: 'Con IVA', num: 1, h: x => x.v ? $$(x.v * (1 + (p.iva || 0))) : '—' }];
     if (puede('ver_utilidades') && p.costo) cols.push({ t: 'Margen', num: 1, h: x => x.v ? ((x.v - p.costo) / x.v * 100).toFixed(1) + '%' : '—' });
-    modal(p.nombre, `${bloqueFoto(p)}<p class="muted">${esc(p.id)} · ${esc(p.unidad)} · ${esc(p.categoria || '')} · ${esc(p.lab || '')} · ${p.iva ? 'Con IVA' : 'Exento de IVA'}${p.especies ? ' · ' + esc(p.especies) : ''}</p>
+    modal(p.nombre, `${bloqueFoto(p)}<p class="muted">${esc(p.id)} · ${esc(p.unidad)} · ${esc(p.categoria || '')} · ${esc(p.lab || '')} · ${p.iva ? 'Con IVA' : 'IVA 0 %'}${p.especies ? ' · ' + esc(p.especies) : ''}</p>
       ${tabla(cols, filas)}<h4 style="margin:14px 0 8px">Existencias</h4>${tabla([{ t: 'Sucursal', k: 's' }, { t: 'Existencia', num: 1, h: x => nf(x.q) }], exist, { vacio: 'Sin existencia' })}
       ${puede('ventas') ? `<div class="acciones"><button class="btn primario" onclick="App.venderProducto('${esc(id)}')">🛒 Agregar a una venta</button></div>` : ''}`);
     cargarFotoGrande(id);
@@ -8912,7 +8912,7 @@ const App = (() => {
     const l = S.mz.filas.filter(f => S.mzAlta[f.id] && !f.existe && !mzRep(f));
     if (!l.length) return;
     const ps = D().productos || [], cats = [...new Set(ps.map(p => p.categoria).filter(Boolean))].sort(), labs = [...new Set(ps.map(p => p.lab).filter(Boolean).concat(l.map(f => mzLabSugerido(f.hoja, f.lab))))].sort();
-    const tasas = (D().catalogos || {}).tasasIva || [['T_Ex', 'Exento']];
+    const tasas = (D().catalogos || {}).tasasIva || [['T_0', '0 %']];
     const nom = f => f.presentacion && f.nombreMatriz.toLowerCase().indexOf(f.presentacion.toLowerCase()) < 0 ? f.nombreMatriz + ', ' + f.presentacion : f.nombreMatriz;
     const dl = (id, ops) => `<datalist id="${id}">${ops.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
     modal('Dar de alta ' + l.length + ' productos desde la Matriz', `<p class="muted">Se crean <b>activos</b>, unidad <b>Pieza</b>, con control de lote y caducidad, y con todos los precios de la Matriz.
@@ -8925,7 +8925,7 @@ const App = (() => {
         <td><input data-c="nombre" value="${esc(nom(f))}" style="min-width:170px"></td>
         <td><input data-c="lab" list="mzDlLab" value="${esc(mzLabSugerido(f.hoja, f.lab))}" style="min-width:115px"></td>
         <td><input data-c="categoria" list="mzDlCat" placeholder="Categoría" style="min-width:115px"></td>
-        <td><select data-c="tasa" style="min-width:110px">${opts(tasas, 'T_Ex')}</select></td><td class="num">${f.nuevo.Precio_Aliado ? $$(f.nuevo.Precio_Aliado) : '—'}</td></tr>`).join('')}
+        <td><select data-c="tasa" style="min-width:110px">${opts(tasas, 'T_0')}</select></td><td class="num">${f.nuevo.Precio_Aliado ? $$(f.nuevo.Precio_Aliado) : '—'}</td></tr>`).join('')}
       </tbody></table></div>
       <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.mzAltaGuardar()">➕ Dar de alta ${l.length}</button></div>`);
   }
@@ -12059,7 +12059,7 @@ const App = (() => {
       { k: 'En_Promocion', t: '🏷️ En promoción (sin regalo de cumpleaños)', tipo: 'check' },
       { k: 'Especies', t: 'Especies', ancho: 1 }, { k: 'Descripcion', t: 'Descripción / fórmula', tipo: 'textarea', ancho: 1 }, { k: 'Indicaciones', t: 'Indicaciones', tipo: 'textarea', ancho: 1 },
       { k: 'Dosis', t: 'Dosis', tipo: 'textarea', ancho: 1 }, { k: 'Tiempo_retiro', t: 'Tiempo de retiro' }, { k: 'Advertencias', t: 'Advertencias', tipo: 'textarea', ancho: 1 }];
-    const ini = p ? full : { Activo: 'SI', Unidad_Venta: 'Pieza', Piezas_por_Unidad: 1, TASA_IVA: 'T_Ex', Usa_Lote: true, Usa_Caducidad: true };
+    const ini = p ? full : { Activo: 'SI', Unidad_Venta: 'Pieza', Piezas_por_Unidad: 1, TASA_IVA: 'T_0', Usa_Lote: true, Usa_Caducidad: true };
     S.formIni = ini;
     modal(p ? 'Editar ' + p.nombre : 'Nuevo producto', `${p ? `<div class="foto-editar"><div class="foto-prod" id="fotoEdit" data-grande="${esc(p.id)}">${p.foto ? '<span class="muted">Cargando foto…</span>' : '<span class="muted">Sin foto</span>'}</div>
       <label class="btn">📷 ${p.foto ? 'Cambiar foto' : 'Agregar foto'}<input type="file" accept="image/&#42;" style="display:none" onchange="App.subirFoto('${esc(p.id)}', this)"></label></div>`
