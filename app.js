@@ -59,7 +59,7 @@ const App = (() => {
     const c = navigator.connection;
     if (debilSistema()) return 'debil';
     const l = RED.lat.slice(-3);
-    if (l.length >= 2 && l.reduce((a, b) => a + b, 0) / l.length > 9000) return 'debil';
+    if (l.length >= 2 && l.reduce((a, b) => a + b, 0) / l.length > 10000) return 'debil';
     return c && c.effectiveType ? 'buena' : '?';
   }
   /** ¿Hay señal suficiente para sincronizar? Prueba real con el servidor (respuesta en menos de 6 s), máx. una vez por minuto. */
@@ -68,7 +68,7 @@ const App = (() => {
     if (navigator.onLine === false || debilSistema()) return (RED.fuerte = false);
     if (!forzar && RED.fuerte !== null && Date.now() - RED.prueba < 60000) return RED.fuerte;
     const t0 = Date.now(); let ok = false;
-    try { await Promise.race([call('ping', {}), new Promise((_, r) => setTimeout(() => r(new Error('lento')), 8000))]); ok = Date.now() - t0 < 6000; } catch (e) { ok = false; }
+    try { await Promise.race([call('ping', {}), new Promise((_, r) => setTimeout(() => r(new Error('lento')), 12000))]); ok = Date.now() - t0 < 10000; } catch (e) { ok = false; }
     RED.prueba = Date.now(); RED.fuerte = ok;
     return ok;
   }
@@ -433,15 +433,16 @@ const App = (() => {
   }
   // Ventas y cobros (con ID propio, el servidor no los duplica): con señal débil no se espera de más; se guardan en la cola.
   const ENCOLA_RAPIDO = { guardarVenta: 1, guardarCobro: 1, guardarCotizacion: 1 };
+  const LIGERAS = { ping: 1, version: 1, renovarSesion: 1 };
   function call(accion, params) {
     return new Promise((res0, rej0) => {
       const t0 = Date.now(); let listo = false;
-      const res = v => { if (listo) return; listo = true; RED.lat.push(Date.now() - t0); if (RED.lat.length > 10) RED.lat.shift(); res0(v); };
+      const res = v => { if (listo) return; listo = true; if (LIGERAS[accion]) { RED.lat.push(Date.now() - t0); if (RED.lat.length > 10) RED.lat.shift(); } res0(v); };   // 📶 solo las consultas ligeras miden la señal: una consulta pesada que tarda en el servidor no es mala señal
       const rej = e => { if (listo) return; listo = true; rej0(e); };
       if (ENCOLA_RAPIDO[accion]) {
         const s = senal();
         if (s === 'sin') { const e = new Error('Sin conexión'); e.red = true; return rej(e); }
-        setTimeout(() => { const e = new Error('Señal débil'); e.red = true; e.lento = true; RED.fuerte = false; rej(e); }, s === 'debil' ? 15000 : 35000);
+        setTimeout(() => { const e = new Error('Señal débil'); e.red = true; e.lento = true; RED.fuerte = false; rej(e); }, s === 'debil' ? 30000 : 55000);
       }
       if (typeof google === 'undefined' || !google.script) {
         const e = new Error('Sin conexión'); e.red = true;
@@ -1126,6 +1127,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 446, f: '03/12/2026', t: [{ x: '🧮 Contabilidad del mes: sumas de Subtotal, IVA y Total al pie de Compras y Gastos, y en la pestaña Gastos dos recuadros nuevos: «Gasto bruto, notas de crédito y neto» y «Notas de crédito recibidas» (las de gastos y las de proveedores, con su UUID).', p: 'bancos' }, { x: '📶 Conexión más estable: una consulta que tarda en el servidor ya no se toma como «mala señal», y guardar una venta o un cobro espera más antes de mandarlo a la cola sin conexión.', p: '' }] },
     { v: 445, f: '03/12/2026', t: [{ x: '📄 Infografías en PDF: en GRAMSEE › «Agregar infografía» ya puedes elegir un PDF (hasta 20 MB). La primera página queda como portada y los clientes registrados lo abren completo en la página.', p: 'dueno' }] },
     { v: 444, f: '03/12/2026', t: [{ x: '🛒 GRAMSEE: a cada video o infografía ligas productos por 📂 categoría o por 💊 nombre del producto (todas sus presentaciones juntas). En la página sale «Ver productos relacionados» y el cliente elige la presentación en el catálogo.', p: 'dueno' }] },
     { v: 443, f: '03/12/2026', t: [{ x: '🛒 Infografías con productos: al agregar o editar una infografía de GRAMSEE puedes ligar productos (opcional). En la página, el cliente ve la lista y el botón «🛒 Cotizar productos de la infografía».', p: 'dueno' }] },
@@ -7550,7 +7552,7 @@ const App = (() => {
         ['ul', ['Gastos › aviso 🛰️ → «Bajar del SAT y subir» (o el enlace «guía y subir» debajo de los recuadros).', 'En el portal del SAT (Factura electrónica): Consultar facturas recibidas → Fecha de emisión → año y mes → Buscar CFDI → marca todas → Descargar seleccionados (se baja un .zip; si hay varias páginas, repite en cada una).', 'En la app elige el mes y el .zip y toca Subir: solo se registran las que faltaban (no llegaron por correo); cada una va a Compras o a Gastos. Al final ves cuántas faltaban.', 'El mes queda marcado como revisado ✔. Tu contraseña y tu e.firma del SAT no se guardan en la app.']]] },
       { h: '🧾 Gastos sin factura', p: () => puede('dueno') || puede('capturar_gastos'), b: [['p', 'Gastos › 🧾 Sin factura (o el botón ➕ Gasto sin factura): nómina, caja chica, propinas y todo pago sin CFDI.'],
         ['ul', ['Captura fecha, rubro › concepto, sucursal, descripción, importe (y el IVA si aplica), cómo se pagó y, si quieres, una foto o PDF del comprobante.', 'Repetir cada semana, cada 15 días o cada mes: cuenta una vez por periodo hasta la fecha que indiques o hasta que lo quites (por ejemplo la nómina o la renta).', 'Entran al estado de gastos igual que las facturas y aparecen en Facturas con la etiqueta «🧾 sin factura».', 'Quitar un gasto que se repite: «Dejar de repetir desde hoy» conserva lo anterior; «Quitarlo por completo» lo saca de todos los periodos.', 'Permiso «Capturar gastos sin factura» (Configuración › Permisos): quien no ve todas las sucursales, por ejemplo un gerente, solo captura y ve los de su sucursal.']]] },
-      { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.']] },
+      { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.'], ['p', '🧮 Contabilidad del mes › Gastos: al pie de cada lista salen las sumas de Subtotal, IVA y Total. «Gasto bruto, notas de crédito y neto» separa las facturas de gasto de sus notas de crédito (CFDI tipo Egreso), como lo pide la declaración, y «Notas de crédito recibidas» lista todas las del periodo (de gastos y de proveedores) con su UUID para compararlas con la metadata del SAT. En el banco se ve pagada la factura completa: la nota de crédito no regresa dinero, reduce el gasto y el IVA acreditable.']] },
       { h: '📝 Anotaciones de la contadora', p: 'bancos', b: [['p', 'La contadora anota cálculos, ajustes, preguntas o sugerencias (botón 📝 desde cualquier pantalla). Cada una lleva número (A-001…) y estado.'],
         ['ul', ['Abiertas (pendientes): Nueva, En revisión y Cambio en la app. El número rojo del menú cuenta las nuevas.', 'Para contestar: toca la anotación, escribe la respuesta y elige «✔ Responder y cerrar» (queda Hecha) o «Guardar» para dejarla En revisión mientras se corrige.', 'Se cierra al quedar Hecha o No procede; las cerradas se ven con el filtro «Hechas y no procede».', 'Toca un recuadro (Nuevas, En revisión, Cambio en la app, Hechas o No procede) para ver solo esas; tócalo otra vez para regresar a las pendientes.', 'Cambio en la app: lo que hay que pedir a Claude; «📋 Copiar para pedir cambios» arma el texto.']]] },
       { h: 'Comisiones', p: 'dueno', b: [['p', 'Comisiones por vendedor o comisionista según lo vendido o lo cobrado.']] },
@@ -14307,6 +14309,8 @@ const App = (() => {
     const k = (ti, v, sub, cls, dk) => `<div class="kpi${dk ? ' clic' : ''}"${dk ? ` onclick="App.detKpi('c','${dk}')" title="Ver el detalle y cómo se calcula"` : ''}><small>${ti}</small><b class="${cls || ''}">${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
     const card = (ti, h) => `<div class="tarjeta"><h4 style="margin:0 0 8px">${ti}</h4>${h}</div>`;
     const etq = (x, cls) => `<span class="etq ${cls || ''}">${esc(x)}</span>`;
+    const sm = (l, k) => (l || []).reduce((a, x) => a + (Number(x[k]) || 0), 0);
+    const sumas = (l, extra) => `<p class="sumas" style="text-align:right;margin:6px 0 0">Σ Subtotal <b>${$$(sm(l, 'subtotal'))}</b> · Σ IVA <b>${$$(sm(l, 'iva'))}</b> · Σ Total <b>${$$(sm(l, 'total'))}</b>${extra || ''} <small class="muted">(${nf((l || []).length)} registros)</small></p>`;
     const btnAdjPago = x => `<button class="btn chico" ${x.adj ? '' : 'style="opacity:.5"'} title="${x.adj ? 'Ver los ' + x.adj + ' archivo(s) adjuntos' : 'Sin comprobante adjunto'}" onclick="App.verPagoProv('${x.id}')">📎 ${x.adj || 'Sin archivo'}</button>`;
     let h = `<div class="pestanas">${tabs.map(x => `<button class="${t === x[0] ? 'activo' : ''}" onclick="App.tabContable('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
     if (t === 'resumen') {
@@ -14349,12 +14353,12 @@ const App = (() => {
       h += card('📦 Compras del periodo (qué se compró)', tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Orden', h: x => `<b>${esc(x.folio)}</b>` },
         { t: 'Proveedor', h: x => esc(x.proveedor) + `<br><small class="muted">${esc(x.rfc)}</small>` }, { t: 'Factura', h: x => x.conFactura ? esc(x.factura) + (x.uuid ? `<br><small class="muted">${esc(x.uuid.slice(0, 8))}…</small>` : '') : etq('sin factura', 'av') },
         { t: 'Subtotal', num: 1, cls: 'ocultar-movil', h: x => $$(x.subtotal) }, { t: 'IVA', num: 1, cls: 'ocultar-movil', h: x => $$(x.iva) }, { t: 'Total', num: 1, h: x => `<b>${$$(x.total)}</b>` },
-        { t: 'Pagado', num: 1, h: x => $$(x.pagado) + (x.saldo > 0.009 ? `<br><small class="error">saldo ${$$(x.saldo)}</small>` : '') }], q.compras, { vacio: 'Sin compras en el periodo' }));
+        { t: 'Pagado', num: 1, h: x => $$(x.pagado) + (x.saldo > 0.009 ? `<br><small class="error">saldo ${$$(x.saldo)}</small>` : '') }], q.compras, { vacio: 'Sin compras en el periodo' }) + sumas(q.compras, ' · Σ Pagado <b>' + $$(sm(q.compras, 'pagado')) + '</b>'));
       h += card('💳 Pagos a proveedores (cuándo se pagó)', tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Proveedor', h: x => esc(x.proveedor) }, { t: 'Orden / factura', h: x => esc(x.folioOC) + (x.factura ? ' · ' + esc(x.factura) : '') + (x.ppd ? ' ' + etq('PPD' + (x.rep ? ' · REP ✔' : ' · falta REP'), x.rep ? 'ok' : 'av') : '') },
         { t: 'Forma', h: x => esc(x.forma) + (x.banco ? `<br><small class="muted">${esc(x.banco)}</small>` : '') }, { t: 'Monto', num: 1, h: x => `<b>${$$(x.monto)}</b>` }, { t: 'Comprobante', h: btnAdjPago }], q.pagos, { vacio: 'Sin pagos en el periodo' }) +
         `<p style="text-align:right"><b>${$$(R.pagos.total)}</b></p>`);
       h += card('🧾 Notas de crédito de proveedores', tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Proveedor', h: x => esc(x.proveedor) }, { t: 'N/C', h: x => `<b>${esc(x.nc)}</b>` + (x.uuidNC ? `<br><small class="muted">${esc(x.uuidNC.slice(0, 8))}…</small>` : '') },
-        { t: 'Motivo', h: x => esc(x.motivoNC || x.comentarios) }, { t: 'Aplicada a', h: x => esc(x.folioOC) + (x.factura ? ' · ' + esc(x.factura) : '') }, { t: 'Monto', num: 1, h: x => `<b>${$$(x.monto)}</b>` }, { t: 'Archivos', h: btnAdjPago }], q.nc, { vacio: 'Sin notas de crédito en el periodo' }));
+        { t: 'Motivo', h: x => esc(x.motivoNC || x.comentarios) }, { t: 'Aplicada a', h: x => esc(x.folioOC) + (x.factura ? ' · ' + esc(x.factura) : '') }, { t: 'Monto', num: 1, h: x => `<b>${$$(x.monto)}</b>` }, { t: 'Archivos', h: btnAdjPago }], q.nc, { vacio: 'Sin notas de crédito en el periodo' }) + (q.nc.length ? `<p style="text-align:right;margin:6px 0 0">Σ Notas de crédito <b>${$$(sm(q.nc, 'monto'))}</b> <small class="muted">(${nf(q.nc.length)})</small></p>` : ''));
     } else if (t === 'gastos') {
       const G = R.gastos;
       h += card('🧮 Cuadre con la sección 💸 Gastos (mismo periodo, sin IVA)', tabla([{ t: 'Recuadro en Gastos', h: x => x[2] ? `<b>${esc(x[0])}</b>` : esc(x[0]) }, { t: 'Importe', num: 1, h: x => x[2] ? `<b>${$$(x[1])}</b>` : $$(x[1]) }],
@@ -14364,7 +14368,18 @@ const App = (() => {
       h += card('💸 Facturas de gastos del periodo', tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Emisor', h: x => esc(x.emisor) + `<br><small class="muted">${esc(x.rfc)}</small>` },
         { t: 'Categoría', h: x => esc(x.cat || 'POR CLASIFICAR') + (puede('clasificar_gastos') && x.uuid ? ` <button class="icono" title="Cambiar la categoría" onclick="App.ctCatGasto('${esc(x.uuid)}')">✏️</button>` : '') + (x.grupo ? `<br><small class="muted">${esc(x.grupo)}</small>` : '') }, { t: 'Método', cls: 'ocultar-movil', h: x => esc(x.metodo || '') },
         { t: 'Subtotal', num: 1, cls: 'ocultar-movil', h: x => $$(x.subtotal) }, { t: 'IVA', num: 1, h: x => $$(x.iva) }, { t: 'Total', num: 1, h: x => `<b>${$$(x.total)}</b>` }], q.gastos, { vacio: 'Sin facturas de gastos en el periodo' }) +
-        `<p style="text-align:right"><b>${$$(R.gastos.total)}</b> · IVA ${$$(R.gastos.iva)}</p><p class="muted peq">✏️ cambia la categoría de una factura. Sucursal, reglas por proveedor, PDF y XML: <a href="#" onclick="App.ir('gastos');return false">Gastos › Facturas</a>.</p>`);
+        sumas(q.gastos) + `<p class="muted peq">✏️ cambia la categoría de una factura. Sucursal, reglas por proveedor, PDF y XML: <a href="#" onclick="App.ir('gastos');return false">Gastos › Facturas</a>.</p>`);
+      // 🧾 Notas de crédito (CFDI tipo Egreso) recibidas: aparte, como las pide la declaración (primero el gasto bruto y luego la reducción)
+      const gPos = q.gastos.filter(x => Number(x.total) >= 0), gNeg = q.gastos.filter(x => Number(x.total) < 0);
+      h += card('🧾 Gasto bruto, notas de crédito y neto', tabla([{ t: 'Concepto', h: x => x[4] ? `<b>${esc(x[0])}</b>` : esc(x[0]) }, { t: 'Subtotal', num: 1, h: x => $$(x[1]) }, { t: 'IVA', num: 1, h: x => $$(x[2]) }, { t: 'Total', num: 1, h: x => x[4] ? `<b>${$$(x[3])}</b>` : $$(x[3]) }],
+        [['Facturas de gastos (tipo Ingreso del emisor)', sm(gPos, 'subtotal'), sm(gPos, 'iva'), sm(gPos, 'total')], ['− Notas de crédito de gastos (tipo Egreso)', sm(gNeg, 'subtotal'), sm(gNeg, 'iva'), sm(gNeg, 'total')], ['= Gasto neto del periodo', sm(q.gastos, 'subtotal'), sm(q.gastos, 'iva'), sm(q.gastos, 'total'), 1]]) +
+        `<p class="muted peq">Lo pagado en el banco es la factura completa; la nota de crédito no regresa dinero (p. ej. una condonación): reduce el gasto y el IVA acreditable. Por eso el banco muestra el total de la factura y aquí ves la reducción aparte.</p>`);
+      const ncTodas = gNeg.map(x => ({ fecha: x.fecha, quien: x.emisor, rfc: x.rfc, origen: 'Gasto', uuid: x.uuid || '', subtotal: x.subtotal, iva: x.iva, total: x.total, aplica: x.cat || '' }))
+        .concat((q.nc || []).map(x => ({ fecha: x.fecha, quien: x.proveedor, rfc: '', origen: 'Proveedor (compras)', uuid: x.uuidNC || '', subtotal: null, iva: null, total: -Math.abs(Number(x.monto) || 0), aplica: (x.folioOC || '') + (x.factura ? ' · ' + x.factura : '') })));
+      h += card('🧾 Notas de crédito recibidas en el periodo · ' + ncTodas.length, `<p class="muted peq">Todas las notas de crédito (CFDI tipo Egreso) que te emitieron: las de gastos y las de proveedores de mercancía. Compáralas con la metadata del SAT por su UUID.</p>` +
+        tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Emisor', h: x => esc(x.quien) + (x.rfc ? `<br><small class="muted">${esc(x.rfc)}</small>` : '') }, { t: 'Origen', h: x => etq(x.origen, x.origen === 'Gasto' ? '' : 'av') + (x.aplica ? `<br><small class="muted">${esc(x.aplica)}</small>` : '') },
+          { t: 'UUID', cls: 'ocultar-movil', h: x => `<small>${esc(x.uuid || '—')}</small>` }, { t: 'Subtotal', num: 1, cls: 'ocultar-movil', h: x => x.subtotal === null ? '<small class="muted">—</small>' : $$(x.subtotal) }, { t: 'IVA', num: 1, h: x => x.iva === null ? '<small class="muted">—</small>' : $$(x.iva) }, { t: 'Total', num: 1, h: x => `<b>${$$(x.total)}</b>` }],
+          ncTodas, { vacio: 'Sin notas de crédito recibidas en el periodo' }) + (ncTodas.length ? `<p style="text-align:right;margin:6px 0 0">Σ Total <b>${$$(sm(ncTodas, 'total'))}</b> <small class="muted">(las de proveedores de mercancía se registran por su monto total en Compras › Pagos)</small></p>` : ''));
     } else if (t === 'bancos') {
       h += card('🏦 Conciliación por cuenta', tabla([{ t: 'Cuenta', h: x => `<b>${esc(x.cuenta)}</b><br><small class="muted">${esc(x.tipo)}${x.uso ? ' · ' + esc(x.uso) : ''}</small>` },
         { t: 'Movs.', num: 1, h: x => nf(x.movs) }, { t: 'Abonos', num: 1, h: x => $$(x.abonos) }, { t: 'Cargos', num: 1, h: x => $$(x.cargos) },
