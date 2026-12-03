@@ -1126,6 +1126,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 443, f: '03/12/2026', t: [{ x: '🛒 Infografías con productos: al agregar o editar una infografía de GRAMSEE puedes ligar productos (opcional). En la página, el cliente ve la lista y el botón «🛒 Cotizar productos de la infografía».', p: 'dueno' }] },
     { v: 442, f: '01/12/2026', t: [{ x: '🧬 GRAMSEE en 7 pilares: en la página se ven el logotipo y los hexágonos G·R·A·M·S·E·E; cada video e infografía lleva su pilar y sus especies (Configuración › 🌍 Página web › GRAMSEE).', p: 'dueno' }] },
     { v: 441, f: '01/12/2026', t: [{ x: '🎓 Aula Ganadera ahora se llama GRAMSEE (con el mismo pizarrón) y tiene dos pestañas: 🎬 Videos y 🖼️ Infografías. Sube tus infografías en Configuración › 🌍 Página web › GRAMSEE › «➕ Agregar infografía»; los clientes registrados las ven completas.', p: 'dueno' }] },
     { v: 439, f: '01/12/2026', t: [{ x: '🔁 Sustituir factura: timbra la nueva relacionada (04) y luego cancela la anterior con motivo 01; la nota y sus abonos pasan solos. 🧾 Al timbrar, el IVA de cada concepto dice Tasa 0 %, Tasa 16 %, Exento o No objeto.', p: 'facturacion' }] },
@@ -18186,7 +18187,7 @@ const App = (() => {
       <p class="muted peq" style="margin-top:0">Información de temas varios en una imagen (JPG o PNG; si la tienes en PDF, guárdala como imagen). En la página salen en la pestaña «Infografías»: los clientes registrados las ven completas; los demás, en miniatura borrosa con la invitación a registrarse.</p>
       <div class="acciones" style="justify-content:flex-start"><button class="btn primario" onclick="App.infoForm()">➕ Agregar infografía</button></div>
       ${tabla([{ t: '', h: v => `<img src="https://lh3.googleusercontent.com/d/${esc(v.img)}=w160" alt="" style="width:72px;border-radius:6px;display:block">` },
-        { t: 'Infografía', h: v => `<b>${esc(v.titulo)}</b><br><small class="muted">${esc(v.tema)}${(v.especies || []).length ? ' · 🐾 ' + esc(v.especies.join(', ')) : ''}${v.orden ? ' · orden ' + esc(v.orden) : ''}${v.activo === false ? ' · <span class="etq">no se muestra</span>' : ''}</small>` },
+        { t: 'Infografía', h: v => `<b>${esc(v.titulo)}</b><br><small class="muted">${esc(v.tema)}${(v.especies || []).length ? ' · 🐾 ' + esc(v.especies.join(', ')) : ''}${v.orden ? ' · orden ' + esc(v.orden) : ''}${(v.prods || []).length ? ' · 🛒 ' + nf(v.prods.length) + ' producto(s)' : ''}${v.activo === false ? ' · <span class="etq">no se muestra</span>' : ''}</small>` },
         { t: '', h: v => `<button class="btn chico" onclick="App.infoForm('${esc(v.id)}')">✏️</button> <button class="btn chico" onclick="App.infoBorrar('${esc(v.id)}')">🗑️</button>` }],
         (r.infografias || []).slice().sort((a, b) => (Number(a.orden) || 999) - (Number(b.orden) || 999)), { vacio: 'Aún no hay infografías. Toca «Agregar infografía».' })}
       <p class="muted peq">Enlace de vista previa (solo para ti, no lo compartas): <code style="word-break:break-all">${esc(r.previa)}</code> · <a href="#" onclick="event.preventDefault();App.aulaNuevaClave()">cambiarlo</a></p>
@@ -18252,7 +18253,8 @@ const App = (() => {
   /* 🖼️ GRAMSEE › Infografías */
   function infoForm(id) {
     const r = S.aula || { temas: [], infografias: [] }, v = (r.infografias || []).find(x => x.id === id) || { activo: true, tema: r.temas[0] };
-    S.infoEd = { id: v.id || '', uri: '', w: 0, h: 0 };
+    S.infoEd = { id: v.id || '', uri: '', w: 0, h: 0 }; S.aulaEd = { id: '', prods: (v.prods || []).slice() };
+    const prods = D().productos || [];
     modal(v.id ? '🖼️ Editar infografía' : '🖼️ Agregar infografía', `<div class="rejilla">
       <label style="grid-column:1/-1">Imagen ${v.id ? '(elige otra solo si la quieres cambiar)' : '*'}<input type="file" id="ifArch" accept="image/jpeg,image/png" onchange="App.infoPrev(this)"></label>
       <div id="ifPrev" style="grid-column:1/-1">${v.img ? `<img src="https://lh3.googleusercontent.com/d/${esc(v.img)}=w500" alt="" style="max-width:220px;border-radius:8px">` : ''}</div>
@@ -18261,9 +18263,11 @@ const App = (() => {
       <label>Orden<input id="ifOrd" type="number" min="0" value="${esc(v.orden || '')}" placeholder="1, 2, 3…"></label>
       <label style="grid-column:1/-1">Descripción (opcional)<textarea id="ifDesc" rows="2" maxlength="800">${esc(v.desc || '')}</textarea></label>
       <div style="grid-column:1/-1"><small class="muted">Especies (si no marcas ninguna, sale en todas)</small><div class="chips" style="margin-top:4px">${(r.especies || []).map(e => `<label class="check" style="display:inline-flex;margin:2px 10px 2px 0"><input type="checkbox" class="gEsp" value="${esc(e)}" ${(v.especies || []).indexOf(e) >= 0 ? 'checked' : ''}> ${esc(e)}</label>`).join('')}</div></div>
-
+      <label style="grid-column:1/-1">🛒 Productos ligados (opcional: el cliente los agrega a su cotización desde la infografía)<input id="auProd" list="auProds" placeholder="Escribe y elige un producto" autocomplete="off" onchange="App.aulaProdAdd()"><datalist id="auProds">${prods.map(p => `<option value="${esc(p.id + ' · ' + p.nombre)}">`).join('')}</datalist></label>
+      <div id="auProdL" style="grid-column:1/-1"></div>
       <label class="check" style="grid-column:1/-1"><input type="checkbox" id="ifAct" ${v.activo !== false ? 'checked' : ''}> Mostrar esta infografía en la página</label></div>
       <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.infoGuardar()">💾 Guardar</button></div>`);
+    aulaProdPintar();
   }
   async function infoPrev(input) {
     const f = input.files && input.files[0]; if (!f) return;
@@ -18276,7 +18280,7 @@ const App = (() => {
     } catch (e) { toast('No se pudo leer la imagen', true); input.value = ''; }
   }
   async function infoGuardar() {
-    const g = { id: S.infoEd.id, titulo: $('#ifTit').value.trim(), tema: $('#ifTema').value, orden: $('#ifOrd').value, desc: $('#ifDesc').value.trim(), activo: $('#ifAct').checked, especies: [...document.querySelectorAll('.gEsp:checked')].map(x => x.value), imagen: S.infoEd.uri, w: S.infoEd.w, h: S.infoEd.h };
+    const g = { id: S.infoEd.id, titulo: $('#ifTit').value.trim(), tema: $('#ifTema').value, orden: $('#ifOrd').value, desc: $('#ifDesc').value.trim(), activo: $('#ifAct').checked, especies: [...document.querySelectorAll('.gEsp:checked')].map(x => x.value), imagen: S.infoEd.uri, w: S.infoEd.w, h: S.infoEd.h, prods: S.aulaEd.prods };
     if (!g.titulo) return toast('Escribe el título', true);
     if (!g.id && !g.imagen) return toast('Elige la imagen', true);
     try { toast('Subiendo…'); await pedir('webAula', { guardarInfo: g }); cerrarModal(); toast('✔ Infografía guardada'); cargarAula(); } catch (e) {}
