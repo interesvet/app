@@ -1127,6 +1127,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 449, f: '03/12/2026', t: [{ x: '🥉 Aliados comerciales: nuevo nivel Bronce entre Aliado y Plata (de inicio desde $50,000 de compras en 12 meses, sin IVA). Ajusta los montos en Configuración › 🌍 Página web › Aliados, o fija el nivel en la ficha del aliado. En la página web los niveles ahora se muestran con insignias.' }] },
     { v: 448, f: '03/12/2026', t: [{ x: '📲 Altas de la página más rápidas: tus clientes activos entran a GRAMSEE al instante. Quien se registra solo con celular te manda un WhatsApp con un enlace: lo tocas, revisas sus datos y con un toque lo apruebas y le mandas su acceso. Al abrir la app verás «🔔 registros por aprobar». Tu número para aprobar se cambia en Configuración › 🌍 Página web › GRAMSEE.', p: 'dueno' }] },
     { v: 447, f: '03/12/2026', t: [{ x: '🔒 Cada vendedor solo abre y opera sus propias notas; las de otro compañero solo las ven el gerente de sucursal y Matriz. 📦 Un lote escrito como «SIN_LOTE», «S/L» o «N/A» ahora cuenta igual que «SIN LOTE» (antes se separaba y dejaba existencias en negativo).', p: '' }] },
     { v: 446, f: '03/12/2026', t: [{ x: '🧮 Contabilidad del mes: sumas de Subtotal, IVA y Total al pie de Compras y Gastos, y en la pestaña Gastos dos recuadros nuevos: «Gasto bruto, notas de crédito y neto» y «Notas de crédito recibidas» (las de gastos y las de proveedores, con su UUID).', p: 'bancos' }, { x: '📶 Conexión más estable: una consulta que tarda en el servidor ya no se toma como «mala señal», y guardar una venta o un cobro espera más antes de mandarlo a la cola sin conexión.', p: '' }] },
@@ -18415,8 +18416,8 @@ const App = (() => {
   async function aulaNuevaClave() { if (!confirm('El enlace de vista previa actual dejará de funcionar. ¿Crear uno nuevo?')) return; try { await pedir('webAula', { nuevaClave: true }); toast('✔ Nuevo enlace de vista previa'); cargarAula(); } catch (e) {} }
   /* ---- 🏪 Aliados comerciales en la página web (solo dueño) ----
    *  Clientes (p. ej. farmacias) que aparecen en «Sucursales y aliados» para que los ganaderos les pidan cotización.
-   *  Siguen siendo clientes: no son sucursales ni se lleva su inventario. Nivel por compras de 12 meses (Aliado/Plata/Oro). */
-  const ALI_ICO = { Oro: '🥇', Plata: '🥈', Aliado: '🤝' };
+   *  Siguen siendo clientes: no son sucursales ni se lleva su inventario. Nivel por compras de 12 meses (Aliado/Bronce/Plata/Oro). */
+  const ALI_ICO = { Oro: '🥇', Plata: '🥈', Bronce: '🥉', Aliado: '🤝' };
   async function cargarAliFicha(id) {
     const el = $('#fcAli'); if (!el) return;
     let r; try { r = await pedir('webAliados', { uno: id }, true); } catch (e) { el.innerHTML = '<span class="muted">' + esc(e.red ? 'Requiere conexión.' : /desconocida/i.test(e.message || '') ? 'Se activa con la versión nueva del servidor.' : e.message) + '</span>'; return; }
@@ -18459,7 +18460,7 @@ const App = (() => {
           <input id="alServOtro" style="margin-top:6px" value="${esc(extra.join(', '))}" placeholder="Otros servicios (separados por coma)"></div>
         <div style="grid-column:1/-1"><small class="muted">Especies que atiende</small><div class="multi-sel">${r.especies.map(z => `<label class="chip-op${(a.especies || []).indexOf(z) >= 0 ? ' on' : ''}"><input type="checkbox" data-alesp value="${esc(z)}" ${(a.especies || []).indexOf(z) >= 0 ? 'checked' : ''} hidden onchange="this.parentNode.classList.toggle('on',this.checked)">${esc(z)}</label>`).join('')}</div></div>
         <label style="grid-column:1/-1">Descripción (quiénes son, qué los distingue)<textarea id="alDesc" rows="3" maxlength="600">${esc(v('desc'))}</textarea></label>
-        <label>Nivel<select id="alNiv"><option value="Auto">Automático por compras${a.nivelCalc && (!a.nivel || a.nivel === 'Auto') ? ' (hoy: ' + esc(a.nivelCalc) + ')' : ''}</option>${['Oro', 'Plata', 'Aliado'].map(n => `<option ${a.nivel === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label>Nivel<select id="alNiv"><option value="Auto">Automático por compras${a.nivelCalc && (!a.nivel || a.nivel === 'Auto') ? ' (hoy: ' + esc(a.nivelCalc) + ')' : ''}</option>${['Oro', 'Plata', 'Bronce', 'Aliado'].map(n => `<option ${a.nivel === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <label class="check" style="align-self:end"><input type="checkbox" id="alProds" ${a.mostrarProds !== false ? 'checked' : ''}> Mostrar los laboratorios que maneja</label>
         <div style="grid-column:1/-1"><h4 style="margin:10px 0 2px">📍 Otros puntos de venta de este aliado</h4><p class="muted peq" style="margin:0 0 6px">Por ejemplo, su sucursal que se surte de su propia matriz (no te compra directo). Aparece en la página como tarjeta propia; si un ganadero le cotiza, el WhatsApp le llega a ese punto (o al aliado si no pones número) y al aliado le llega copia a su correo.</p>
           <div id="alPts"></div><button class="btn chico" onclick="App.aliPtAdd()">➕ Agregar punto de venta</button></div>
@@ -18525,7 +18526,7 @@ const App = (() => {
         { t: 'Página', h: a => a.visible ? '<span class="etq ok">Visible</span>' : '<span class="etq">Oculto</span>' },
         { t: '', h: a => `<button class="btn chico" onclick="App.aliEditar('${esc(a.idCliente)}')">✏️</button>` }], l, { vacio: 'Aún no tienes aliados. Ábrelos desde la ficha del cliente.' })}
       <h4 style="margin:14px 0 4px">🏅 Niveles por compras de los últimos 12 meses (sin IVA)</h4>
-      <div class="rejilla"><label>🥈 Plata desde<input id="alNPl" type="number" min="0" value="${esc(r.niveles.plata)}"></label><label>🥇 Oro desde<input id="alNOr" type="number" min="0" value="${esc(r.niveles.oro)}"></label></div>
+      <div class="rejilla"><label>🥉 Bronce desde<input id="alNBr" type="number" min="0" value="${esc(r.niveles.bronce || 50000)}"></label><label>🥈 Plata desde<input id="alNPl" type="number" min="0" value="${esc(r.niveles.plata)}"></label><label>🥇 Oro desde<input id="alNOr" type="number" min="0" value="${esc(r.niveles.oro)}"></label></div>
       <div class="acciones izq"><button class="btn chico" onclick="App.aliNiveles()">💾 Guardar niveles</button></div>
       <h4 style="margin:14px 0 4px">📨 Últimos ganaderos referidos a aliados</h4>
       ${tabla([{ t: 'Fecha', h: x => `<small>${esc(x.fecha)}</small>` }, { t: 'Aliado', h: x => esc(x.aliadoNombre) }, { t: 'Ganadero', h: x => `${esc(x.nombre)}<br><small><a href="https://wa.me/52${esc(x.tel)}" target="_blank" rel="noopener">${esc(x.tel)}</a>${x.localidad ? ' · ' + esc(x.localidad) : ''}</small>` },
@@ -18533,9 +18534,10 @@ const App = (() => {
   }
   function aliEditar(id) { S.cliIdx = undefined; S.aliX = null; aliForm(id); }
   async function aliNiveles() {
-    const pl = Number($('#alNPl').value), oro = Number($('#alNOr').value);
-    if (!(pl > 0 && oro > pl)) return toast('El monto de Oro debe ser mayor al de Plata', true);
-    try { await pedir('webAliados', { niveles: { plata: pl, oro: oro } }); toast('✔ Niveles guardados'); cargarAliCfg(); } catch (e) {}
+    const br = Number($('#alNBr').value), pl = Number($('#alNPl').value), oro = Number($('#alNOr').value);
+    if (!(br > 0 && pl > br)) return toast('El monto de Plata debe ser mayor al de Bronce', true);
+    if (!(oro > pl)) return toast('El monto de Oro debe ser mayor al de Plata', true);
+    try { await pedir('webAliados', { niveles: { bronce: br, plata: pl, oro: oro } }); toast('✔ Niveles guardados'); cargarAliCfg(); } catch (e) {}
   }
   async function webCfgGuardar() {
     const l = Array.from(document.querySelectorAll('[data-websuc]')).filter(x => x.checked).map(x => x.dataset.websuc);
