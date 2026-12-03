@@ -1127,6 +1127,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 447, f: '03/12/2026', t: [{ x: '🔒 Cada vendedor solo abre y opera sus propias notas; las de otro compañero solo las ven el gerente de sucursal y Matriz. 📦 Un lote escrito como «SIN_LOTE», «S/L» o «N/A» ahora cuenta igual que «SIN LOTE» (antes se separaba y dejaba existencias en negativo).', p: '' }] },
     { v: 446, f: '03/12/2026', t: [{ x: '🧮 Contabilidad del mes: sumas de Subtotal, IVA y Total al pie de Compras y Gastos, y en la pestaña Gastos dos recuadros nuevos: «Gasto bruto, notas de crédito y neto» y «Notas de crédito recibidas» (las de gastos y las de proveedores, con su UUID).', p: 'bancos' }, { x: '📶 Conexión más estable: una consulta que tarda en el servidor ya no se toma como «mala señal», y guardar una venta o un cobro espera más antes de mandarlo a la cola sin conexión.', p: '' }] },
     { v: 445, f: '03/12/2026', t: [{ x: '📄 Infografías en PDF: en GRAMSEE › «Agregar infografía» ya puedes elegir un PDF (hasta 20 MB). La primera página queda como portada y los clientes registrados lo abren completo en la página.', p: 'dueno' }] },
     { v: 444, f: '03/12/2026', t: [{ x: '🛒 GRAMSEE: a cada video o infografía ligas productos por 📂 categoría o por 💊 nombre del producto (todas sus presentaciones juntas). En la página sale «Ver productos relacionados» y el cliente elige la presentación en el catálogo.', p: 'dueno' }] },
