@@ -814,6 +814,7 @@ const App = (() => {
     { id: 'equipo', t: 'Equipo', i: '🧑‍💼', p: 'equipo' },
     { id: 'sociedad', t: 'Mi sociedad', i: '🤝', oculto: 1 },
     { id: 'comisiones', t: 'Comisiones', i: '💼', p: 'dueno' },
+    { id: 'valuacion', t: 'Valuación y socios', i: '💎', p: 'dueno' },
     { id: 'acuerdos', t: 'Acuerdos de reunión', i: '🤝', p: 'dashboard' },
     { id: 'manual', t: 'Manual de usuario', i: '📘' },
     { id: 'caja', t: 'Corte de caja', i: '💰', p: 'cobranza' },
@@ -845,7 +846,7 @@ const App = (() => {
     ['Clientes', ['clientes', 'cotizaciones', 'seguimiento', 'nutri']],
     ['Inventario y abasto', ['sucursales', 'asociacion', 'productos', 'compras', 'proveedores', 'reclamaciones']],
     ['Revisión y análisis', ['resumen', 'tablero', 'mapa']],
-    ['Administración', ['gastos', 'bancos', 'contable', 'anotaciones', 'comisiones', 'equipo', 'acuerdos', 'manual']]
+    ['Administración', ['gastos', 'bancos', 'contable', 'anotaciones', 'comisiones', 'equipo', 'valuacion', 'acuerdos', 'manual']]
   ];
   function menuOrdenado() {
     const vis = MENU.filter(m => !m.oculto && puedeVer(m.id, m.p)), usados = {}, out = [];
@@ -1127,6 +1128,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 450, f: '03/12/2026', t: [{ x: '💎 Valuación y socios (solo el dueño, en Administración): calcula cuánto vale tu negocio con tus números reales de 12 meses (ventas, utilidad, inventario a costo, lo que te deben y lo que debes) por tres métodos: múltiplos de utilidad, flujo descontado y valor de activos. Simula la entrada de un socio (parte del negocio, préstamo con interés o lote de mercancía) y descarga el borrador del convenio en PDF. Puedes guardar cada valuación para compararla después.' }] },
     { v: 449, f: '03/12/2026', t: [{ x: '🥉 Aliados comerciales: nuevo nivel Bronce entre Aliado y Plata (de inicio desde $50,000 de compras en 12 meses, sin IVA). Ajusta los montos en Configuración › 🌍 Página web › Aliados, o fija el nivel en la ficha del aliado. En la página web los niveles ahora se muestran con insignias.' }] },
     { v: 448, f: '03/12/2026', t: [{ x: '📲 Altas de la página más rápidas: tus clientes activos entran a GRAMSEE al instante. Quien se registra solo con celular te manda un WhatsApp con un enlace: lo tocas, revisas sus datos y con un toque lo apruebas y le mandas su acceso. Al abrir la app verás «🔔 registros por aprobar». Tu número para aprobar se cambia en Configuración › 🌍 Página web › GRAMSEE.', p: 'dueno' }] },
     { v: 447, f: '03/12/2026', t: [{ x: '🔒 Cada vendedor solo abre y opera sus propias notas; las de otro compañero solo las ven el gerente de sucursal y Matriz. 📦 Un lote escrito como «SIN_LOTE», «S/L» o «N/A» ahora cuenta igual que «SIN LOTE» (antes se separaba y dejaba existencias en negativo).', p: '' }] },
@@ -7560,6 +7562,7 @@ const App = (() => {
       { h: '📝 Anotaciones de la contadora', p: 'bancos', b: [['p', 'La contadora anota cálculos, ajustes, preguntas o sugerencias (botón 📝 desde cualquier pantalla). Cada una lleva número (A-001…) y estado.'],
         ['ul', ['Abiertas (pendientes): Nueva, En revisión y Cambio en la app. El número rojo del menú cuenta las nuevas.', 'Para contestar: toca la anotación, escribe la respuesta y elige «✔ Responder y cerrar» (queda Hecha) o «Guardar» para dejarla En revisión mientras se corrige.', 'Se cierra al quedar Hecha o No procede; las cerradas se ven con el filtro «Hechas y no procede».', 'Toca un recuadro (Nuevas, En revisión, Cambio en la app, Hechas o No procede) para ver solo esas; tócalo otra vez para regresar a las pendientes.', 'Cambio en la app: lo que hay que pedir a Claude; «📋 Copiar para pedir cambios» arma el texto.']]] },
       { h: 'Comisiones', p: 'dueno', b: [['p', 'Comisiones por vendedor o comisionista según lo vendido o lo cobrado.']] },
+      { h: '💎 Valuación y socios', p: 'dueno', b: [['p', 'Solo tú ves esta sección (Administración › Valuación y socios). Toma 12 meses de tu Dashboard, de todas las sucursales y sin IVA, y te dice cuánto vale tu negocio antes de aceptar un socio.'], ['ol', ['📈 Valuación: revisa las cifras del año (si la app tiene menos de 12 meses de datos se anualizan), captura efectivo, otras deudas y equipo, y marca los puntos que hacen atractivo tu negocio: con ellos se sugiere el múltiplo (de 3× hacia arriba).', 'Verás el valor de referencia = utilidad × múltiplo sugerido + capital de trabajo (inventario a costo sin caducados + lo que te deben − lo que debes), comparado con el flujo descontado a 5 años, el valor de activos (piso) y una referencia por ventas.', '🤝 Simular socio: escribe cuánto aporta y elige el esquema. Parte del negocio: su % y su reparto. Préstamo: pago mensual e intereses. Lote de mercancía: vueltas al año con la rotación real de tu inventario, lo que gana él y lo que le queda al negocio.', '📄 Convenio: completa nombres, ciudad, vigencia y aviso de salida, y descarga el borrador en PDF. Antes de firmar, que lo revisen tu contadora y un abogado.', '🗂️ Guardadas: guarda valuaciones y simulaciones para compararlas después.']]] },
       { h: 'Equipo', p: 'equipo', b: [['ul', ['Cada persona con su venta, cobranza, cartera, metas y comisión.', '➕ Alta de empleado: nombre, usuario, contraseña inicial, celular, perfil (Vendedor, Almacenista o Gerente Sucursal), sucursal, sueldo y meta. Hecha por el dueño queda activa al instante; hecha por un gerente va a Por autorizar.']]] },
       { h: 'Actas administrativas', p: esGerM, b: [['p', 'En la ficha de cada persona: 📄 Actas administrativas → ➕ Nueva acta. Captura fecha, hora, lugar, asunto, hechos (se pueden dictar), declaración del trabajador, medida y firmantes (trabajador, quien la levanta y dos testigos). 🔄 Rellenar desde el machote arma el texto. Luego cada quien firma en la pantalla; si el trabajador no quiere, «Se negó a firmar». Firmada, el PDF se guarda en su expediente.'], ['p', 'El machote se edita con ✏️ Editar machote.', esJefeM]] },
       { h: 'Acuerdos de reunión', p: esGerM, b: [['ol', ['➕ Nueva minuta: fecha, lugar, tema, participantes y acuerdos con responsable y fecha compromiso.', '💾 Guardar y pasar a firmas: cada participante toca ✍️ Firma y firma con el dedo.', 'Cuando todos firman queda Firmado y ya no se edita. Marca cada acuerdo como cumplido conforme avance; el PDF sale con todas las firmas.']]] }] },
@@ -19477,7 +19480,315 @@ const App = (() => {
   }
 
   /* ---------------- API pública (para onclick) ---------------- */
+  /* ---------- 💎 VALUACIÓN DEL NEGOCIO Y SOCIOS (solo el dueño) ----------
+   *  Toma 12 meses del Dashboard (ventas, utilidad, inventario a costo, cuentas por cobrar y por pagar) y los cruza
+   *  con tres métodos: múltiplos de utilidad, flujo descontado y valor de activos (piso). Simula la entrada de un socio
+   *  (parte del negocio, préstamo con interés o lote de mercancía) y arma el borrador del convenio en PDF.
+   *  Lo que el dueño guarda va al servidor (Portal.gs › api_valuaciones, archivo privado). */
+  const VAL_FACT = [
+    ['sinTi', 'El negocio opera sin ti (equipo que vende, compra y cobra solo)', 0.5],
+    ['formal', 'Ventas con factura y contabilidad en orden', 0.25],
+    ['permisos', 'Permisos sanitarios al día (SENASICA / SADER / COFEPRIS)', 0.25],
+    ['crece', 'Crecimiento sostenido en los últimos 2 a 3 años', 0.5],
+    ['recompra', 'Clientes recurrentes (6 de cada 10 vuelven a comprar)', 0.25],
+    ['concentra', 'Ningún cliente pesa más del 15 % de tus ventas', 0.25],
+    ['labs', 'Buenas condiciones o exclusividad con laboratorios', 0.25]];
+  const VAL_ESQ = { parte: '🧩 Parte del negocio', prestamo: '🏦 Préstamo con interés', lote: '📦 Lote de mercancía' };
+  function valDefaults(d) {
+    const R = d.res || {}, k = d.kpi || {}, f = d.fact, an = x => r2((Number(x) || 0) * f);
+    const fct = {}; VAL_FACT.forEach(x => fct[x[0]] = false);
+    if (d.recompra !== null && d.recompra >= 60) fct.recompra = true;
+    if (d.topPct !== null && d.topPct <= 15) fct.concentra = true;
+    return { ventas: an(R.ventas), costo: an(R.costo), utilBruta: an(R.utilidadBruta), utilOper: an(R.utilidadOperacion), utilNeta: an(R.utilidadNeta),
+      base: 'oper', sueldoIncl: true, sueldoMes: 30000,
+      inventario: r2(k.valorInventario), caducado: r2(k.caducadoValor), porCaducar: r2(k.porCaducarValor), cxc: r2(k.cxc), cxcVencida: r2(k.cxcVencida),
+      cxp: r2(k.cxp), deudas: 0, efectivo: 0, equipo: 0, equipoAparte: false,
+      mults: '3, 3.5, 4, 4.5', vMin: 0.7, vMax: 1.3, crec: 5, tasa: 25, crecPerp: 3, fct: fct,
+      soc: { nombre: '', monto: 30000, esq: 'lote', valorPre: 0, reparto: 100, tasaP: 15, plazo: 12, modo: 'interes', pctSocio: 30, merma: 1, reinv: false },
+      conv: { ciudad: '', fecha: hoyISO(), yo: U().nombre || '', vigencia: 12, aviso: 45, corte: 'trimestral' } };
+  }
+  async function valCargar(forzar) {
+    if (S.valD && !forzar) return S.valD;
+    const h = new Date(hoyISO() + 'T00:00:00'), desde = new Date(h.getFullYear() - 1, h.getMonth(), h.getDate() + 1);
+    const iso = x => new Date(x - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const r = await pedir('dashboard', { desde: iso(desde), hasta: hoyISO(), sucursal: '' }, true);
+    const meses = (r.meses || []).filter(m => (m.ventas || 0) > 0).length || 12, R = r.resultados || {};
+    if (R.utilidadDespuesDepr === undefined && R.depreciacion) { R.utilidadOperacion += R.depreciacion; R.utilidadNeta += R.depreciacion; }
+    const tc = (r.topClientes || [])[0];
+    S.valD = { res: R, kpi: r.kpi || {}, meses: meses, fact: meses < 12 ? 12 / meses : 1, periodo: r.periodo || {}, leido: new Date().toLocaleString('es-MX'),
+      recompra: r.salud && r.salud.recompraPct !== undefined ? r.salud.recompraPct : null, topPct: tc && R.ventas ? r2(tc.valor / R.ventas * 100) : null, topNom: tc ? tc.nombre : '' };
+    return S.valD;
+  }
+  V.valuacion = async () => {
+    if (!puede('dueno')) { ($('#vista') || {}).innerHTML = '<div class="vacio">🔒 Esta sección es solo del dueño.</div>'; return; }
+    S.valTab = S.valTab || 'valuar';
+    if (!S.valD) ($('#vista') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">💎 Leyendo 12 meses de tu negocio (ventas, utilidad, inventario, cuentas)… puede tardar unos segundos.</div></div>';
+    try { await valCargar(); } catch (e) { ($('#vista') || {}).innerHTML = `<div class="vacio">${esc(e.red ? 'La valuación requiere conexión.' : e.message)}</div>`; return; }
+    if (!S.valX) S.valX = valDefaults(S.valD);
+    valPintar();
+  };
+  function valTab(t) { S.valTab = t; valPintar(); if (t === 'guardadas') valLista(); }
+  function valPintar() {
+    const t = S.valTab, tb = (id, n) => `<button class="${t === id ? 'activo' : ''}" onclick="App.valTab('${id}')">${n}</button>`;
+    ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:1"><h3 style="margin:0">💎 Valuación del negocio y socios</h3>
+        <small class="muted">Solo tú ves esta sección. Datos de tu app del ${esc(S.valD.periodo.desde || '')} al ${esc(S.valD.periodo.hasta || '')} (leídos ${esc(S.valD.leido)}).</small></div>
+        <button class="btn chico fijo" onclick="App.valRecargar()">🔄 Actualizar datos</button></div></div>
+      <div class="pestanas">${tb('valuar', '📈 Valuación')}${tb('socio', '🤝 Simular socio')}${tb('convenio', '📄 Convenio')}${tb('guardadas', '🗂️ Guardadas')}</div>
+      <div id="valCont"></div>`;
+    ({ valuar: valFormValuar, socio: valFormSocio, convenio: valFormConvenio, guardadas: () => { ($('#valCont') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">Cargando…</div></div>'; } })[t]();
+  }
+  async function valRecargar() { try { await valCargar(true); } catch (e) { return toast(e.message, true); } const x = valDefaults(S.valD), o = S.valX || {};
+    ['deudas', 'efectivo', 'equipo', 'equipoAparte', 'sueldoIncl', 'sueldoMes', 'base', 'mults', 'vMin', 'vMax', 'crec', 'tasa', 'crecPerp', 'soc', 'conv'].forEach(k => { if (o[k] !== undefined) x[k] = o[k]; });
+    VAL_FACT.forEach(f => { if (o.fct && o.fct[f[0]] && f[0] !== 'recompra' && f[0] !== 'concentra') x.fct[f[0]] = true; });
+    S.valX = x; valPintar(); toast('✔ Datos actualizados'); }
+  /** Lee un campo: rutas tipo "soc.monto". Números como número; checkboxes como booleano. */
+  function valSet(k, v, sinPintar) {
+    const p = k.split('.'), o = p.length > 1 ? S.valX[p[0]] : S.valX, c = p[p.length - 1];
+    o[c] = typeof v === 'boolean' ? v : (typeof o[c] === 'number' ? (v === '' ? 0 : Number(v)) : v);
+    if (!sinPintar) { if (S.valTab === 'valuar') valPintarRes(); else if (S.valTab === 'socio') valPintarSoc(); }
+  }
+  function valFct(k, v) { S.valX.fct[k] = v; valPintarRes(); }
+  const vIn = (k, t, ayuda, extra) => { const p = k.split('.'), v = p.length > 1 ? S.valX[p[0]][p[1]] : S.valX[k];
+    return `<label>${t}<input type="number" step="any" value="${esc(v)}" oninput="App.valSet('${k}', this.value)" ${extra || ''}>${ayuda ? `<small class="muted">${ayuda}</small>` : ''}</label>`; };
+  const vTx = (k, t, ph) => { const p = k.split('.'), v = p.length > 1 ? S.valX[p[0]][p[1]] : S.valX[k];
+    return `<label>${t}<input type="${k === 'conv.fecha' ? 'date' : 'text'}" value="${esc(v)}" placeholder="${esc(ph || '')}" oninput="App.valSet('${k}', this.value, 1)"></label>`; };
+  const vCk = (k, t) => { const p = k.split('.'), v = p.length > 1 ? S.valX[p[0]][p[1]] : S.valX[k];
+    return `<label class="check"><input type="checkbox" ${v ? 'checked' : ''} onchange="App.valSet('${k}', this.checked)"> ${t}</label>`; };
+  /** Todos los cálculos de la valuación (sin pintar). */
+  function valCalc(x) {
+    const sueldo = x.sueldoIncl ? 0 : (Number(x.sueldoMes) || 0) * 12;
+    const base = (x.base === 'neta' ? x.utilNeta : x.utilOper) - sueldo;
+    const invAj = Math.max(0, x.inventario - x.caducado - 0.5 * x.porCaducar), cxcAj = Math.max(0, x.cxc - 0.5 * x.cxcVencida);
+    const ct = invAj + cxcAj + x.efectivo - x.cxp - x.deudas;
+    const sug = Math.min(6, 3 + VAL_FACT.reduce((t, f) => t + (x.fct[f[0]] ? f[2] : 0), 0));
+    let ms = String(x.mults || '').split(/[,;\s]+/).map(Number).filter(n => n > 0 && n < 20); if (!ms.length) ms = [3, 3.5, 4, 4.5];
+    if (ms.indexOf(sug) < 0) ms.push(sug); ms.sort((a, b) => a - b);
+    const extra = x.equipoAparte ? x.equipo : 0;
+    const esc_ = ms.map(m => ({ m: m, negocio: r2(base * m), total: r2(base * m + ct + extra), sug: m === sug }));
+    const patrimonial = r2(invAj + cxcAj + x.efectivo + x.equipo - x.cxp - x.deudas);
+    const vMin = r2(x.ventas * x.vMin), vMax = r2(x.ventas * x.vMax);
+    const g = x.crec / 100, r = x.tasa / 100, gp = x.crecPerp / 100; let dcf = 0, f = base;
+    for (let t = 1; t <= 5; t++) { f = f * (1 + g); dcf += f / Math.pow(1 + r, t); }
+    const term = r > gp ? f * (1 + gp) / (r - gp) / Math.pow(1 + r, 5) : 0;
+    const dcfNeg = r2(dcf + term), dcfTot = r2(dcfNeg + ct + extra);
+    const ref = esc_.find(e => e.sug).total;
+    const rot = x.inventario > 0 ? x.costo / x.inventario : 0;
+    return { sueldo, base: r2(base), invAj: r2(invAj), cxcAj: r2(cxcAj), ct: r2(ct), sug, esc: esc_, patrimonial, vMin, vMax, dcfNeg, dcfTot, dcfX: base > 0 ? dcfNeg / base : 0, ref,
+      minimo: Math.min(patrimonial, esc_[0].total), maximo: Math.max(esc_[esc_.length - 1].total, dcfTot),
+      mBruto: x.ventas ? x.utilBruta / x.ventas : 0, mNeto: x.ventas ? x.utilNeta / x.ventas : 0, gastosPct: x.ventas ? (x.utilBruta - x.utilOper) / x.ventas : 0, rot: rot };
+  }
+  function valFormValuar() {
+    const x = S.valX, d = S.valD;
+    ($('#valCont') || {}).innerHTML = `
+      ${d.meses < 12 ? `<div class="aviso-cand">📅 Tu app tiene ventas en ${d.meses} de los últimos 12 meses: las cifras de resultados están <b>anualizadas</b> (× ${(12 / d.meses).toFixed(2)}). Corrígelas abajo si tienes el dato completo del año.</div>` : ''}
+      <div class="tarjeta"><h3 style="margin-top:0">1. Resultados del año</h3><p class="muted peq" style="margin-top:0">Vienen de tu Dashboard (todas las sucursales, sin IVA). Puedes corregir cualquier cifra.</p>
+        <div class="rejilla">${vIn('ventas', 'Ventas netas')}${vIn('costo', 'Costo de lo vendido')}${vIn('utilBruta', 'Utilidad bruta')}${vIn('utilOper', 'Utilidad de operación', 'antes de intereses; ≈ EBITDA')}${vIn('utilNeta', 'Utilidad neta', 'antes de impuestos')}
+          <label>Valuar sobre<select onchange="App.valSet('base', this.value)">${opts([['oper', 'Utilidad de operación (recomendado)'], ['neta', 'Utilidad neta']], x.base)}</select></label></div>
+        <div class="rejilla" style="margin-top:8px">${vCk('sueldoIncl', 'Mi sueldo ya está dentro de los gastos')}${vIn('sueldoMes', 'Si no, sueldo de un encargado al mes', 'se resta × 12 antes de multiplicar')}</div></div>
+      <div class="tarjeta"><h3 style="margin-top:0">2. Lo que tienes y lo que debes (hoy)</h3>
+        <div class="rejilla">${vIn('inventario', 'Inventario a costo')}${vIn('caducado', 'Caducado (se quita)')}${vIn('porCaducar', 'Por caducar (se castiga 50 %)')}${vIn('cxc', 'Te deben clientes')}${vIn('cxcVencida', 'De eso, vencido (castigo 50 %)')}
+          ${vIn('efectivo', 'Efectivo y bancos', 'captúralo')}${vIn('cxp', 'Debes a proveedores')}${vIn('deudas', 'Otras deudas (bancos, préstamos)', 'captúralo')}${vIn('equipo', 'Equipo, vehículos, mobiliario', 'valor de mercado')}</div>
+        <div style="margin-top:8px">${vCk('equipoAparte', 'Sumar el equipo aparte del múltiplo (solo si es muy valioso, p. ej. vehículos de reparto)')}</div></div>
+      <div class="tarjeta"><h3 style="margin-top:0">3. ¿Qué tan atractivo es tu negocio para un socio?</h3><p class="muted peq" style="margin-top:0">Cada punto sube el múltiplo sugerido (parte de 3.0×). ${d.recompra !== null ? `Tu recompra: <b>${nf(d.recompra)} %</b>. ` : ''}${d.topPct !== null ? `Tu cliente más grande (${esc(d.topNom)}): <b>${nf(d.topPct)} %</b> de las ventas.` : ''}</p>
+        <div class="rejilla">${VAL_FACT.map(f => `<label class="check"><input type="checkbox" ${x.fct[f[0]] ? 'checked' : ''} onchange="App.valFct('${f[0]}', this.checked)"> ${esc(f[1])} <small class="muted">+${f[2]}</small></label>`).join('')}</div></div>
+      <details class="tarjeta"><summary><b>⚙️ Supuestos de los métodos</b> <small class="muted">(múltiplos, ventas, flujo descontado)</small></summary>
+        <div class="rejilla" style="margin-top:8px"><label>Múltiplos a comparar<input type="text" value="${esc(x.mults)}" oninput="App.valSet('mults', this.value)"><small class="muted">separados por coma</small></label>
+          ${vIn('vMin', 'Múltiplo de ventas mínimo')}${vIn('vMax', 'Múltiplo de ventas máximo')}${vIn('crec', 'Crecimiento anual esperado %')}${vIn('tasa', 'Tasa de descuento % (riesgo)', 'más alta = más riesgo')}${vIn('crecPerp', 'Crecimiento a largo plazo %')}</div></details>
+      <div id="valRes"></div>
+      <div class="acciones izq"><button class="btn primario" onclick="App.valGuardar('valuacion')">💾 Guardar esta valuación</button> <button class="btn" onclick="App.valPdf()">⬇️ Resumen en PDF</button> <button class="btn" onclick="App.valTab('socio')">🤝 Simular un socio →</button></div>`;
+    valPintarRes();
+  }
+  function valPintarRes() {
+    const el = $('#valRes'); if (!el) return;
+    const x = S.valX, c = valCalc(x), mx = Math.max(1, c.maximo, c.vMax);
+    const barra = (t, v, sub, cls) => `<div style="margin:6px 0"><div class="fila" style="justify-content:space-between;gap:8px"><span>${t}</span><b>${$$(v)}</b></div>
+      <div style="height:10px;border-radius:6px;background:var(--borde)"><div style="height:10px;border-radius:6px;width:${Math.max(2, Math.min(100, v / mx * 100)).toFixed(1)}%;background:${cls || 'var(--verde, #2f8f46)'}"></div></div>${sub ? `<small class="muted">${sub}</small>` : ''}</div>`;
+    el.innerHTML = `<div class="tarjeta un-card"><div class="un-cab"><div><h3 style="margin:0">💎 Valor de referencia de tu negocio</h3>
+        <p class="muted" style="margin:4px 0 0">Múltiplo sugerido <b>${c.sug.toFixed(2)}×</b> sobre ${x.base === 'neta' ? 'la utilidad neta' : 'la utilidad de operación'} de ${$$(c.base)}${c.sueldo ? ` (ya restando ${$$(c.sueldo)} de sueldo de encargado)` : ''}, más tu capital de trabajo neto de ${$$(c.ct)}.</p></div>
+        <div class="un-total ${c.ref > 0 ? 'ok' : 'mal'}"><small>Valor de referencia</small><b>${$$(c.ref)}</b><span>rango ${$$(c.minimo)} a ${$$(c.maximo)}</span></div></div>
+      <div class="kpis">
+        <div class="kpi"><small>Margen bruto</small><b>${(c.mBruto * 100).toFixed(1)} %</b><span>utilidad bruta ÷ ventas</span></div>
+        <div class="kpi"><small>Margen neto</small><b>${(c.mNeto * 100).toFixed(1)} %</b><span>utilidad neta ÷ ventas</span></div>
+        <div class="kpi"><small>Rotación de inventario</small><b>${c.rot ? c.rot.toFixed(1) + ' veces' : '—'}</b><span>${c.rot ? 'cada ' + Math.round(365 / c.rot) + ' días' : ''}</span></div>
+        <div class="kpi"><small>Capital de trabajo neto</small><b class="${c.ct < 0 ? 'error' : ''}">${$$(c.ct)}</b><span>inventario ${$$(c.invAj)} + clientes ${$$(c.cxcAj)}${x.efectivo ? ' + efectivo' : ''} − deudas ${$$(x.cxp + x.deudas)}</span></div></div></div>
+      <div class="rejilla-2">
+        <div class="tarjeta"><h3 style="margin-top:0">📊 Por múltiplos de utilidad</h3>
+          ${tabla([{ t: 'Múltiplo', h: e => `<b>${e.m.toFixed(2)}×</b>${e.sug ? ' <span class="etq ok">sugerido</span>' : ''}` }, { t: 'Negocio en marcha', num: 1, h: e => $$(e.negocio) },
+            { t: 'Total (+ capital de trabajo)', num: 1, h: e => `<b>${$$(e.total)}</b>` }], c.esc)}
+          <p class="muted peq">El múltiplo paga la clientela, la marca y la operación. El inventario y lo que te deben se suman; lo que debes se resta.</p></div>
+        <div class="tarjeta"><h3 style="margin-top:0">⚖️ Los métodos lado a lado</h3>
+          ${barra('Valor de activos (piso)', Math.max(0, c.patrimonial), 'lo que vale si cerraras hoy: activos − deudas', '#8a9bb3')}
+          ${barra('Múltiplo mínimo (' + c.esc[0].m + '×)', Math.max(0, c.esc[0].total))}
+          ${barra('Múltiplo sugerido (' + c.sug.toFixed(2) + '×)', Math.max(0, c.ref), '', '#1f6b3a')}
+          ${barra('Flujo descontado (5 años)', Math.max(0, c.dcfTot), `equivale a ${c.dcfX.toFixed(1)}× tu utilidad; crecimiento ${x.crec} %, riesgo ${x.tasa} %`, '#c47f3a')}
+          ${barra('Referencia por ventas (' + x.vMin + '× a ' + x.vMax + '×)', c.vMax, `de ${$$(c.vMin)} a ${$$(c.vMax)}; solo para comparar, castiga o premia sin ver tu margen`, '#b0b7c3')}</div></div>
+      <div class="tarjeta"><h3 style="margin-top:0">✅ Antes de negociar con un socio</h3><ul class="peq" style="margin:0;padding-left:18px">
+        <li>No te quedes con una sola cifra: compara al menos dos métodos. Si están muy lejos entre sí, revisa los supuestos.</li>
+        <li>El inventario se toma a costo, sin caducados; lo que vence en pocos meses se paga a la mitad o se excluye.</li>
+        <li>Para defender un múltiplo alto ten a la mano: estados de cuenta, facturas, inventario físico reciente y permisos vigentes.</li>
+        <li>Esta valuación es una herramienta para decidir, no un avalúo formal. Si entra un socio con un monto importante, valídala con tu contadora o un consultor financiero.</li></ul></div>`;
+  }
+  /* ---- 🤝 Simular socio ---- */
+  function valFormSocio() {
+    const s = S.valX.soc, c = valCalc(S.valX); if (!s.valorPre) s.valorPre = Math.max(0, Math.round(c.ref));
+    ($('#valCont') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">🤝 ¿Cómo entraría tu socio?</h3>
+        <div class="rejilla">${vTx('soc.nombre', 'Nombre del socio o inversionista', 'p. ej. Ana López')}${vIn('soc.monto', 'Monto que aporta')}
+          <label>Esquema<select onchange="App.valSet('soc.esq', this.value); App.valTab('socio')">${opts(Object.keys(VAL_ESQ).map(k => [k, VAL_ESQ[k]]), s.esq)}</select></label></div>
+        <div id="valEsq" style="margin-top:8px">${valCamposEsq(s)}</div></div>
+      <div id="valSoc"></div>
+      <div class="acciones izq"><button class="btn primario" onclick="App.valGuardar('socio')">💾 Guardar simulación</button> <button class="btn" onclick="App.valTab('convenio')">📄 Armar el convenio →</button></div>`;
+    valPintarSoc();
+  }
+  function valCamposEsq(s) {
+    if (s.esq === 'parte') return `<div class="rejilla">${vIn('soc.valorPre', 'Valor del negocio antes de que entre', 'por defecto, tu valor de referencia')}${vIn('soc.reparto', '% de la utilidad que se reparte cada año', 'el resto se reinvierte')}</div>`;
+    if (s.esq === 'prestamo') return `<div class="rejilla">${vIn('soc.tasaP', 'Tasa de interés anual %')}${vIn('soc.plazo', 'Plazo en meses')}
+      <label>Forma de pago<select onchange="App.valSet('soc.modo', this.value)">${opts([['interes', 'Interés cada mes y el capital al final'], ['amortizado', 'Pagos iguales (capital + interés)']], s.modo)}</select></label></div>`;
+    return `<div class="rejilla">${vIn('soc.pctSocio', '% de la utilidad bruta del lote para el socio')}${vIn('soc.merma', 'Merma estimada % del costo', 'caducidad o daño; se descuenta antes de repartir')}
+      ${vCk('soc.reinv', 'El socio reinvierte sus ganancias en el siguiente lote')}</div>`;
+  }
+  function valSocCalc(x) {
+    const s = x.soc, c = valCalc(x), m = Number(s.monto) || 0, o = { c: c, m: m };
+    if (s.esq === 'parte') {
+      const post = (Number(s.valorPre) || 0) + m; o.pct = post > 0 ? m / post * 100 : 0;
+      o.anual = r2(x.utilNeta * (s.reparto / 100) * o.pct / 100); o.mensual = r2(o.anual / 12); o.rend = m ? o.anual / m * 100 : 0;
+      o.recupera = o.anual > 0 ? m / o.anual : null;
+    } else if (s.esq === 'prestamo') {
+      const i = s.tasaP / 100 / 12, n = Math.max(1, Math.round(s.plazo));
+      if (s.modo === 'amortizado') { o.pago = i ? m * i / (1 - Math.pow(1 + i, -n)) : m / n; o.intereses = o.pago * n - m; }
+      else { o.pago = m * i; o.intereses = o.pago * n; }
+      o.pago = r2(o.pago); o.intereses = r2(o.intereses); o.pctUtil = x.utilNeta > 0 ? (m * s.tasaP / 100) / x.utilNeta * 100 : null;
+    } else {
+      const mb = c.mBruto, ciclos = c.rot > 0 ? c.rot : 3, nC = Math.min(12, Math.max(1, Math.ceil(ciclos - 0.05))), dias = Math.round(365 / ciclos);
+      let cap = m; o.filas = []; o.totSocio = 0; o.totNeg = 0;
+      for (let k = 1; k <= nC; k++) {
+        const fr = k < nC ? 1 : Math.min(1, Math.max(0.05, ciclos - (nC - 1)));   // la última vuelta del año puede ser parcial
+        const venta = (mb < 1 ? cap / (1 - mb) : cap) * fr, ub = venta - cap * fr, merma = cap * fr * s.merma / 100, ubN = ub - merma;
+        const socio = Math.max(0, ubN * s.pctSocio / 100), gastos = venta * c.gastosPct, neg = ubN - socio - gastos;
+        o.filas.push({ k: k + (fr < 0.99 ? ' (' + Math.round(fr * 100) + ' %)' : ''), cap: r2(cap), venta: r2(venta), ub: r2(ubN), socio: r2(socio), neg: r2(neg) });
+        o.totSocio += socio; o.totNeg += neg; if (s.reinv) cap += socio;
+      }
+      o.dias = dias; o.ciclos = ciclos; o.capFinal = r2(s.reinv ? cap : m); o.totSocio = r2(o.totSocio); o.totNeg = r2(o.totNeg); o.rend = m ? o.totSocio / m * 100 : 0;
+    }
+    return o;
+  }
+  function valPintarSoc() {
+    const el = $('#valSoc'); if (!el) return;
+    const x = S.valX, s = x.soc, o = valSocCalc(x), nom = esc(s.nombre || 'tu socio'), kpi = (t, v, sub, cls) => `<div class="kpi"><small>${t}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
+    let h = '';
+    if (s.esq === 'parte') h = `<div class="kpis">${kpi('Le corresponde', o.pct.toFixed(2) + ' %', 'del negocio (valor después de su aportación)')}${kpi('Reparto estimado al año', $$(o.anual), $$(o.mensual) + ' al mes')}
+        ${kpi('Rendimiento anual', o.rend.toFixed(1) + ' %', 'sobre lo que aportó')}${kpi('Recupera su dinero en', o.recupera ? o.recupera.toFixed(1) + ' años' : '—', 'si la utilidad se mantiene')}</div>
+      <p class="peq"><b>Cómo funciona:</b> ${nom} aporta ${$$(o.m)} a un negocio que vale ${$$(s.valorPre)}; después vale ${$$(Number(s.valorPre) + o.m)} y su parte es ${o.pct.toFixed(2)} %. Gana si el negocio gana y comparte las pérdidas.</p>
+      <div class="aviso-cand">⚠️ Como persona física no puedes ceder «acciones». Para darle una parte real del negocio hay que constituir una sociedad (S.A.S. o S.A. de C.V.) o firmar una asociación en participación, y las dos tienen obligaciones ante el SAT. Con montos chicos suele salir más caro el trámite que la aportación: revísalo con tu contadora.</div>`;
+    else if (s.esq === 'prestamo') h = `<div class="kpis">${kpi(s.modo === 'amortizado' ? 'Pago mensual' : 'Interés mensual', $$(o.pago), s.modo === 'amortizado' ? 'capital + interés' : 'y al final le devuelves ' + $$(o.m))}
+        ${kpi('Intereses en total', $$(o.intereses), s.plazo + ' meses al ' + s.tasaP + ' % anual')}${kpi('Le cuesta al negocio', o.pctUtil !== null ? o.pctUtil.toFixed(1) + ' %' : '—', 'de tu utilidad neta del año')}</div>
+      <p class="peq"><b>Cómo funciona:</b> ${nom} te presta ${$$(o.m)} y recibe un rendimiento fijo, gane o no el negocio. No se vuelve dueño de nada. Es lo más sencillo de formalizar (contrato de mutuo con interés). Compara la tasa con lo que le pagaría un banco o CETES para que sea atractiva para él y no cara para ti.</p>`;
+    else h = `<div class="kpis">${kpi('Vueltas del lote al año', o.ciclos.toFixed(1), 'cada ~' + o.dias + ' días, según la rotación real de tu inventario')}${kpi('Gana ' + (s.nombre ? esc(s.nombre.split(' ')[0]) : 'el socio') + ' en el año', $$(o.totSocio), o.rend.toFixed(1) + ' % sobre su capital')}
+        ${kpi('Le queda al negocio', $$(o.totNeg), 'después de tus gastos proporcionales', o.totNeg < 0 ? 'error' : 'ok-txt')}${s.reinv ? kpi('Su capital al final', $$(o.capFinal), 'reinvirtiendo') : ''}</div>
+      ${tabla([{ t: 'Vuelta', h: f => f.k }, { t: 'Capital en mercancía', num: 1, h: f => $$(f.cap) }, { t: 'Venta', num: 1, cls: 'ocultar-movil', h: f => $$(f.venta) }, { t: 'Utilidad bruta (− merma)', num: 1, h: f => $$(f.ub) },
+        { t: 'Para el socio', num: 1, h: f => `<b>${$$(f.socio)}</b>` }, { t: 'Para el negocio', num: 1, h: f => `<span class="${f.neg < 0 ? 'error' : ''}">${$$(f.neg)}</span>` }], o.filas)}
+      <p class="peq"><b>Cómo funciona:</b> el dinero de ${nom} compra mercancía de alta rotación; al venderse, de la utilidad bruta (menos mermas) le toca ${s.pctSocio} % y el resto cubre tus gastos y tu ganancia. Una vuelta con % es la parte que alcanza a darse dentro de los 12 meses. Los gastos del negocio se calculan con tu proporción real (${(o.c.gastosPct * 100).toFixed(1)} % de las ventas).</p>
+      ${o.totNeg < 0 ? '<div class="aviso-cand">⚠️ Con ese porcentaje tu negocio pierde dinero en el lote: estarías subsidiando al socio. Baja el % o súbele margen al lote.</div>' : ''}
+      <div class="aviso-cand">📌 Para el SAT, una asociación en participación cuenta como persona moral: se inscribe en el RFC y tú, como asociante, cumples sus obligaciones fiscales (art. 17-B del Código Fiscal). Si el monto es chico, pregunta a tu contadora si conviene más un préstamo con interés ligado al lote.</div>`;
+    el.innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">${VAL_ESQ[s.esq]} · ${$$(o.m)}</h3>${h}</div>`;
+  }
+  /* ---- 📄 Convenio (borrador en PDF) ---- */
+  function valFormConvenio() {
+    const s = S.valX.soc;
+    ($('#valCont') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">📄 Borrador del convenio · ${VAL_ESQ[s.esq]}</h3>
+        <p class="muted peq" style="margin-top:0">Usa los datos de «Simular socio» (${$$(s.monto)}${s.nombre ? ' de ' + esc(s.nombre) : ''}). Completa lo que falta y descarga el borrador.</p>
+        <div class="rejilla">${vTx('conv.yo', 'Tu nombre completo')}${vTx('soc.nombre', 'Nombre completo del socio')}${vTx('conv.ciudad', 'Ciudad y estado', 'p. ej. Campeche, Campeche')}${vTx('conv.fecha', 'Fecha')}
+          ${vIn('conv.vigencia', 'Vigencia en meses')}${vIn('conv.aviso', 'Aviso para retirar su dinero (días)')}
+          ${s.esq !== 'prestamo' ? `<label>Cortes y pagos<select onchange="App.valSet('conv.corte', this.value, 1)">${opts([['mensual', 'Mensual'], ['trimestral', 'Trimestral'], ['al agotar el lote', 'Al agotar el lote']], S.valX.conv.corte)}</select></label>` : ''}</div>
+        <div class="aviso-cand" style="margin-top:10px">⚖️ Es un borrador para platicarlo. Antes de firmar, que lo revisen tu contadora (impuestos) y un abogado, sobre todo si la aportación es importante.</div>
+        <div class="acciones izq"><button class="btn primario" onclick="App.valConvPdf()">⬇️ Descargar borrador en PDF</button> <button class="btn" onclick="App.valGuardar('socio')">💾 Guardar</button></div></div>`;
+  }
+  function valConvTexto() {
+    const x = S.valX, s = x.soc, cv = x.conv, o = valSocCalc(x), yo = cv.yo || '[Tu nombre completo]', so = s.nombre || '[Nombre del socio]';
+    const letra = n => $$(n) + ' M.N.', f = cv.fecha ? new Date(cv.fecha + 'T00:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) : '[fecha]';
+    const lugar = (cv.ciudad || '[Ciudad, Estado]') + ', a ' + f;
+    const firma = ['___________________________          ___________________________', yo + '                    ' + so];
+    if (s.esq === 'prestamo') return { tit: 'CONTRATO DE MUTUO CON INTERÉS', intro: `En ${lugar}, celebran el presente contrato ${so}, a quien se le llamará «EL MUTUANTE», y ${yo}, a quien se le llamará «EL MUTUARIO», conforme a las siguientes cláusulas:`,
+      cl: [['PRIMERA. PRÉSTAMO.', `EL MUTUANTE entrega a EL MUTUARIO la cantidad de ${letra(o.m)} mediante transferencia bancaria, que EL MUTUARIO destinará a la operación de su negocio de productos veterinarios.`],
+        ['SEGUNDA. INTERÉS.', `EL MUTUARIO pagará un interés ordinario del ${s.tasaP} % anual sobre saldos insolutos.`],
+        ['TERCERA. FORMA DE PAGO.', s.modo === 'amortizado' ? `EL MUTUARIO pagará ${s.plazo} pagos mensuales iguales de ${letra(o.pago)} que incluyen capital e interés, a partir del mes siguiente a la entrega.` : `EL MUTUARIO pagará cada mes ${letra(o.pago)} por concepto de interés, y devolverá el capital de ${letra(o.m)} al término de ${s.plazo} meses.`],
+        ['CUARTA. PAGO ANTICIPADO.', 'EL MUTUARIO podrá pagar antes del plazo sin penalización; el interés se calculará solo por el tiempo transcurrido.'],
+        ['QUINTA. RETIRO ANTICIPADO.', `Si EL MUTUANTE necesita su dinero antes del plazo, lo pedirá por escrito con ${cv.aviso} días naturales de anticipación, y EL MUTUARIO se lo devolverá en ese plazo.`],
+        ['SEXTA. PAGOS.', 'Todos los pagos se harán por transferencia a la cuenta que EL MUTUANTE indique por escrito; los comprobantes bancarios servirán como recibo.']], firma: firma,
+      nota: 'Los intereses que recibe el mutuante son ingreso para él y el mutuario debe documentarlos para deducirlos. Pide a tu contadora que confirme si se requiere CFDI o retención.' };
+    if (s.esq === 'parte') return { tit: 'CONVENIO DE APORTACIÓN Y PARTICIPACIÓN EN UTILIDADES', intro: `En ${lugar}, celebran el presente convenio ${yo}, propietario del negocio de productos veterinarios, a quien se le llamará «EL TITULAR», y ${so}, a quien se le llamará «EL SOCIO», conforme a las siguientes cláusulas:`,
+      cl: [['PRIMERA. VALOR DEL NEGOCIO.', `Las partes reconocen como valor del negocio, antes de esta aportación, la cantidad de ${letra(s.valorPre)}, determinada con la información financiera de los últimos 12 meses.`],
+        ['SEGUNDA. APORTACIÓN.', `EL SOCIO aporta ${letra(o.m)} mediante transferencia bancaria. A cambio le corresponde el ${o.pct.toFixed(2)} % de las utilidades netas del negocio.`],
+        ['TERCERA. REPARTO.', `Las utilidades se calcularán con el estado de resultados del negocio y se repartirá el ${s.reparto} % de ellas con corte ${cv.corte}. EL TITULAR entregará a EL SOCIO el estado de resultados de cada corte.`],
+        ['CUARTA. PÉRDIDAS.', 'Si en un corte hay pérdida, no habrá reparto; la pérdida se compensará con las utilidades de los cortes siguientes antes de repartir de nuevo.'],
+        ['QUINTA. ADMINISTRACIÓN.', 'EL TITULAR conserva la administración, las compras, la facturación y las decisiones del negocio. EL SOCIO tiene derecho a recibir la información de cada corte.'],
+        ['SEXTA. SALIDA.', `La vigencia inicial es de ${cv.vigencia} meses y se renueva sola. Si EL SOCIO quiere salir, avisará por escrito con ${cv.aviso} días de anticipación y se le pagará su porcentaje sobre el valor del negocio a esa fecha, calculado con el mismo método de la cláusula primera.`]], firma: firma,
+      nota: 'Como persona física no se pueden ceder acciones: para que el socio sea dueño de una parte hay que constituir una sociedad (S.A.S. o S.A. de C.V.) o formalizarlo como asociación en participación, que para el SAT cuenta como persona moral (art. 17-B del Código Fiscal). Revísalo con tu contadora antes de firmar.' };
+    return { tit: 'CONVENIO DE ASOCIACIÓN EN PARTICIPACIÓN PARA UN LOTE DE MERCANCÍA', intro: `En ${lugar}, celebran el presente convenio ${yo}, persona física dedicada a la venta de productos y medicina veterinaria, a quien se le llamará «EL ASOCIANTE», y ${so}, a quien se le llamará «EL ASOCIADO», conforme a las siguientes cláusulas:`,
+      cl: [['PRIMERA. APORTACIÓN.', `EL ASOCIADO entrega a EL ASOCIANTE ${letra(o.m)} mediante transferencia bancaria, para comprar exclusivamente mercancía veterinaria de alta rotación, identificada en el sistema de inventario como «Lote de inversión».`],
+        ['SEGUNDA. OPERACIÓN.', 'EL ASOCIANTE compra, almacena, vende, factura y cobra la mercancía del lote con su infraestructura y absorbe sus gastos generales.'],
+        ['TERCERA. REPARTO.', `En cada corte (${cv.corte}) EL ASOCIANTE presentará el detalle de ventas y costo del lote. De la utilidad bruta del lote, después de descontar mermas, corresponde a EL ASOCIADO el ${s.pctSocio} % y el resto a EL ASOCIANTE.`],
+        ['CUARTA. REINVERSIÓN.', 'En cada corte EL ASOCIADO elige si recibe sus ganancias por transferencia, dejando su capital en el siguiente lote, o si las suma a su capital para el siguiente lote.'],
+        ['QUINTA. MERMAS.', 'Si mercancía del lote caduca, se daña o se pierde de forma comprobable, su costo se descuenta de la utilidad del mismo lote antes de repartir.'],
+        ['SEXTA. VIGENCIA Y SALIDA.', `La vigencia inicial es de ${cv.vigencia} meses y se renueva sola. Para retirar su capital, EL ASOCIADO avisará por escrito con ${cv.aviso} días naturales de anticipación, plazo para vender la mercancía en curso y devolverle su dinero.`]], firma: firma,
+      nota: 'Para el SAT la asociación en participación se trata como persona moral: debe inscribirse en el RFC y el asociante cumple sus obligaciones fiscales (art. 17-B del Código Fiscal de la Federación). Con montos chicos pregunta a tu contadora si conviene más un préstamo con interés.' };
+  }
+  async function valConvPdf() {
+    let J; try { J = await libLocal('jspdf'); } catch (e) { return toast(e.message, true); }
+    const T = valConvTexto(), pdf = new J.jsPDF({ unit: 'pt', format: 'letter' }), W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight(), M = 60, AN = W - 2 * M;
+    let y = M; const salto = h => { if (y + h > H - M) { pdf.addPage(); y = M; } };
+    const esc2 = (txt, tam, est, color, centro) => { pdf.setFont('helvetica', est || 'normal'); pdf.setFontSize(tam); pdf.setTextColor.apply(pdf, color || [30, 30, 30]);
+      pdf.splitTextToSize(txtPdf(txt), AN).forEach(l => { salto(tam * 1.45); pdf.text(l, centro ? W / 2 : M, y, centro ? { align: 'center' } : undefined); y += tam * 1.45; }); };
+    esc2('BORRADOR PARA REVISIÓN · NO FIRMAR SIN REVISAR CON CONTADOR Y ABOGADO', 8.5, 'bold', [180, 60, 40], true); y += 8;
+    esc2(T.tit, 14, 'bold', [20, 40, 80], true); y += 8; esc2(T.intro, 10.5); y += 6;
+    esc2('CLÁUSULAS', 11, 'bold', [20, 40, 80], true); y += 2;
+    T.cl.forEach(c => { y += 4; esc2(c[0], 10.5, 'bold'); esc2(c[1], 10.5); });
+    y += 10; esc2('Leído el presente y enteradas las partes de su contenido, lo firman por duplicado.', 10.5); y += 50; salto(60);
+    T.firma.forEach(l => esc2(l, 10.5, 'normal', [30, 30, 30], true)); y += 20;
+    esc2('Nota fiscal para revisar con tu contadora: ' + T.nota, 8.5, 'italic', [110, 110, 110]);
+    const nombre = 'Borrador convenio ' + (S.valX.soc.nombre || 'socio') + '.pdf'; valBajar(pdf, nombre);
+  }
+  async function valBajar(pdf, nombre) {
+    const blob = pdf.output('blob');
+    try { const f = new File([blob], nombre, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('⬇️ ' + nombre);
+  }
+  async function valPdf() {
+    let J; try { J = await libLocal('jspdf'); } catch (e) { return toast(e.message, true); }
+    const x = S.valX, c = valCalc(x), pdf = new J.jsPDF({ unit: 'pt', format: 'letter' }), M = 56, W = pdf.internal.pageSize.getWidth();
+    let y = M; const ln = (t, v, b) => { pdf.setFont('helvetica', b ? 'bold' : 'normal'); pdf.setFontSize(10.5); pdf.text(txtPdf(t), M, y); if (v !== undefined) pdf.text(txtPdf(v), W - M, y, { align: 'right' }); y += 16; };
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.setTextColor(20, 40, 80); pdf.text(txtPdf('Valuación del negocio · Interés Veterinario'), M, y); y += 18;
+    pdf.setFontSize(9); pdf.setFont('helvetica', 'normal'); pdf.setTextColor(110, 110, 110); pdf.text(txtPdf('Datos del ' + (S.valD.periodo.desde || '') + ' al ' + (S.valD.periodo.hasta || '') + ' · confidencial'), M, y); y += 24; pdf.setTextColor(30, 30, 30);
+    ln('Ventas netas del año', $$(x.ventas)); ln('Utilidad bruta', $$(x.utilBruta) + ' (' + (c.mBruto * 100).toFixed(1) + ' %)'); ln('Utilidad de operación', $$(x.utilOper)); ln('Utilidad neta', $$(x.utilNeta) + ' (' + (c.mNeto * 100).toFixed(1) + ' %)');
+    if (c.sueldo) ln('Menos sueldo de encargado', '-' + $$(c.sueldo)); ln('Base para el múltiplo', $$(c.base), 1); y += 6;
+    ln('Inventario a costo ajustado', $$(c.invAj)); ln('Cuentas por cobrar ajustadas', $$(c.cxcAj)); if (x.efectivo) ln('Efectivo y bancos', $$(x.efectivo)); ln('Deudas (proveedores y otras)', '-' + $$(x.cxp + x.deudas)); ln('Capital de trabajo neto', $$(c.ct), 1); y += 6;
+    c.esc.forEach(e => ln('Múltiplo ' + e.m.toFixed(2) + 'x' + (e.sug ? ' (sugerido)' : ''), $$(e.total), e.sug));
+    ln('Flujo descontado (5 años)', $$(c.dcfTot)); ln('Valor de activos (piso)', $$(c.patrimonial)); ln('Referencia por ventas', $$(c.vMin) + ' a ' + $$(c.vMax)); y += 8;
+    pdf.setFontSize(13); ln('VALOR DE REFERENCIA', $$(c.ref), 1); ln('Rango', $$(c.minimo) + ' a ' + $$(c.maximo));
+    y += 10; pdf.setFont('helvetica', 'italic'); pdf.setFontSize(8.5); pdf.setTextColor(110, 110, 110);
+    pdf.splitTextToSize(txtPdf('Herramienta de apoyo para decidir; no sustituye un avalúo formal ni la asesoría de tu contadora o un consultor financiero.'), W - 2 * M).forEach(l => { pdf.text(l, M, y); y += 11; });
+    valBajar(pdf, 'Valuacion Interes Veterinario ' + hoyISO() + '.pdf');
+  }
+  /* ---- 🗂️ Guardadas ---- */
+  async function valGuardar(tipo) {
+    const x = S.valX, c = valCalc(x), s = x.soc;
+    const def = tipo === 'socio' ? (s.nombre || 'Socio') + ' · ' + VAL_ESQ[s.esq].replace(/^\S+\s/, '') + ' · ' + $$(s.monto) : 'Valuación ' + new Date().toLocaleDateString('es-MX') + ' · ' + $$(c.ref);
+    const nombre = prompt('Nombre para identificarla:', def); if (nombre === null) return;
+    try { const r = await pedir('valuaciones', { guardar: { nombre: nombre || def, tipo: tipo, datos: { x: x, ref: c.ref, base: c.base, sug: c.sug } } }); S.valLista = r.lista; toast('✔ Guardada'); } catch (e) {}
+  }
+  async function valLista() {
+    let r; try { r = await pedir('valuaciones', {}, true); } catch (e) { ($('#valCont') || {}).innerHTML = `<div class="vacio">${esc(e.message)}</div>`; return; }
+    S.valLista = r.lista || [];
+    ($('#valCont') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">🗂️ Valuaciones y simulaciones guardadas</h3>
+      ${tabla([{ t: 'Fecha', h: v => `<small>${esc(v.guardado)}</small>` }, { t: 'Nombre', h: v => `<b>${esc(v.nombre)}</b><br><small class="muted">${v.tipo === 'socio' ? '🤝 Socio' : '📈 Valuación'}</small>` },
+        { t: 'Valor de referencia', num: 1, h: v => $$(v.datos && v.datos.ref) },
+        { t: '', h: v => `<button class="btn chico" onclick="App.valAbrir('${esc(v.id)}')">Abrir</button> <button class="btn chico" onclick="App.valBorrar('${esc(v.id)}')">✕</button>` }], S.valLista, { vacio: 'Todavía no guardas ninguna. Usa «💾 Guardar» en Valuación o en Simular socio.' })}
+      <p class="muted peq">Guarda una valuación cada año (o cada que cambie algo importante) para ver cómo crece el valor de tu negocio.</p></div>`;
+  }
+  function valAbrir(id) { const v = (S.valLista || []).find(z => z.id === id); if (!v || !v.datos || !v.datos.x) return;
+    S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
+  async function valBorrar(id) { if (!confirm('¿Borrar esta valuación guardada?')) return; try { await pedir('valuaciones', { borrar: id }); valLista(); } catch (e) {} }
   return {
+    valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf,
     formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
