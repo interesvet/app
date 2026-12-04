@@ -19769,7 +19769,8 @@ const App = (() => {
   function escNombre(v) { escLista()[S.valX.escI].nombre = v; }
   function escNuevo(dup) { const L = escLista(), e = L[S.valX.escI]; L.push(dup ? JSON.parse(JSON.stringify(Object.assign({}, e, { nombre: e.nombre + ' (copia)' }))) : { nombre: 'Escenario ' + (L.length + 1), alc: e.alc, socios: [] }); S.valX.escI = L.length - 1; valTab('escenarios'); }
   function escBorrar() { const L = escLista(); if (!confirm('¿Borrar el escenario «' + L[S.valX.escI].nombre + '»?')) return; L.splice(S.valX.escI, 1); S.valX.escI = 0; valTab('escenarios'); }
-  function escAgregar(t) { const e = escLista()[S.valX.escI]; e.socios.push(Object.assign({}, ESC_PLANT[t])); valTab('escenarios'); }
+  function escAgregar(t) { const e = escLista()[S.valX.escI], p = Object.assign({}, ESC_PLANT[t]), n = e.socios.filter(z => z.tipo === p.tipo).length;
+    if (n) p.nombre += ' ' + (n + 1); e.socios.push(p); valTab('escenarios'); toast('➕ ' + p.nombre + ' agregado'); }   // numerados: Vendedor, Vendedor 2…
   function escQuitar(i) { escLista()[S.valX.escI].socios.splice(i, 1); valTab('escenarios'); }
   function escSet(i, k, v, sinPintar) { const p = escLista()[S.valX.escI].socios[i];
     p[k] = (k === 'nombre' || k === 'tipo') ? v : ((k === 'extra' || k === 'baseCom') && v === '' ? null : Number(v) || 0);
