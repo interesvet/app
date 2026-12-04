@@ -1128,6 +1128,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 451, f: '03/12/2026', t: [{ x: '👥 Valuación y socios › Escenarios: arma varios escenarios por empresa o por sucursal con socios financieros (ponen dinero), laborales (ponen trabajo), mixtos y empleados con sueldo fijo, % de comisión sobre ventas y % de la utilidad. Ves cuánto recibe cada uno al mes, cuánto te queda a ti comparado con hoy (semáforo 🟢🟡🔴), cuántas ventas nuevas harían falta para no perder y una tabla para comparar escenarios. La valuación también se puede hacer por sucursal (selector arriba).' }] },
     { v: 450, f: '03/12/2026', t: [{ x: '💎 Valuación y socios (solo el dueño, en Administración): calcula cuánto vale tu negocio con tus números reales de 12 meses (ventas, utilidad, inventario a costo, lo que te deben y lo que debes) por tres métodos: múltiplos de utilidad, flujo descontado y valor de activos. Simula la entrada de un socio (parte del negocio, préstamo con interés o lote de mercancía) y descarga el borrador del convenio en PDF. Puedes guardar cada valuación para compararla después.' }] },
     { v: 449, f: '03/12/2026', t: [{ x: '🥉 Aliados comerciales: nuevo nivel Bronce entre Aliado y Plata (de inicio desde $50,000 de compras en 12 meses, sin IVA). Ajusta los montos en Configuración › 🌍 Página web › Aliados, o fija el nivel en la ficha del aliado. En la página web los niveles ahora se muestran con insignias.' }] },
     { v: 448, f: '03/12/2026', t: [{ x: '📲 Altas de la página más rápidas: tus clientes activos entran a GRAMSEE al instante. Quien se registra solo con celular te manda un WhatsApp con un enlace: lo tocas, revisas sus datos y con un toque lo apruebas y le mandas su acceso. Al abrir la app verás «🔔 registros por aprobar». Tu número para aprobar se cambia en Configuración › 🌍 Página web › GRAMSEE.', p: 'dueno' }] },
@@ -7562,7 +7563,7 @@ const App = (() => {
       { h: '📝 Anotaciones de la contadora', p: 'bancos', b: [['p', 'La contadora anota cálculos, ajustes, preguntas o sugerencias (botón 📝 desde cualquier pantalla). Cada una lleva número (A-001…) y estado.'],
         ['ul', ['Abiertas (pendientes): Nueva, En revisión y Cambio en la app. El número rojo del menú cuenta las nuevas.', 'Para contestar: toca la anotación, escribe la respuesta y elige «✔ Responder y cerrar» (queda Hecha) o «Guardar» para dejarla En revisión mientras se corrige.', 'Se cierra al quedar Hecha o No procede; las cerradas se ven con el filtro «Hechas y no procede».', 'Toca un recuadro (Nuevas, En revisión, Cambio en la app, Hechas o No procede) para ver solo esas; tócalo otra vez para regresar a las pendientes.', 'Cambio en la app: lo que hay que pedir a Claude; «📋 Copiar para pedir cambios» arma el texto.']]] },
       { h: 'Comisiones', p: 'dueno', b: [['p', 'Comisiones por vendedor o comisionista según lo vendido o lo cobrado.']] },
-      { h: '💎 Valuación y socios', p: 'dueno', b: [['p', 'Solo tú ves esta sección (Administración › Valuación y socios). Toma 12 meses de tu Dashboard, de todas las sucursales y sin IVA, y te dice cuánto vale tu negocio antes de aceptar un socio.'], ['ol', ['📈 Valuación: revisa las cifras del año (si la app tiene menos de 12 meses de datos se anualizan), captura efectivo, otras deudas y equipo, y marca los puntos que hacen atractivo tu negocio: con ellos se sugiere el múltiplo (de 3× hacia arriba).', 'Verás el valor de referencia = utilidad × múltiplo sugerido + capital de trabajo (inventario a costo sin caducados + lo que te deben − lo que debes), comparado con el flujo descontado a 5 años, el valor de activos (piso) y una referencia por ventas.', '🤝 Simular socio: escribe cuánto aporta y elige el esquema. Parte del negocio: su % y su reparto. Préstamo: pago mensual e intereses. Lote de mercancía: vueltas al año con la rotación real de tu inventario, lo que gana él y lo que le queda al negocio.', '📄 Convenio: completa nombres, ciudad, vigencia y aviso de salida, y descarga el borrador en PDF. Antes de firmar, que lo revisen tu contadora y un abogado.', '🗂️ Guardadas: guarda valuaciones y simulaciones para compararlas después.']]] },
+      { h: '💎 Valuación y socios', p: 'dueno', b: [['p', 'Solo tú ves esta sección (Administración › Valuación y socios). Toma 12 meses de tu Dashboard, de todas las sucursales y sin IVA, y te dice cuánto vale tu negocio antes de aceptar un socio.'], ['p', 'Arriba eliges el alcance: 🏢 toda la empresa o una 🏬 sucursal (útil si el socio entra solo a una sucursal).'], ['ol', ['📈 Valuación: revisa las cifras del año (si la app tiene menos de 12 meses de datos se anualizan), captura efectivo, otras deudas y equipo, y marca los puntos que hacen atractivo tu negocio: con ellos se sugiere el múltiplo (de 3× hacia arriba).', 'Verás el valor de referencia = utilidad × múltiplo sugerido + capital de trabajo (inventario a costo sin caducados + lo que te deben − lo que debes), comparado con el flujo descontado a 5 años, el valor de activos (piso) y una referencia por ventas.', '🤝 Simular socio: escribe cuánto aporta y elige el esquema. Parte del negocio: su % y su reparto. Préstamo: pago mensual e intereses. Lote de mercancía: vueltas al año con la rotación real de tu inventario, lo que gana él y lo que le queda al negocio.', '👥 Escenarios: agrega participantes (socio financiero, socio laboral, mixto o empleado) con su dinero, sueldo fijo, % de comisión, ventas nuevas que traerá y % de la utilidad. El semáforo compara lo que te queda contra hoy: 🟢 no pierdes, 🟡 pierdes poco, 🔴 pierdes. Si pierdes, te dice cuántas ventas nuevas faltan. Crea varios escenarios (➕ Nuevo / ⧉ Duplicar) y compáralos en la tabla.', '📄 Convenio: completa nombres, ciudad, vigencia y aviso de salida, y descarga el borrador en PDF. Antes de firmar, que lo revisen tu contadora y un abogado.', '🗂️ Guardadas: guarda valuaciones y simulaciones para compararlas después.']]] },
       { h: 'Equipo', p: 'equipo', b: [['ul', ['Cada persona con su venta, cobranza, cartera, metas y comisión.', '➕ Alta de empleado: nombre, usuario, contraseña inicial, celular, perfil (Vendedor, Almacenista o Gerente Sucursal), sucursal, sueldo y meta. Hecha por el dueño queda activa al instante; hecha por un gerente va a Por autorizar.']]] },
       { h: 'Actas administrativas', p: esGerM, b: [['p', 'En la ficha de cada persona: 📄 Actas administrativas → ➕ Nueva acta. Captura fecha, hora, lugar, asunto, hechos (se pueden dictar), declaración del trabajador, medida y firmantes (trabajador, quien la levanta y dos testigos). 🔄 Rellenar desde el machote arma el texto. Luego cada quien firma en la pantalla; si el trabajador no quiere, «Se negó a firmar». Firmada, el PDF se guarda en su expediente.'], ['p', 'El machote se edita con ✏️ Editar machote.', esJefeM]] },
       { h: 'Acuerdos de reunión', p: esGerM, b: [['ol', ['➕ Nueva minuta: fecha, lugar, tema, participantes y acuerdos con responsable y fecha compromiso.', '💾 Guardar y pasar a firmas: cada participante toca ✍️ Firma y firma con el dedo.', 'Cuando todos firman queda Firmado y ya no se edita. Marca cada acuerdo como cumplido conforme avance; el PDF sale con todas las firmas.']]] }] },
@@ -19507,17 +19508,20 @@ const App = (() => {
       soc: { nombre: '', monto: 30000, esq: 'lote', valorPre: 0, reparto: 100, tasaP: 15, plazo: 12, modo: 'interes', pctSocio: 30, merma: 1, reinv: false },
       conv: { ciudad: '', fecha: hoyISO(), yo: U().nombre || '', vigencia: 12, aviso: 45, corte: 'trimestral' } };
   }
-  async function valCargar(forzar) {
-    if (S.valD && !forzar) return S.valD;
+  async function valCargar(forzar) { S.valDs = S.valDs || {}; const k = S.valAlc || '*';
+    if (S.valDs[k] && !forzar) return (S.valD = S.valDs[k]);
+    return (S.valD = await valCargarAlc(S.valAlc || ''));
+  }
+  /** Lee 12 meses del Dashboard para un alcance ('' = toda la empresa, o el id de una sucursal) y lo guarda en S.valDs. */
+  async function valCargarAlc(alc) { S.valDs = S.valDs || {};
     const h = new Date(hoyISO() + 'T00:00:00'), desde = new Date(h.getFullYear() - 1, h.getMonth(), h.getDate() + 1);
     const iso = x => new Date(x - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    const r = await pedir('dashboard', { desde: iso(desde), hasta: hoyISO(), sucursal: '' }, true);
+    const r = await pedir('dashboard', { desde: iso(desde), hasta: hoyISO(), sucursal: alc || '' }, true);
     const meses = (r.meses || []).filter(m => (m.ventas || 0) > 0).length || 12, R = r.resultados || {};
     if (R.utilidadDespuesDepr === undefined && R.depreciacion) { R.utilidadOperacion += R.depreciacion; R.utilidadNeta += R.depreciacion; }
     const tc = (r.topClientes || [])[0];
-    S.valD = { res: R, kpi: r.kpi || {}, meses: meses, fact: meses < 12 ? 12 / meses : 1, periodo: r.periodo || {}, leido: new Date().toLocaleString('es-MX'),
-      recompra: r.salud && r.salud.recompraPct !== undefined ? r.salud.recompraPct : null, topPct: tc && R.ventas ? r2(tc.valor / R.ventas * 100) : null, topNom: tc ? tc.nombre : '' };
-    return S.valD;
+    return (S.valDs[alc || '*'] = { alc: alc || '', res: R, kpi: r.kpi || {}, meses: meses, fact: meses < 12 ? 12 / meses : 1, periodo: r.periodo || {}, leido: new Date().toLocaleString('es-MX'),
+      recompra: r.salud && r.salud.recompraPct !== undefined ? r.salud.recompraPct : null, topPct: tc && R.ventas ? r2(tc.valor / R.ventas * 100) : null, topNom: tc ? tc.nombre : '' });
   }
   V.valuacion = async () => {
     if (!puede('dueno')) { ($('#vista') || {}).innerHTML = '<div class="vacio">🔒 Esta sección es solo del dueño.</div>'; return; }
@@ -19531,16 +19535,24 @@ const App = (() => {
   function valPintar() {
     const t = S.valTab, tb = (id, n) => `<button class="${t === id ? 'activo' : ''}" onclick="App.valTab('${id}')">${n}</button>`;
     ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:center"><div style="flex:1"><h3 style="margin:0">💎 Valuación del negocio y socios</h3>
-        <small class="muted">Solo tú ves esta sección. Datos de tu app del ${esc(S.valD.periodo.desde || '')} al ${esc(S.valD.periodo.hasta || '')} (leídos ${esc(S.valD.leido)}).</small></div>
+        <small class="muted">Solo tú ves esta sección. ${S.valAlc ? '🏬 Sucursal ' + esc(sucNom(S.valAlc)) : '🏢 Toda la empresa'} · datos de tu app del ${esc(S.valD.periodo.desde || '')} al ${esc(S.valD.periodo.hasta || '')} (leídos ${esc(S.valD.leido)}).</small></div>
+        <select class="fijo" style="max-width:220px" onchange="App.valAlcance(this.value)"><option value="">🏢 Toda la empresa</option>${(D().sucursales || []).filter(s => !s.cerrada).map(s => `<option value="${esc(s.id)}" ${S.valAlc === s.id ? 'selected' : ''}>🏬 ${esc(s.nombre)}</option>`).join('')}</select>
         <button class="btn chico fijo" onclick="App.valRecargar()">🔄 Actualizar datos</button></div></div>
-      <div class="pestanas">${tb('valuar', '📈 Valuación')}${tb('socio', '🤝 Simular socio')}${tb('convenio', '📄 Convenio')}${tb('guardadas', '🗂️ Guardadas')}</div>
+      <div class="pestanas">${tb('valuar', '📈 Valuación')}${tb('socio', '🤝 Simular socio')}${tb('escenarios', '👥 Escenarios')}${tb('convenio', '📄 Convenio')}${tb('guardadas', '🗂️ Guardadas')}</div>
       <div id="valCont"></div>`;
-    ({ valuar: valFormValuar, socio: valFormSocio, convenio: valFormConvenio, guardadas: () => { ($('#valCont') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">Cargando…</div></div>'; } })[t]();
+    ({ valuar: valFormValuar, socio: valFormSocio, escenarios: valFormEscenarios, convenio: valFormConvenio, guardadas: () => { ($('#valCont') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">Cargando…</div></div>'; } })[t]();
   }
   async function valRecargar() { try { await valCargar(true); } catch (e) { return toast(e.message, true); } const x = valDefaults(S.valD), o = S.valX || {};
-    ['deudas', 'efectivo', 'equipo', 'equipoAparte', 'sueldoIncl', 'sueldoMes', 'base', 'mults', 'vMin', 'vMax', 'crec', 'tasa', 'crecPerp', 'soc', 'conv'].forEach(k => { if (o[k] !== undefined) x[k] = o[k]; });
+    ['deudas', 'efectivo', 'equipo', 'equipoAparte', 'sueldoIncl', 'sueldoMes', 'base', 'mults', 'vMin', 'vMax', 'crec', 'tasa', 'crecPerp', 'soc', 'conv', 'escs', 'escI'].forEach(k => { if (o[k] !== undefined) x[k] = o[k]; });
     VAL_FACT.forEach(f => { if (o.fct && o.fct[f[0]] && f[0] !== 'recompra' && f[0] !== 'concentra') x.fct[f[0]] = true; });
     S.valX = x; valPintar(); toast('✔ Datos actualizados'); }
+  /** Cambia el alcance de la valuación (empresa o una sucursal): conserva supuestos y escenarios; lo que capturaste de efectivo, deudas y equipo se reinicia. */
+  async function valAlcance(v) { const o = S.valX || {}; S.valAlc = v || '';
+    if (!S.valDs[S.valAlc || '*']) ($('#valCont') || {}).innerHTML = '<div class="tarjeta"><div class="vacio">💎 Leyendo 12 meses de ' + esc(v ? sucNom(v) : 'toda la empresa') + '…</div></div>';
+    try { await valCargar(); } catch (e) { return toast(e.message, true); }
+    const x = valDefaults(S.valD); ['sueldoIncl', 'sueldoMes', 'base', 'mults', 'vMin', 'vMax', 'crec', 'tasa', 'crecPerp', 'conv', 'escs', 'escI'].forEach(k => { if (o[k] !== undefined) x[k] = o[k]; });
+    VAL_FACT.forEach(f => { if (o.fct && o.fct[f[0]] && f[0] !== 'recompra' && f[0] !== 'concentra') x.fct[f[0]] = true; });
+    x.soc = Object.assign({}, o.soc || x.soc, { valorPre: 0 }); S.valX = x; valPintar(); }
   /** Lee un campo: rutas tipo "soc.monto". Números como número; checkboxes como booleano. */
   function valSet(k, v, sinPintar) {
     const p = k.split('.'), o = p.length > 1 ? S.valX[p[0]] : S.valX, c = p[p.length - 1];
@@ -19691,6 +19703,101 @@ const App = (() => {
       <div class="aviso-cand">📌 Para el SAT, una asociación en participación cuenta como persona moral: se inscribe en el RFC y tú, como asociante, cumples sus obligaciones fiscales (art. 17-B del Código Fiscal). Si el monto es chico, pregunta a tu contadora si conviene más un préstamo con interés ligado al lote.</div>`;
     el.innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">${VAL_ESQ[s.esq]} · ${$$(o.m)}</h3>${h}</div>`;
   }
+  /* ---- 👥 Escenarios: socios financieros, laborales o mixtos y empleados con sueldo, comisión y % de utilidad (por empresa o sucursal) ---- */
+  const ESC_TIPO = { financiero: '💰 Socio financiero (pone dinero)', laboral: '🛠️ Socio laboral (pone trabajo)', mixto: '🤝 Socio financiero y laboral', empleado: '👷 Empleado con sueldo y comisión' };
+  const ESC_PLANT = {
+    financiero: { tipo: 'financiero', nombre: 'Socio financiero', aporta: 100000, pct: 0, sueldo: 0, sueldoHoy: 0, pctVentas: 0, ventasExtra: 0, baseCom: null, extra: null, anios: 0 },
+    laboral: { tipo: 'laboral', nombre: 'Socio laboral', aporta: 0, pct: 5, sueldo: 15000, sueldoHoy: 0, pctVentas: 0, ventasExtra: 300000, baseCom: null, extra: null, anios: 3 },
+    mixto: { tipo: 'mixto', nombre: 'Socio mixto', aporta: 100000, pct: 8, sueldo: 12000, sueldoHoy: 0, pctVentas: 0, ventasExtra: 300000, baseCom: null, extra: null, anios: 3 },
+    empleado: { tipo: 'empleado', nombre: 'Vendedor', aporta: 0, pct: 0, sueldo: 9000, sueldoHoy: 9000, pctVentas: 2, ventasExtra: 0, baseCom: 600000, extra: null, anios: 0 } };
+  function escLista() { const x = S.valX; if (!x.escs || !x.escs.length) { x.escs = [{ nombre: 'Escenario 1', alc: S.valAlc || '', socios: [] }]; x.escI = 0; } if (!(x.escI < x.escs.length)) x.escI = 0; return x.escs; }
+  /** Números base del alcance del escenario: el alcance actual usa lo que corregiste en Valuación; otro alcance, sus datos de la app. */
+  function escBase(alc) {
+    const x = (alc || '') === (S.valAlc || '') ? S.valX : (S.valDs[alc || '*'] ? Object.assign(valDefaults(S.valDs[alc || '*']), { mults: S.valX.mults, fct: S.valX.fct }) : null);
+    if (!x) return null; const c = valCalc(x);
+    return { V: x.ventas, U: x.utilOper, mb: c.mBruto, gp: c.gastosPct, rot: c.rot, ref: c.ref };
+  }
+  function escCalc(e) {
+    const b = escBase(e.alc); if (!b) return null;
+    const ps = e.socios.map(p => {
+      const dineroAuto = p.aporta > 0 && b.mb < 1 ? r2(0.5 * p.aporta / (1 - b.mb) * (b.rot || 3) * Math.max(0, b.mb - b.gp)) : 0;   // conservador: la mitad de lo máximo posible
+      const extra = p.aporta > 0 ? (p.extra === null || p.extra === undefined || p.extra === '' ? dineroAuto : Number(p.extra)) : 0;
+      const fijo = Math.max(0, (p.sueldo || 0) - (p.sueldoHoy || 0)) * 12, ventasExtra = p.ventasExtra || 0;
+      const baseCom = p.baseCom === null || p.baseCom === undefined || p.baseCom === '' ? null : Number(p.baseCom);
+      const justo = p.aporta > 0 && b.ref > 0 ? p.aporta / (b.ref + p.aporta) * 100 : 0;
+      return Object.assign({}, p, { dineroAuto, extra, fijo, ventasExtra, baseCom, justo });
+    });
+    const vTot = b.V + ps.reduce((t, p) => t + p.ventasExtra, 0);
+    ps.forEach(p => { p.com = r2((p.pctVentas || 0) / 100 * (p.baseCom === null ? vTot : p.baseCom)); });
+    const aporte = ps.reduce((t, p) => t + p.ventasExtra * b.mb + p.extra, 0), costo = ps.reduce((t, p) => t + p.fijo + p.com, 0);
+    const U1 = b.U + aporte - costo, s = Math.min(0.99, ps.reduce((t, p) => t + (p.pct || 0), 0) / 100);
+    ps.forEach(p => { p.reparto = r2(Math.max(0, U1) * (p.pct || 0) / 100); p.anual = r2((p.sueldo || 0) * 12 + p.com + p.reparto); p.mes = r2(p.anual / 12); });
+    const yo = r2(U1 > 0 ? U1 * (1 - s) : U1), dif = r2(yo - b.U), pvT = ps.filter(p => p.baseCom === null).reduce((t, p) => t + (p.pctVentas || 0), 0) / 100;
+    const falta = dif >= 0 ? 0 : (b.mb - pvT > 0 ? r2((b.U / (1 - s) - U1) / (b.mb - pvT)) : null);
+    const dinero = ps.reduce((t, p) => t + (p.aporta || 0), 0);
+    return { b, ps, U1: r2(U1), s, yo, dif, falta, aporte: r2(aporte), costo: r2(costo), dinero, pagosMes: r2(ps.reduce((t, p) => t + p.mes, 0)),
+      sem: dif >= 0 ? 'verde' : dif >= -0.1 * Math.abs(b.U) ? 'amarillo' : 'rojo' };
+  }
+  function valFormEscenarios() {
+    const L = escLista(), x = S.valX, e = L[x.escI], sucs = (D().sucursales || []).filter(s => !s.cerrada);
+    const fNum = (i, k, t, ayuda, ph) => `<label>${t}<input type="number" step="any" value="${e.socios[i][k] === null || e.socios[i][k] === undefined ? '' : esc(e.socios[i][k])}" placeholder="${esc(ph || '')}" oninput="App.escSet(${i}, '${k}', this.value)">${ayuda ? `<small class="muted">${ayuda}</small>` : ''}</label>`;
+    const cards = e.socios.map((p, i) => { const fin = p.tipo === 'financiero' || p.tipo === 'mixto', lab = p.tipo !== 'financiero';
+      return `<div class="tarjeta" style="border-left:4px solid ${fin && lab ? '#c47f3a' : fin ? '#2f8f46' : p.tipo === 'empleado' ? '#8a9bb3' : '#3a6fc4'}">
+        <div class="fila" style="align-items:flex-end"><label style="flex:2">Nombre<input value="${esc(p.nombre)}" oninput="App.escSet(${i}, 'nombre', this.value, 1)"></label>
+          <label style="flex:2">Tipo<select onchange="App.escSet(${i}, 'tipo', this.value); App.valTab('escenarios')">${opts(Object.keys(ESC_TIPO).map(k => [k, ESC_TIPO[k]]), p.tipo)}</select></label>
+          <button class="btn chico fijo" onclick="App.escQuitar(${i})">✕ Quitar</button></div>
+        <div class="rejilla" style="margin-top:6px">
+          ${fin ? fNum(i, 'aporta', 'Dinero que aporta') + fNum(i, 'extra', 'Utilidad extra al año que genera su dinero', 'vacío = automático: la mitad de lo que dejaría si toda la mercancía extra se vendiera al ritmo de tu inventario. Si su dinero no genera ventas nuevas, pon 0', 'automático') : ''}
+          ${lab ? fNum(i, 'sueldo', 'Sueldo fijo al mes') + fNum(i, 'sueldoHoy', 'De eso, ¿cuánto ya le pagas hoy?', 'solo cuenta la diferencia como gasto nuevo') + fNum(i, 'pctVentas', '% de comisión sobre ventas') + fNum(i, 'baseCom', 'Ventas al año sobre las que cobra comisión', 'vacío = todas las ventas del alcance', 'todas') + fNum(i, 'ventasExtra', 'Ventas nuevas al año que traerá', 'clientes o zonas nuevas que él abra') : ''}
+          ${p.tipo !== 'empleado' || p.pct ? fNum(i, 'pct', '% de la utilidad que le toca') : fNum(i, 'pct', '% de la utilidad (bono anual)', 'opcional; aparte de la PTU de ley')}
+          ${lab && p.tipo !== 'empleado' ? fNum(i, 'anios', 'Se gana su % en (años)', 'participación que se va ganando; 0 = desde el inicio') : ''}</div>
+        <div id="escP${i}" class="peq muted" style="margin-top:4px"></div></div>`; }).join('');
+    ($('#valCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila" style="align-items:flex-end;flex-wrap:wrap">
+        <label style="flex:2">Escenario<select onchange="App.escIr(this.value)">${L.map((z, k) => `<option value="${k}" ${k === x.escI ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}</select></label>
+        <label style="flex:2">Nombre del escenario<input value="${esc(e.nombre)}" oninput="App.escNombre(this.value)"></label>
+        <label style="flex:2">Alcance<select onchange="App.escAlc(this.value)"><option value="" ${!e.alc ? 'selected' : ''}>🏢 Toda la empresa</option>${sucs.map(s => `<option value="${esc(s.id)}" ${e.alc === s.id ? 'selected' : ''}>🏬 ${esc(s.nombre)}</option>`).join('')}</select></label>
+        <button class="btn chico fijo" onclick="App.escNuevo()">➕ Nuevo</button><button class="btn chico fijo" onclick="App.escNuevo(1)">⧉ Duplicar</button>${L.length > 1 ? '<button class="btn chico fijo" onclick="App.escBorrar()">🗑️</button>' : ''}</div>
+        <p class="muted peq" style="margin-bottom:0">Arma quién entra y en qué condiciones; abajo ves cuánto le cuesta al negocio, cuánto gana cada quien y cuánto te queda a ti comparado con hoy.</p>
+        <div class="fila" style="flex-wrap:wrap;gap:6px;margin-top:8px">${Object.keys(ESC_PLANT).map(k => `<button class="btn chico" onclick="App.escAgregar('${k}')">➕ ${ESC_TIPO[k].split(' (')[0]}</button>`).join('')}</div></div>
+      ${cards || '<div class="tarjeta"><div class="vacio">Agrega un participante con los botones de arriba (los montos de ejemplo se pueden cambiar).</div></div>'}
+      <div id="escRes"></div><div id="escComp"></div>
+      <div class="acciones izq"><button class="btn primario" onclick="App.valGuardar('escenarios')">💾 Guardar escenarios</button></div>`;
+    escPintarRes();
+  }
+  async function escAlc(v) { const e = escLista()[S.valX.escI]; e.alc = v; if (!S.valDs[v || '*']) { toast('Leyendo datos de ' + (v ? sucNom(v) : 'la empresa') + '…'); try { await valCargarAlc(v); } catch (er) { return toast(er.message, true); } } valTab('escenarios'); }
+  function escIr(k) { S.valX.escI = Number(k); valTab('escenarios'); }
+  function escNombre(v) { escLista()[S.valX.escI].nombre = v; }
+  function escNuevo(dup) { const L = escLista(), e = L[S.valX.escI]; L.push(dup ? JSON.parse(JSON.stringify(Object.assign({}, e, { nombre: e.nombre + ' (copia)' }))) : { nombre: 'Escenario ' + (L.length + 1), alc: e.alc, socios: [] }); S.valX.escI = L.length - 1; valTab('escenarios'); }
+  function escBorrar() { const L = escLista(); if (!confirm('¿Borrar el escenario «' + L[S.valX.escI].nombre + '»?')) return; L.splice(S.valX.escI, 1); S.valX.escI = 0; valTab('escenarios'); }
+  function escAgregar(t) { const e = escLista()[S.valX.escI]; e.socios.push(Object.assign({}, ESC_PLANT[t])); valTab('escenarios'); }
+  function escQuitar(i) { escLista()[S.valX.escI].socios.splice(i, 1); valTab('escenarios'); }
+  function escSet(i, k, v, sinPintar) { const p = escLista()[S.valX.escI].socios[i];
+    p[k] = (k === 'nombre' || k === 'tipo') ? v : ((k === 'extra' || k === 'baseCom') && v === '' ? null : Number(v) || 0);
+    if (!sinPintar) escPintarRes(); }
+  function escPintarRes() {
+    const el = $('#escRes'); if (!el) return;
+    const L = escLista(), e = L[S.valX.escI], r = escCalc(e);
+    if (!r) { el.innerHTML = '<div class="tarjeta"><div class="vacio">Cargando datos del alcance…</div></div>'; return; }
+    r.ps.forEach((p, i) => { const d = $('#escP' + i); if (!d) return;
+      d.innerHTML = `Recibe <b>${$$(p.mes)}</b> al mes en promedio (${$$(p.anual)} al año: sueldo ${$$((p.sueldo || 0) * 12)} + comisión ${$$(p.com)} + utilidad ${$$(p.reparto)}).`
+        + (p.aporta > 0 ? ` Por su dinero, lo justo según el valor ${e.alc ? 'de la sucursal' : 'de la empresa'} sería <b>${p.justo.toFixed(2)} %</b>${p.pct > p.justo + 0.01 ? ' — le das más que eso: el resto se lo pagas con su trabajo' : ''}.` : '')
+        + (p.anios ? ` Su % se gana en ${p.anios} años (${(p.pct / p.anios).toFixed(2)} % por año).` : ''); });
+    const color = { verde: '#2f8f46', amarillo: '#c49a2a', rojo: '#c0392b' }[r.sem], kpi = (t, v, sub, cls) => `<div class="kpi"><small>${t}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
+    el.innerHTML = `<div class="tarjeta" style="border:2px solid ${color}"><h3 style="margin-top:0">${r.sem === 'verde' ? '🟢' : r.sem === 'amarillo' ? '🟡' : '🔴'} ${esc(e.nombre)} · ${e.alc ? esc(sucNom(e.alc)) : 'toda la empresa'}</h3>
+      <div class="kpis">${kpi('Tu utilidad hoy', $$(r.b.U), 'utilidad de operación del año')}${kpi('Tu utilidad con este escenario', $$(r.yo), (r.dif >= 0 ? '+' : '') + $$(r.dif) + ' al año', r.dif >= 0 ? 'ok-txt' : 'error')}
+        ${kpi('Utilidad del negocio', $$(r.U1), 'después de sueldos y comisiones nuevos; ' + (r.s * 100).toFixed(1) + ' % se reparte')}${kpi('Pagos a participantes', $$(r.pagosMes) + '/mes', 'promedio; la utilidad se paga en cada corte')}</div>
+      <p class="peq" style="margin-bottom:0">Entra al negocio: ${$$(r.aporte)} al año de utilidad extra (ventas nuevas × tu margen bruto de ${(r.b.mb * 100).toFixed(1)} % y lo que produce el dinero aportado${r.dinero ? ' de ' + $$(r.dinero) : ''}). Sale: ${$$(r.costo)} al año en sueldos nuevos y comisiones.</p>
+      ${r.sem === 'verde' ? '<div class="aviso-cand" style="margin-top:8px">✅ Con estos supuestos no pierdes: lo que aportan cubre lo que les pagas. Asegúrate de que las ventas nuevas sean realistas y pon metas por escrito.</div>'
+        : `<div class="aviso-cand" style="margin-top:8px">⚠️ Con este escenario ganas menos que hoy. ${r.falta !== null ? `Para quedar igual faltan <b>${$$(r.falta)}</b> de ventas nuevas al año (${r.b.V ? '+' + (r.falta / r.b.V * 100).toFixed(1) + ' %' : ''}). ` : ''}Opciones: bajar el % de utilidad o la comisión, ligar la comisión a ventas nuevas en vez de a todas, o que el % se gane con los años.</div>`}
+      <p class="muted peq">Si un participante es tu trabajador, además de esto le toca la PTU de ley (10 % de la utilidad fiscal repartida entre todos los trabajadores). Un socio que no es trabajador no recibe PTU ni sueldo: recibe su parte de la utilidad.</p></div>`;
+    const rs = L.map((z, k) => ({ k, z, c: escCalc(z) }));
+    $('#escComp').innerHTML = L.length < 2 ? '' : `<div class="tarjeta"><h3 style="margin-top:0">⚖️ Comparar escenarios</h3>${tabla([
+      { t: 'Escenario', h: o => `<b>${esc(o.z.nombre)}</b><br><small class="muted">${o.z.alc ? esc(sucNom(o.z.alc)) : 'Empresa'} · ${o.z.socios.length} participante(s)</small>` },
+      { t: 'Costo nuevo al año', num: 1, h: o => o.c ? $$(o.c.costo) : '…' }, { t: 'Utilidad extra', num: 1, h: o => o.c ? $$(o.c.aporte) : '…' },
+      { t: '% repartido', num: 1, h: o => o.c ? (o.c.s * 100).toFixed(1) + ' %' : '…' }, { t: 'Para ti', num: 1, h: o => o.c ? `<b>${$$(o.c.yo)}</b>` : '…' },
+      { t: 'vs hoy', num: 1, h: o => o.c ? `<span class="${o.c.dif >= 0 ? 'ok-txt' : 'error'}">${o.c.dif >= 0 ? '+' : ''}${$$(o.c.dif)}</span> ${o.c.sem === 'verde' ? '🟢' : o.c.sem === 'amarillo' ? '🟡' : '🔴'}` : '…' },
+      { t: '', h: o => o.k === S.valX.escI ? '<small class="muted">abierto</small>' : `<button class="btn chico" onclick="App.escIr(${o.k})">Abrir</button>` }], rs)}</div>`;
+  }
   /* ---- 📄 Convenio (borrador en PDF) ---- */
   function valFormConvenio() {
     const s = S.valX.soc;
@@ -19771,6 +19878,8 @@ const App = (() => {
   /* ---- 🗂️ Guardadas ---- */
   async function valGuardar(tipo) {
     const x = S.valX, c = valCalc(x), s = x.soc;
+    if (tipo === 'escenarios') { const L = escLista(); const nombre = prompt('Nombre para identificarlos:', 'Escenarios ' + new Date().toLocaleDateString('es-MX') + ' · ' + L.map(e => e.nombre).join(', ')); if (nombre === null) return;
+      try { const r = await pedir('valuaciones', { guardar: { nombre: nombre, tipo: 'escenarios', datos: { x: x, alc: S.valAlc || '', ref: c.ref, base: c.base, sug: c.sug } } }); S.valLista = r.lista; toast('✔ Guardados'); } catch (e) {} return; }
     const def = tipo === 'socio' ? (s.nombre || 'Socio') + ' · ' + VAL_ESQ[s.esq].replace(/^\S+\s/, '') + ' · ' + $$(s.monto) : 'Valuación ' + new Date().toLocaleDateString('es-MX') + ' · ' + $$(c.ref);
     const nombre = prompt('Nombre para identificarla:', def); if (nombre === null) return;
     try { const r = await pedir('valuaciones', { guardar: { nombre: nombre || def, tipo: tipo, datos: { x: x, ref: c.ref, base: c.base, sug: c.sug } } }); S.valLista = r.lista; toast('✔ Guardada'); } catch (e) {}
@@ -19779,16 +19888,18 @@ const App = (() => {
     let r; try { r = await pedir('valuaciones', {}, true); } catch (e) { ($('#valCont') || {}).innerHTML = `<div class="vacio">${esc(e.message)}</div>`; return; }
     S.valLista = r.lista || [];
     ($('#valCont') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">🗂️ Valuaciones y simulaciones guardadas</h3>
-      ${tabla([{ t: 'Fecha', h: v => `<small>${esc(v.guardado)}</small>` }, { t: 'Nombre', h: v => `<b>${esc(v.nombre)}</b><br><small class="muted">${v.tipo === 'socio' ? '🤝 Socio' : '📈 Valuación'}</small>` },
+      ${tabla([{ t: 'Fecha', h: v => `<small>${esc(v.guardado)}</small>` }, { t: 'Nombre', h: v => `<b>${esc(v.nombre)}</b><br><small class="muted">${v.tipo === 'socio' ? '🤝 Socio' : v.tipo === 'escenarios' ? '👥 Escenarios' : '📈 Valuación'}${v.datos && v.datos.alc ? ' · ' + esc(sucNom(v.datos.alc)) : ''}</small>` },
         { t: 'Valor de referencia', num: 1, h: v => $$(v.datos && v.datos.ref) },
         { t: '', h: v => `<button class="btn chico" onclick="App.valAbrir('${esc(v.id)}')">Abrir</button> <button class="btn chico" onclick="App.valBorrar('${esc(v.id)}')">✕</button>` }], S.valLista, { vacio: 'Todavía no guardas ninguna. Usa «💾 Guardar» en Valuación o en Simular socio.' })}
       <p class="muted peq">Guarda una valuación cada año (o cada que cambie algo importante) para ver cómo crece el valor de tu negocio.</p></div>`;
   }
-  function valAbrir(id) { const v = (S.valLista || []).find(z => z.id === id); if (!v || !v.datos || !v.datos.x) return;
-    S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
+  async function valAbrir(id) { const v = (S.valLista || []).find(z => z.id === id); if (!v || !v.datos || !v.datos.x) return;
+    S.valAlc = v.datos.alc || ''; try { await valCargar(); } catch (e) { return toast(e.message, true); }
+    const faltan = (v.datos.x.escs || []).map(e => e.alc || '').filter(a => !S.valDs[a || '*']); for (const a of Array.from(new Set(faltan))) { try { await valCargarAlc(a); } catch (e) {} }
+    S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : v.tipo === 'escenarios' ? 'escenarios' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
   async function valBorrar(id) { if (!confirm('¿Borrar esta valuación guardada?')) return; try { await pedir('valuaciones', { borrar: id }); valLista(); } catch (e) {} }
   return {
-    valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf,
+    valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet,
     formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
