@@ -19732,7 +19732,7 @@ const App = (() => {
     const tr = e.tras && e.tras.activo ? e.tras : null, m = tr ? (Number(tr.markup) || 0) / 100 : 0, nm = tr ? (Number(tr.nuevo === '' || tr.nuevo === null || tr.nuevo === undefined ? tr.markup : tr.nuevo) || 0) / 100 : 0;
     const vCosto = b.V / (1 + m), hoy = r2(b.U - (b.V - vCosto)), extraPrecio = tr ? r2(vCosto * (nm - m)) : 0, gastosTr = tr ? (Number(tr.gastosMes) || 0) * 12 : 0;
     const V1 = tr ? vCosto * (1 + nm) : b.V;
-    const vTot = V1 + ps.reduce((t, p) => t + p.ventasExtra, 0);
+    const vTot = (tr ? vCosto : V1) + ps.reduce((t, p) => t + p.ventasExtra, 0);   // con traspaso, la comisión «sobre todas las ventas» se calcula a tu precio (como le pagan hoy)
     ps.forEach(p => { p.com = r2((p.pctVentas || 0) / 100 * (p.baseCom === null ? vTot : p.baseCom)); });
     const aporte = ps.reduce((t, p) => t + p.ventasExtra * b.mb + p.extra, 0), costo = ps.reduce((t, p) => t + p.fijo + p.com, 0);
     const U1 = b.U + extraPrecio - gastosTr + aporte - costo, s = Math.min(0.99, ps.reduce((t, p) => t + (p.pct || 0), 0) / 100);
@@ -19753,7 +19753,7 @@ const App = (() => {
           <button class="btn chico fijo" onclick="App.escQuitar(${i})">✕ Quitar</button></div>
         <div class="rejilla" style="margin-top:6px">
           ${fin ? fNum(i, 'aporta', 'Dinero que aporta') + fNum(i, 'extra', 'Utilidad extra al año que genera su dinero', 'vacío = automático: la mitad de lo que dejaría si toda la mercancía extra se vendiera al ritmo de tu inventario. Si su dinero no genera ventas nuevas, pon 0', 'automático') : ''}
-          ${lab ? fNum(i, 'sueldo', 'Sueldo fijo al mes') + fNum(i, 'sueldoHoy', 'De eso, ¿cuánto ya le pagas hoy?', 'solo cuenta la diferencia como gasto nuevo') + fNum(i, 'pctVentas', '% de comisión sobre ventas') + fNum(i, 'baseCom', 'Ventas al año sobre las que cobra comisión', 'vacío = todas las ventas del alcance', 'todas') + fNum(i, 'ventasExtra', 'Ventas nuevas al año que traerá', 'clientes o zonas nuevas que él abra') : ''}
+          ${lab ? fNum(i, 'sueldo', 'Sueldo fijo al mes') + fNum(i, 'sueldoHoy', 'De eso, ¿cuánto ya le pagas hoy?', 'solo cuenta la diferencia como gasto nuevo') + fNum(i, 'pctVentas', '% de comisión sobre ventas') + fNum(i, 'baseCom', 'Ventas al año sobre las que cobra comisión', e.alc && e.tras && e.tras.activo ? 'vacío = todas las ventas de la sucursal que ya están en la app, a tu precio' : 'vacío = todas las ventas del alcance (las toma de la app)', 'todas') + fNum(i, 'ventasExtra', 'Ventas nuevas al año que traerá', 'clientes o zonas nuevas que él abra') : ''}
           ${p.tipo !== 'empleado' || p.pct ? fNum(i, 'pct', '% de la utilidad que le toca') : fNum(i, 'pct', '% de la utilidad (bono anual)', 'opcional; aparte de la PTU de ley')}
           ${lab && p.tipo !== 'empleado' ? fNum(i, 'anios', 'Se gana su % en (años)', 'participación que se va ganando; 0 = desde el inicio') : ''}</div>
         <div id="escP${i}" class="peq muted" style="margin-top:4px"></div></div>`; }).join('');
@@ -19796,7 +19796,7 @@ const App = (() => {
       d.innerHTML = `Recibe <b>${$$(p.mes)}</b> al mes en promedio (${$$(p.anual)} al año: sueldo ${$$((p.sueldo || 0) * 12)} + comisión ${$$(p.com)} + utilidad ${$$(p.reparto)}).`
         + (p.aporta > 0 ? ` Por su dinero, lo justo según el valor ${e.alc ? 'de la sucursal' : 'de la empresa'} sería <b>${p.justo.toFixed(2)} %</b>${p.pct > p.justo + 0.01 ? ' — le das más que eso: el resto se lo pagas con su trabajo' : ''}.` : '')
         + (p.anios ? ` Su % se gana en ${p.anios} años (${(p.pct / p.anios).toFixed(2)} % por año).` : ''); });
-    const ti = $('#escTrInfo'); if (ti && r.tr) ti.innerHTML = `Ventas de la sucursal en el año: <b>${$$(r.b.V)}</b> a precio de público = <b>${$$(r.vCosto)}</b> a tu precio + <b>${$$(r.markupHoy)}</b> de margen que hoy se queda la otra parte. Para la comisión de la vendedora sobre ventas a tu precio, captura <b>${$$(r.vCosto)}</b> en «Ventas al año sobre las que cobra comisión».`;
+    const ti = $('#escTrInfo'); if (ti && r.tr) ti.innerHTML = `Ventas de la sucursal en el año: <b>${$$(r.b.V)}</b> a precio de público = <b>${$$(r.vCosto)}</b> a tu precio + <b>${$$(r.markupHoy)}</b> de margen que hoy se queda la otra parte. Si su comisión es sobre todas las ventas de la sucursal, deja <b>vacío</b> «Ventas al año sobre las que cobra comisión»: la app usa las ventas a tu precio.`;
     const color = { verde: '#2f8f46', amarillo: '#c49a2a', rojo: '#c0392b' }[r.sem], kpi = (t, v, sub, cls) => `<div class="kpi"><small>${t}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
     el.innerHTML = `<div class="tarjeta" style="border:2px solid ${color}"><h3 style="margin-top:0">${r.sem === 'verde' ? '🟢' : r.sem === 'amarillo' ? '🟡' : '🔴'} ${esc(e.nombre)} · ${e.alc ? esc(sucNom(e.alc)) : 'toda la empresa'}</h3>
       <div class="kpis">${kpi('Tu utilidad hoy', $$(r.hoy), r.tr ? 'lo que te deja hoy cobrándole a tu precio (sin su ' + r.tr.markup + ' %)' : 'utilidad de operación del año')}${kpi('Tu utilidad con este escenario', $$(r.yo), (r.dif >= 0 ? '+' : '') + $$(r.dif) + ' al año', r.dif >= 0 ? 'ok-txt' : 'error')}
