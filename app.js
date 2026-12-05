@@ -1129,6 +1129,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 454, f: '05/12/2026', t: [{ x: '🧾 Contabilidad del mes › Notas de crédito: todas las notas de crédito del periodo en un solo lugar. Recibidas (de proveedores de mercancía y de gastos, con su UUID) y emitidas (devoluciones con CFDI de egreso y notas de crédito internas: bonificaciones, condonaciones, monedero y compensaciones). Marca las recibidas sin UUID y las internas de notas facturadas para revisar; se descargan en Excel.' }] },
     { v: 453, f: '05/12/2026', t: [{ x: '📈 Visitas de la página web (solo el dueño, en Revisión y análisis): accesos directos a Microsoft Clarity (cómo usan tu página, mapas de calor, grabaciones y clics en tus botones) y a Cloudflare (cuánta gente entra y de dónde llega), con la explicación de cada evento.', p: 'dueno' }] },
     { v: 452, f: '03/12/2026', t: [{ x: '🏬 Escenarios por sucursal: casilla «Esta sucursal todavía no es mía (me la van a traspasar)». Indica el % que la sucursal vende arriba de tu precio y los gastos que hoy paga la otra parte; la app compara lo que te deja hoy (cobrándole a tu precio) contra lo que ganarías ya traspasada: su margen pasa a ser tuyo y pagas sus gastos y a su personal.' }] },
     { v: 451, f: '03/12/2026', t: [{ x: '👥 Valuación y socios › Escenarios: arma varios escenarios por empresa o por sucursal con socios financieros (ponen dinero), laborales (ponen trabajo), mixtos y empleados con sueldo fijo, % de comisión sobre ventas y % de la utilidad. Ves cuánto recibe cada uno al mes, cuánto te queda a ti comparado con hoy (semáforo 🟢🟡🔴), cuántas ventas nuevas harían falta para no perder y una tabla para comparar escenarios. La valuación también se puede hacer por sucursal (selector arriba).' }] },
@@ -7562,7 +7563,7 @@ const App = (() => {
         ['ul', ['Gastos › aviso 🛰️ → «Bajar del SAT y subir» (o el enlace «guía y subir» debajo de los recuadros).', 'En el portal del SAT (Factura electrónica): Consultar facturas recibidas → Fecha de emisión → año y mes → Buscar CFDI → marca todas → Descargar seleccionados (se baja un .zip; si hay varias páginas, repite en cada una).', 'En la app elige el mes y el .zip y toca Subir: solo se registran las que faltaban (no llegaron por correo); cada una va a Compras o a Gastos. Al final ves cuántas faltaban.', 'El mes queda marcado como revisado ✔. Tu contraseña y tu e.firma del SAT no se guardan en la app.']]] },
       { h: '🧾 Gastos sin factura', p: () => puede('dueno') || puede('capturar_gastos'), b: [['p', 'Gastos › 🧾 Sin factura (o el botón ➕ Gasto sin factura): nómina, caja chica, propinas y todo pago sin CFDI.'],
         ['ul', ['Captura fecha, rubro › concepto, sucursal, descripción, importe (y el IVA si aplica), cómo se pagó y, si quieres, una foto o PDF del comprobante.', 'Repetir cada semana, cada 15 días o cada mes: cuenta una vez por periodo hasta la fecha que indiques o hasta que lo quites (por ejemplo la nómina o la renta).', 'Entran al estado de gastos igual que las facturas y aparecen en Facturas con la etiqueta «🧾 sin factura».', 'Quitar un gasto que se repite: «Dejar de repetir desde hoy» conserva lo anterior; «Quitarlo por completo» lo saca de todos los periodos.', 'Permiso «Capturar gastos sin factura» (Configuración › Permisos): quien no ve todas las sucursales, por ejemplo un gerente, solo captura y ve los de su sucursal.']]] },
-      { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.'], ['p', '🧮 Contabilidad del mes › Gastos: al pie de cada lista salen las sumas de Subtotal, IVA y Total. «Gasto bruto, notas de crédito y neto» separa las facturas de gasto de sus notas de crédito (CFDI tipo Egreso), como lo pide la declaración, y «Notas de crédito recibidas» lista todas las del periodo (de gastos y de proveedores) con su UUID para compararlas con la metadata del SAT. En el banco se ve pagada la factura completa: la nota de crédito no regresa dinero, reduce el gasto y el IVA acreditable.']] },
+      { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.'], ['p', '🧾 Contabilidad del mes › Notas de crédito: lista de todas las notas de crédito del periodo, recibidas y emitidas, con folio, UUID, a qué se aplicaron y totales; ⬇️ Descargar en Excel.'], ['p', '🧮 Contabilidad del mes › Gastos: al pie de cada lista salen las sumas de Subtotal, IVA y Total. «Gasto bruto, notas de crédito y neto» separa las facturas de gasto de sus notas de crédito (CFDI tipo Egreso), como lo pide la declaración, y «Notas de crédito recibidas» lista todas las del periodo (de gastos y de proveedores) con su UUID para compararlas con la metadata del SAT. En el banco se ve pagada la factura completa: la nota de crédito no regresa dinero, reduce el gasto y el IVA acreditable.']] },
       { h: '📝 Anotaciones de la contadora', p: 'bancos', b: [['p', 'La contadora anota cálculos, ajustes, preguntas o sugerencias (botón 📝 desde cualquier pantalla). Cada una lleva número (A-001…) y estado.'],
         ['ul', ['Abiertas (pendientes): Nueva, En revisión y Cambio en la app. El número rojo del menú cuenta las nuevas.', 'Para contestar: toca la anotación, escribe la respuesta y elige «✔ Responder y cerrar» (queda Hecha) o «Guardar» para dejarla En revisión mientras se corrige.', 'Se cierra al quedar Hecha o No procede; las cerradas se ven con el filtro «Hechas y no procede».', 'Toca un recuadro (Nuevas, En revisión, Cambio en la app, Hechas o No procede) para ver solo esas; tócalo otra vez para regresar a las pendientes.', 'Cambio en la app: lo que hay que pedir a Claude; «📋 Copiar para pedir cambios» arma el texto.']]] },
       { h: 'Comisiones', p: 'dueno', b: [['p', 'Comisiones por vendedor o comisionista según lo vendido o lo cobrado.']] },
@@ -14363,10 +14364,46 @@ const App = (() => {
     pintarContable();
   }
   function tabContable(t) { S.tabCont = t; pintarContable(); }
+  /* ---- 🧾 Notas de crédito del periodo (recibidas y emitidas), para la contadora (Bancos.gs › api_notasCredito) ---- */
+  async function ncCargar() {
+    const k = S.fcont.desde + S.fcont.hasta;
+    try { const d = await pedir('notasCredito', S.fcont, true); S.ncCont = { k, d }; } catch (e) { S.ncCont = { k, err: e.red ? 'Requiere conexión.' : (e.message || 'No se pudo cargar') }; }
+    if (S.tabCont === 'nc') pintarContable();
+  }
+  function ncContableHtml(card, etq, sm) {
+    const k = S.fcont.desde + S.fcont.hasta;
+    if (!S.ncCont || S.ncCont.k !== k) { ncCargar(); return card('🧾 Notas de crédito', '<div class="vacio">Buscando todas las notas de crédito del periodo…</div>'); }
+    if (S.ncCont.err) return card('🧾 Notas de crédito', `<div class="vacio">${esc(S.ncCont.err)}</div>`);
+    const d = S.ncCont.d, kpi = (ti, v, sub, cls) => `<div class="kpi"><small>${ti}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
+    const cols = (rec) => [{ t: 'Fecha', h: x => esc(x.fecha) }, { t: rec ? 'Emisor' : 'Cliente', h: x => esc(x.quien || '—') + (x.rfc ? `<br><small class="muted">${esc(x.rfc)}</small>` : '') },
+      { t: 'Origen', h: x => etq(x.origen, x.cfdi ? '' : 'av') + (x.aplica ? `<br><small class="muted">${esc(x.aplica)}</small>` : '') },
+      { t: 'Folio / UUID', h: x => (x.folio ? `<b>${esc(x.folio)}</b><br>` : '') + (x.uuid ? `<small>${esc(x.uuid)}</small>` : `<small class="${x.cfdi === false && !rec ? 'muted' : 'error'}">${rec ? 'sin UUID capturado' : 'sin CFDI'}</small>`) },
+      { t: 'Motivo', cls: 'ocultar-movil', h: x => `<small>${esc(x.motivo || '—')}</small>` + (x.aviso ? `<br><small class="error">⚠️ ${esc(x.aviso)}</small>` : '') },
+      { t: 'Subtotal', num: 1, cls: 'ocultar-movil', h: x => x.subtotal === null ? '<small class="muted">—</small>' : $$(x.subtotal) }, { t: 'IVA', num: 1, cls: 'ocultar-movil', h: x => x.iva === null ? '<small class="muted">—</small>' : $$(x.iva) },
+      { t: 'Total', num: 1, h: x => `<b>${$$(x.total)}</b>` + (x.idPago ? `<br><button class="btn chico" onclick="App.verPagoProv('${esc(x.idPago)}')">📎 Ver</button>` : '') }];
+    const pie = l => l.length ? `<p style="text-align:right;margin:6px 0 0">Σ Total <b>${$$(sm(l, 'total'))}</b> <small class="muted">(${nf(l.length)})</small></p>` : '';
+    const porOrigen = l => { const m = {}; l.forEach(x => { m[x.origen] = m[x.origen] || { n: 0, t: 0 }; m[x.origen].n++; m[x.origen].t += Number(x.total) || 0; }); return Object.keys(m).map(o => `${esc(o)}: <b>${nf(m[o].n)}</b> · ${$$(m[o].t)}`).join('<br>'); };
+    return `<div class="kpis">${kpi('Recibidas', $$(d.totRec), nf(d.recibidas.length) + ' notas de crédito · reducen tus compras y gastos')}${kpi('Emitidas', $$(d.totEmi), nf(d.emitidas.length) + ' · reducen tus ventas')}
+        ${kpi('Recibidas sin UUID', nf(d.sinUuid), d.sinUuid ? 'falta capturar el folio fiscal' : 'todas con folio fiscal', d.sinUuid ? 'error' : 'ok-txt')}${kpi('Para revisar', nf(d.porTimbrar), 'notas facturadas con N/C interna', d.porTimbrar ? 'error' : 'ok-txt')}</div>
+      <p class="no-imprimir" style="margin:-4px 0 10px"><button class="btn" onclick="App.ncExcel()">⬇️ Descargar en Excel</button> <small class="muted">Periodo ${esc(d.periodo.desde)} al ${esc(d.periodo.hasta)}</small></p>` +
+      card('📥 Recibidas (te las emitieron) · ' + d.recibidas.length, `<p class="muted peq">De proveedores de mercancía (Compras › Pagos, con folio de N/C) y de gastos (CFDI tipo Egreso). Compáralas con la metadata del SAT por su UUID.<br>${porOrigen(d.recibidas)}</p>` +
+        tabla(cols(1), d.recibidas, { vacio: 'Sin notas de crédito recibidas en el periodo' }) + pie(d.recibidas)) +
+      card('📤 Emitidas (las hiciste tú) · ' + d.emitidas.length, `<p class="muted peq">Devoluciones con nota de crédito fiscal (CFDI de egreso) y notas de crédito internas en cobranza (bonificaciones, condonaciones, monedero y compensaciones). Las internas no son CFDI: si la nota estaba facturada se marcan ⚠️ para revisar si requieren nota de crédito fiscal.<br>${porOrigen(d.emitidas)}</p>` +
+        tabla(cols(0), d.emitidas, { vacio: 'Sin notas de crédito emitidas en el periodo' }) + pie(d.emitidas));
+  }
+  async function ncExcel() {
+    const d = S.ncCont && S.ncCont.d; if (!d) return;
+    const cols = [{ t: 'Fecha', w: 11 }, { t: 'Contraparte', w: 32 }, { t: 'RFC', w: 15 }, { t: 'Origen', w: 26 }, { t: 'Folio', w: 18 }, { t: 'UUID', w: 38 }, { t: 'Aplica a', w: 34 }, { t: 'Motivo', w: 34 },
+      { t: 'Subtotal', w: 13, fmt: 'mon' }, { t: 'IVA', w: 12, fmt: 'mon' }, { t: 'Total', w: 13, fmt: 'mon' }, { t: 'Aviso', w: 40 }];
+    const fil = l => l.map(x => ({ v: [x.fecha, x.quien, x.rfc, x.origen, x.folio, x.uuid, x.aplica, x.motivo, x.subtotal === null ? '' : x.subtotal, x.iva === null ? '' : x.iva, x.total, x.aviso || ''] }));
+    const sub = ['Periodo ' + d.periodo.desde + ' al ' + d.periodo.hasta];
+    const hojas = [{ nombre: 'Recibidas', titulo: 'Notas de crédito recibidas', sub, cols, filas: fil(d.recibidas) }, { nombre: 'Emitidas', titulo: 'Notas de crédito emitidas', sub, cols, filas: fil(d.emitidas) }];
+    try { toast('Armando el Excel…'); const nom = 'Notas de credito ' + d.periodo.desde.replace(/\//g, '-') + ' al ' + d.periodo.hasta.replace(/\//g, '-'); entregarArchivo(await excelLocal(nom, hojas), nom + '.xlsx', 'Notas de crédito'); } catch (e) { toast('No se pudo armar el Excel: ' + (e.message || e), true); }
+  }
   function pintarContable() {
     const q = S.cont, el = $('#ctRes'); if (!q || !el) return;
     const R = q.resumen, t = S.tabCont || 'resumen';
-    const tabs = [['resumen', '📋 Resumen'], ['ingresos', '🧾 Ingresos (SAT) · ' + R.ingresos.n], ['compras', '📦 Compras y pagos · ' + R.compras.n], ['gastos', '💸 Gastos · ' + R.gastos.n], ['bancos', '🏦 Bancos · ' + R.bancos.estados], ['anot', '📝 Anotaciones · ' + R.anotaciones]];
+    const tabs = [['resumen', '📋 Resumen'], ['ingresos', '🧾 Ingresos (SAT) · ' + R.ingresos.n], ['compras', '📦 Compras y pagos · ' + R.compras.n], ['gastos', '💸 Gastos · ' + R.gastos.n], ['bancos', '🏦 Bancos · ' + R.bancos.estados], ['nc', '🧾 Notas de crédito' + (S.ncCont && S.ncCont.k === S.fcont.desde + S.fcont.hasta ? ' · ' + (S.ncCont.d.recibidas.length + S.ncCont.d.emitidas.length) : '')], ['anot', '📝 Anotaciones · ' + R.anotaciones]];
     if (R.complementos) tabs.splice(2, 0, ['rep', '💳 Complementos · ' + R.complementos.n]);
     const k = (ti, v, sub, cls, dk) => `<div class="kpi${dk ? ' clic' : ''}"${dk ? ` onclick="App.detKpi('c','${dk}')" title="Ver el detalle y cómo se calcula"` : ''}><small>${ti}</small><b class="${cls || ''}">${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
     const card = (ti, h) => `<div class="tarjeta"><h4 style="margin:0 0 8px">${ti}</h4>${h}</div>`;
@@ -14457,6 +14494,8 @@ const App = (() => {
       h += card('⏳ Movimientos por conciliar · ' + pend.length, tabla([{ t: 'Fecha', h: m => esc(m.fecha) }, { t: 'Cuenta', cls: 'ocultar-movil', h: m => `<small>${esc(m.cuenta)}</small>` },
         { t: 'Descripción', h: m => esc(m.desc) + (m.categoria ? `<br><small class="muted">${esc(m.categoria)}</small>` : '') }, { t: 'Cargo', num: 1, h: m => m.cargo ? $$(m.cargo) : '' }, { t: 'Abono', num: 1, h: m => m.abono ? $$(m.abono) : '' }],
         pend.slice(0, 400), { vacio: '✔ Todo conciliado' }));
+    } else if (t === 'nc') {
+      h += ncContableHtml(card, etq, sm);
     } else {
       const due = puede('dueno');
       h += card('📝 Anotaciones del periodo', `<p class="muted peq">Cálculos, ajustes y preguntas sobre este periodo. ${due ? 'Respóndelas para que la contadora vea qué se hizo.' : 'El dueño las revisa y te responde aquí.'}</p>
@@ -19933,7 +19972,7 @@ const App = (() => {
     S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : v.tipo === 'escenarios' ? 'escenarios' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
   async function valBorrar(id) { if (!confirm('¿Borrar esta valuación guardada?')) return; try { await pedir('valuaciones', { borrar: id }); valLista(); } catch (e) {} }
   return {
-    valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
+    ncExcel, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
     formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
