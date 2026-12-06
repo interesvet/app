@@ -1129,6 +1129,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 458, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño de cada producto: en la Ficha rápida y en cada producto del catálogo, botón «🖼️ Ficha con diseño». Se arma sola con la foto del producto (si no tiene, ese espacio queda en blanco), el logo del laboratorio (el de Proveedores), categoría, presentación, registro, íconos de las especies y sus textos. Se envía por WhatsApp como imagen o se descarga en imagen o PDF. En la Ficha rápida, «📦 Todas las fichas con diseño» las baja todas en un ZIP.' }] },
     { v: 457, f: '05/12/2026', t: [{ x: '💳 Complementos de pago de proveedores de gastos (Tresguerras y otras paqueterías, fletes y servicios): antes se omitían porque no están en el catálogo de proveedores de mercancía. Ahora se registran y se ligan a sus facturas de Gastos; los ves en el 🔗 expediente de cada factura y cuentan en el cuadre del SAT. Vuelve a subir los que salieron omitidos.' }] },
     { v: 456, f: '05/12/2026', t: [{ x: '🛰️ Contabilidad del mes › SAT (metadata): sube el archivo de metadata del SAT (TXT o ZIP del SAT, o el Excel de la consulta) y la app lo cuadra contra lo registrado: recibidas y emitidas vigentes que faltan en la app, canceladas en el SAT que la app tiene vigentes, facturas de la app que no aparecen en la metadata y el resumen por tipo. Las facturas de gastos canceladas en el SAT se marcan solas como canceladas. Se descarga en Excel.' }] },
     { v: 455, f: '05/12/2026', t: [{ x: '🔗 Expediente de cada factura: toca 🔗 junto a un folio fiscal (UUID) y ves todo lo ligado: notas de venta, cobros, complementos de pago (REP), notas de crédito, cancelación ante el SAT, órdenes de compra, pagos al proveedor y movimientos de banco. Está en Facturas, en el detalle del pago, en Contabilidad del mes (también «Buscar por folio fiscal») y en los CFDI de compras.' }, { x: '📝 Pagos a proveedores: la app lee el motivo (concepto o referencia de la transferencia) del PDF o la foto del comprobante y marca si menciona la orden o la factura (✔) o hay que revisarlo. Se lee solo al subir el comprobante; para los anteriores usa «🔍 Leer el motivo» en la lista de pagos. Se puede corregir con ✏️.' }] },
@@ -7633,6 +7634,8 @@ const App = (() => {
         ['ol', ['Gerente: le llega un correo. Abre Sucursales → 🧾 Cortes quincenales, revisa, puede ⟳ Recalcular y toca ✔ Autorizar y enviar.', 'Dueño / administrador: revisa y toca ✔ Aprobar y enviar o ↩️ Regresar con observaciones (vuelve al gerente). No hace falta esperar a que el gerente lo autorice.', 'Pago: 💵 Registrar pago con monto, forma, cuenta y comprobante. Con pagos parciales queda Parcial; liquidado, Pagado.']],
         ['p', '👁️ Ver cómo va el periodo actual muestra el corte en curso antes de la fecha.'], ['p', 'Cada venta cuenta en la fecha de su nota: si una nota se edita después (por ejemplo, se le agregan piezas), lo agregado se queda en el periodo de la nota y no pasa al siguiente corte.'], ['p', '📅 Cambiar fechas (dueño o administrador, antes de que haya pagos): mueve el «Desde» o el «Hasta» del corte, por ejemplo para empezar el día siguiente a una nota que ya se pagó aparte. Pide un motivo, no deja cruzar fechas con otro corte de la sucursal, recalcula respetando los precios ajustados, y el siguiente corte automático empieza el día siguiente al «Hasta».', esJefeM], ['p', '✏️ Ajustar precios (solo el dueño, antes de que haya pagos): cambia el costo de los productos que acordaste con el gerente y escribe el motivo. Es solo para ese corte (el catálogo no cambia); los renglones quedan con ✏️ y la lista de referencia, se respetan si alguien recalcula, y el historial guarda el antes y el después.', 'dueno'], ['p', 'El precio de cada producto sale del catálogo (la lista de la sucursal). Si cambiaste la Matriz de precios, primero aplica los cambios en Productos › 🔄 Actualizar desde Matriz y luego ⟳ Recalcular.'], ['p', '➕ Armar un corte a mano sirve para otro periodo; ⚙️ Configurar activa el armado automático y excluye sucursales que no pagan corte.', esJefeM]] },
       { h: 'Productos', p: 'inventario', b: [['p', 'Catálogo con claves, presentaciones, unidades de venta, precios por lista y control de lote y caducidad.'], ['p', '🛡️ Margen mínimo: ningún precio de lista puede quedar debajo del costo + el margen mínimo (8 % por omisión; el dueño lo cambia en Productos › Actualizar desde Matriz › Cambiar). Si al aplicar la Matriz o editar un producto algún precio queda abajo, no se guarda: aplica sin esos productos o (solo el dueño) autorízalo con un motivo, que queda en la bitácora.'], ['p', 'Altas, bajas y cambios de productos; desde la Matriz de precios se dan de alta productos nuevos en bloque.', 'productos_editar']] },
+      { h: '🖼️ Ficha con diseño (para clientes)', p: ['inventario', 'listas_precios'], b: [['p', 'En 🔎 Ficha rápida o en el producto (📄 Ficha para compartir) toca «🖼️ Ficha con diseño». La app arma la hoja con tu logo, la foto del producto tal como está guardada (sin foto: queda en blanco), el logo del laboratorio que tengas en Proveedores (si no hay, su nombre), categoría, presentación, No. de registro, especies con su ícono y las secciones Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias (las vacías no salen).'],
+        ['ul', ['📤 WhatsApp: en el celular la comparte como imagen; en la computadora la copia para pegarla en el chat.', '⬇️ Imagen (PNG) o 📄 PDF para imprimir o mandar por correo.', 'Las especies salen de lo que dice el campo Especies del producto (Bovinos, Bovinos de carne / leche, Ovinos, Caprinos, Equinos, Porcinos, Caninos, Felinos, Aves, Abejas; «Todas las especies» muestra las principales). Si un ícono no aparece, revisa cómo está escrito.', 'Para corregir un dato de la ficha, edita el producto: la ficha siempre sale con lo más reciente.', '📦 Todas las fichas con diseño (ZIP): en la Ficha rápida, una por producto (las presentaciones juntas). Deja la pantalla abierta mientras termina.']]] },
       { h: '📄 Portafolio de productos en PDF', p: 'listas_precios', b: [['p', 'Productos › 📄 Portafolio: elige laboratorios, categorías o productos y genera el PDF (hoja carta).'],
         ['ul', ['Portada con tu logotipo y el del laboratorio, número de productos y mes, foto de animales y las líneas de producto con su ícono; abajo, los datos de Matriz.', 'Presentación del laboratorio (si su proveedor tiene «Acerca de…»): su texto, productos, líneas, sitio web y origen. El «Acerca de…» y el sitio web se capturan en Proveedores → el proveedor → 📖 Presentación en el portafolio; el proveedor debe llamarse igual que el laboratorio (p. ej. «Bimeda de Mexico» para Bimeda). Si eliges varios laboratorios, sale una hoja por cada uno, en orden alfabético y solo de los seleccionados, con sus propios productos y líneas.', 'Índice con cada línea, su ícono, número de productos y página.', 'Productos: dos por hoja (el de arriba con la foto a la izquierda y el de abajo a la derecha). Si los dos traen mucha información se usa una versión compacta (letra un poco más chica) para que sigan cabiendo dos; solo el que trae muchísima información va solo en su hoja. Cada línea empieza en hoja nueva, así que una línea con un solo producto (o el último de una línea impar) también va solo. Cada uno con su barra de nombre y claves, Laboratorio, Registro y Especies, Presentación, y Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias completas.', 'Encabezado verde con los dos logotipos y pie con el número de página en cada hoja.', 'Tu logotipo sale en alta calidad (hasta 1400 px). Si se ve borroso, vuelve a subirlo en Configuración → 🏷️ Logotipo de la empresa usando el archivo original más grande que tengas (1000 px o más).', 'La foto de la portada es el archivo portafolio_portada.jpg de la carpeta «App Ventas Interes Veterinario» en Drive; para cambiarla, reemplaza ese archivo.', 'En Mis portafolios, 🗑️ lo elimina (a la papelera de Drive). Los que hizo la cuenta anterior de Google no se pueden mandar a la papelera: quedan apartados en «Archivos quitados» y ya no salen en la lista.']]] },
       { h: 'Compras', p: 'compras', b: [['ul', ['Órdenes de compra: proveedor, productos, cantidades y costos; al recibir, captura lote y caducidad y la mercancía entra al inventario.', 'Pagos a proveedores: registra pagos y saldos por pagar.', 'Facturas de proveedores: los CFDI que llegan por correo o se suben se ligan a la compra.', 'Pedido sugerido: qué comprar según venta, existencia y tiempo de entrega.']]] },
@@ -11113,8 +11116,7 @@ const App = (() => {
     xlsx: { url: CDN + 'xlsx/0.18.5/xlsx.full.min.js', ok: () => window.XLSX || null },
     jszip: { url: CDN + 'jszip/3.10.1/jszip.min.js', ok: () => window.JSZip || null },
     qr: { url: JSD + 'qrcode-generator@1.4.4/qrcode.js', ok: () => window.qrcode || null },
-    scan: { url: JSD + 'html5-qrcode@2.3.8/html5-qrcode.min.js', ok: () => window.__Html5QrcodeLibrary__ || null }
-  };
+    scan: { url: JSD + 'html5-qrcode@2.3.8/html5-qrcode.min.js', ok: () => window.__Html5QrcodeLibrary__ || null }  };
   async function textoLib(n) {
     const L = LIBS[n];
     try { const t = await fetch(L.url, { mode: 'cors' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }); if (t.length > 1000) { KV.set('lib_' + n, t); return t; } } catch (e) {}
@@ -14116,7 +14118,7 @@ const App = (() => {
   /* ---------- 🔎 FICHA RÁPIDA DE PRODUCTO (para mostrar al cliente: solo especificaciones) ---------- */
   V.ficha = () => {
     ($('#vista') || {}).innerHTML = `<div class="tarjeta no-imprimir"><input id="fqTxt" type="search" autocomplete="off" placeholder="🔎 Busca por nombre, clave, laboratorio o código de barras" style="width:100%;font-size:17px">
-      <div id="fqRes" class="fq-res"></div></div><div id="fqFicha">${S.fqId ? '' : '<div class="vacio">Escribe o escanea un producto para ver su ficha. Aquí no aparecen precios, costos ni existencias: puedes mostrarla al cliente.</div>'}</div>`;
+      <div id="fqRes" class="fq-res"></div>${puede('productos_editar') || puede('dueno') ? `<div class="acciones" style="justify-content:flex-start;margin:8px 0 0"><button class="btn chico" onclick="App.fdZip()">📦 Todas las fichas con diseño (ZIP)</button></div>` : ''}</div><div id="fqFicha">${S.fqId ? '' : '<div class="vacio">Escribe o escanea un producto para ver su ficha. Aquí no aparecen precios, costos ni existencias: puedes mostrarla al cliente.</div>'}</div>`;
     const inp = $('#fqTxt');
     inp.oninput = () => fqBuscar(inp.value);
     inp.onkeydown = ev => { if (ev.key === 'Enter') { const l = fqLista(inp.value); if (l.length) { ev.preventDefault(); abrirFicha(l[0].id); } } };
@@ -14163,7 +14165,8 @@ const App = (() => {
           <div class="fq-datos">${dato('Laboratorio', f.lab)}${dato('Categoría', f.cat)}${dato(/,| y /.test(f.pres || '') ? 'Presentaciones' : 'Presentación', f.pres || f.unidad)}${dato('No. de registro', f.registro)}</div></div></div>
       ${f.secciones.length ? f.secciones.map(x => `<h4 class="fq-sec">${esc(x[0])}</h4><p class="fq-txt">${esc(x[1])}</p>`).join('') : '<p class="muted">Este producto aún no tiene especificaciones capturadas.</p>'}
       <div class="acciones no-imprimir" style="justify-content:flex-start;margin-top:14px">
-        <button class="btn primario" onclick="App.pdfFicha('${esc(f.id)}')">📄 PDF para enviar (WhatsApp / correo)</button>
+        <button class="btn primario" onclick="App.fichaDiseno('${esc(f.id)}')">🖼️ Ficha con diseño</button>
+        <button class="btn" onclick="App.pdfFicha('${esc(f.id)}')">📄 PDF sencillo</button>
         ${f.fichaLab ? `<button class="btn" onclick="App.fichaLab('${esc(f.fichaId || f.id)}')">📑 Ficha técnica del laboratorio</button>` : ''}
         <button class="btn" onclick="App.fqOtra()">🔎 Buscar otro</button></div></div>`;
     if (f.foto) cargarFotoGrande(f.fotoId || f.id);
@@ -14172,7 +14175,8 @@ const App = (() => {
   const bloqueFichaCompartir = id => `<div class="fact-bloque no-imprimir"><h4>📄 Ficha para compartir</h4>
     <p class="muted" style="margin:2px 0 8px;font-size:13px">Se arma sola con la foto y las especificaciones de este producto (todas sus presentaciones juntas). Sin precios ni existencias.</p>
     <div class="acciones" style="justify-content:flex-start;margin:0"><button class="btn chico" onclick="App.cerrarModal();App.verFicha('${esc(id)}')">🔎 Ver ficha</button>
-    <button class="btn chico primario" onclick="App.pdfFicha('${esc(id)}')">📄 PDF para WhatsApp / correo</button></div></div>`;
+    <button class="btn chico primario" onclick="App.fichaDiseno('${esc(id)}')">🖼️ Ficha con diseño</button>
+    <button class="btn chico" onclick="App.pdfFicha('${esc(id)}')">📄 PDF sencillo</button></div></div>`;
   function verFicha(id) { S.fqId = id; ir('ficha'); }
   function fqOtra() { S.fqId = ''; V.ficha(); }
   function pdfFicha(id) {
@@ -14183,6 +14187,149 @@ const App = (() => {
     try { const r = await pedir('archivos', { tipo: 'prodFicha', id: id }, true), a = r.archivos || [], x = a.find(y => y.actual) || a[0];
       if (!x) return toast('No hay ficha del laboratorio', true); verArch('prodFicha', id, x.id); } catch (e) {}
   }
+  /* ---------- 🖼️ FICHA CON DISEÑO (imagen para WhatsApp y PDF): misma plantilla para todos los productos ---------- */
+  const FD_CSS = "#fdF{font-family:FdPop,Poppins,sans-serif;color:#1d2733;-webkit-font-smoothing:antialiased}#fdF{--az:#0e2f5e;--az2:#123d7a;--ve:#3f9b2f;--ve2:#7cc242;--tx:#1d2733}#fdF,#fdF *{box-sizing:border-box;margin:0;padding:0}#fdF{position:relative;width:1200px;min-height:1312px;overflow:hidden;background:#eef5ea url(FONDO) center top/1200px auto no-repeat}#fdF:before{content:\"\";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.35) 22%,rgba(255,255,255,.80) 47%,rgba(255,255,255,.93) 60%,rgba(255,255,255,.93) 88%,rgba(255,255,255,.6) 100%)}#fdF>*{position:relative}#fdF>.esq,#fdF>.lineaVerde{position:absolute}#fdF /* encabezado */\n.cab{height:200px;display:flex;align-items:center;padding:0 0 0 40px}#fdF .cab .logo{width:270px}#fdF .cab .sep{width:3px;height:120px;background:var(--ve);margin:0 28px 0 24px;border-radius:2px}#fdF .cab h1{font-family:FdMont,Montserrat,sans-serif;font-weight:800;font-style:italic;font-size:54px;color:var(--az);letter-spacing:-1px}#fdF .cab .dir{font-size:14px;line-height:1.5;color:#1a2a3d;margin-top:8px;max-width:560px}#fdF .esq{position:absolute;right:0;top:0;width:340px;overflow:visible;height:150px}#fdF .esq .lema{position:absolute;right:26px;top:22px;text-align:right;color:#fff;font-family:FdMont,Montserrat,sans-serif;font-weight:700;font-style:italic;font-size:26px;line-height:1.15}#fdF .lineaVerde{position:absolute;left:0;top:150px;width:1200px;height:60px}#fdF /* héroe */\n.heroe{display:flex;gap:10px;padding:10px 30px 0 30px;min-height:470px}#fdF .foto{width:470px;display:flex;align-items:center;justify-content:center}#fdF .foto img{max-width:480px;max-height:460px;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(0,0,0,.25))}#fdF .der{flex:1;padding-top:6px}#fdF .nombre{position:relative;height:106px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}#fdF .nombre svg{position:absolute;inset:0}#fdF .nombre h2{position:relative;font-family:FdMont,Montserrat,sans-serif;font-weight:800;color:#fff;font-size:72px;letter-spacing:1px;text-transform:uppercase;line-height:1;padding:0 40px;text-align:center}#fdF .dato{display:flex;align-items:center;height:48px;margin-bottom:6px;margin-left:10px}#fdF .dato .et{position:relative;width:286px;height:48px;display:flex;align-items:center;color:#fff;font-weight:600;font-size:22px}#fdF .dato .et svg.bg{position:absolute;inset:0}#fdF .dato .et .ic{position:relative;width:62px;display:flex;justify-content:center}#fdF .dato .et span{position:relative}#fdF .dato .val{flex:1;min-width:0;white-space:nowrap;height:44px;margin-left:-14px;background:rgba(255,255,255,.88);border:1px solid #dfe7df;border-radius:0 12px 12px 0;display:flex;align-items:center;padding-left:34px;font-weight:600;font-size:22px;color:var(--az)}#fdF .dato .val img{max-height:40px;max-width:250px}#fdF .esp{display:flex;align-items:center;margin:16px 0 0 0}#fdF .esp .et{position:relative;width:200px;height:62px;color:#fff;font-family:FdMont,Montserrat,sans-serif;font-weight:700;font-style:italic;font-size:27px;display:flex;align-items:center;padding-left:38px}#fdF .esp .et svg{position:absolute;inset:0}#fdF .esp .et span{position:relative}#fdF .esp .caja{flex:1;margin-left:-18px;background:#fff;border:2px solid #9fd06b;border-radius:18px;display:flex;justify-content:space-around;align-items:center;padding:10px 12px;min-height:104px}#fdF .esp .an{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}#fdF .esp .an+.an:before{content:\"\";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:linear-gradient(180deg,transparent,#8cc63f,transparent);transform:skewX(-12deg)}#fdF .esp .an img{height:56px;max-width:108px;object-fit:contain}#fdF .esp .an b{font-size:18px;color:var(--az);font-weight:600;margin-top:2px}#fdF /* secciones */\n.cols{display:flex;align-items:flex-start;gap:30px;padding:16px 26px 0 26px}#fdF .col{flex:1;display:flex;flex-direction:column;gap:16px}#fdF .sec{display:flex;flex-direction:column}#fdF .sec .tit{position:relative;height:50px;display:flex;align-items:center;margin-bottom:-12px;z-index:2}#fdF .sec .tit{align-self:flex-start;padding-right:46px}#fdF .sec .tit .bg{position:absolute;inset:0;background:#123d7a;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);border-radius:25px 0 0 25px}#fdF .sec .tit .bg:before{content:'';position:absolute;left:0;top:0;width:50px;height:50px;border-radius:50%;background:#0e2f5e}#fdF .sec .tit .ic{position:relative;width:62px;height:50px;display:flex;align-items:center;justify-content:center}#fdF .sec .tit h3{position:relative;color:#fff;font-weight:600;font-size:26px;margin-left:6px;white-space:nowrap}#fdF .sec .cu{background:rgba(255,255,255,.92);border:1px solid #d5dde5;border-radius:16px;padding:22px 26px 16px;font-size:17.5px;line-height:1.38;white-space:pre-line;box-shadow:0 2px 6px rgba(0,0,0,.05)}#fdF .sec .cu ul{list-style:none;white-space:normal}#fdF .sec .cu li{position:relative;padding-left:26px;margin:2px 0;font-size:15.5px;line-height:1.32}#fdF .sec .cu li:before{content:\"\";position:absolute;left:4px;top:7px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9be15a,#3f9b2f)}#fdF .pie{position:relative;margin-top:26px;height:90px}#fdF .pie svg{position:absolute;inset:0}#fdF .pie p{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;font-size:19px}#fdF .pie p b{font-weight:700}";
+  const FD_HTML = "<div id=\"fdF\"><svg class=\"lineaVerde\" viewBox=\"0 0 1200 60\" preserveAspectRatio=\"none\"><path d=\"M0 52 C 300 30, 700 10, 1200 4 L1200 18 C 700 22, 300 42, 0 60Z\" fill=\"#7cc242\"/><path d=\"M0 44 C 320 24, 720 6, 1200 0 L1200 6 C 720 12, 320 32, 0 50Z\" fill=\"#3f9b2f\" opacity=\".7\"/></svg><div class=\"esq\"><svg viewBox=\"0 0 340 150\" width=\"340\" height=\"150\"><path d=\"M0 0 H340 V150 C 220 128, 90 80, 0 0Z\" fill=\"#0e2f5e\"/><path d=\"M-14 0 C 90 82, 220 128, 340 140 V150 C 210 136, 76 88, -30 0Z\" fill=\"#7cc242\"/></svg><div class=\"lema\">Cuidamos lo que<br>te importa</div></div><div class=\"cab\"><img class=\"logo\" src=\"LOGO\"><div class=\"sep\"></div><div><h1>Ficha de producto</h1><div class=\"dir\" data-fd=\"dir\"></div></div></div><div class=\"heroe\"><div class=\"foto\" data-fd=\"foto\"></div><div class=\"der\"><div class=\"nombre\"><svg viewBox=\"0 0 680 106\" preserveAspectRatio=\"none\"><path d=\"M40 0 H660 L630 106 H0 Z\" fill=\"#0e2f5e\"/><path d=\"M660 0 H680 L650 106 H630Z\" fill=\"#d6252b\"/><path d=\"M8 100 H636 L634 106 H0Z\" fill=\"#7cc242\"/></svg><h2 data-fd=\"nom\"></h2></div><div data-fd=\"datos\"></div><div class=\"esp\" data-fd=\"espW\"><div class=\"et\"><svg viewBox=\"0 0 200 62\" preserveAspectRatio=\"none\"><path d=\"M18 0 H200 L184 62 H0Z\" fill=\"#3f9b2f\"/></svg><span>Especies</span></div><div class=\"caja\" data-fd=\"esp\"></div></div></div></div><div class=\"cols\"><div class=\"col\" data-fd=\"c1\"></div><div class=\"col\" data-fd=\"c2\"></div></div><div class=\"pie\"><svg viewBox=\"0 0 1200 90\" preserveAspectRatio=\"none\"><path d=\"M0 18 C 400 0, 800 0, 1200 14 V90 H0Z\" fill=\"#0e2f5e\"/><path d=\"M0 18 C 400 0, 800 0, 1200 14 V20 C 800 6, 400 6, 0 26Z\" fill=\"#7cc242\"/></svg><p>Información de referencia del fabricante. Consulte a su médico veterinario. · <b>Interés Veterinario®</b></p></div></div>";
+  const FD_IC = {
+ lab:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>',
+ cat:'<path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/>',
+ pres:'<path d="M9 2h6v3H9z"/><path d="M8 5h8l1 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8z"/><path d="M7 12h10"/>',
+ reg:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+ desc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 12h8M8 16h8"/>',
+ ind:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="m15 9 6-6M18 3h3v3"/>',
+ dosis:'<path d="m18 2 4 4M17 7l-2-2M15 5 5.5 14.5l4 4L19 9M7.5 16.5 3 21M11 8l2 2M9 10l2 2"/>',
+ ret:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+ adv:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>'};
+  const FD_FUENTES = [['FdMont', 800, 'normal', 'mont-800'], ['FdMont', 800, 'italic', 'mont-800i'], ['FdMont', 700, 'italic', 'mont-700i'], ['FdPop', 400, 'normal', 'pop-400'], ['FdPop', 600, 'normal', 'pop-700'], ['FdPop', 700, 'normal', 'pop-700']];
+  const FD_ESP = { bovino: 'Bovinos', bovino_carne: 'Bovinos de carne', bovino_leche: 'Bovinos de leche', ovino: 'Ovinos', caprino: 'Caprinos', equino: 'Equinos', porcino: 'Porcinos', canino: 'Caninos', felino: 'Felinos', ave: 'Aves', abejas: 'Abejas' };
+  /** Especies del texto libre del producto → claves con ícono (en orden fijo). */
+  function fdEspecies(txt) {
+    const t = ' ' + String(txt || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ', out = [], has = re => re.test(t);
+    if (has(/todas las especies/)) return ['bovino', 'equino', 'ovino', 'caprino', 'porcino', 'canino', 'felino', 'ave'];
+    if (has(/bovin|ganado|vacas?\b|becerr|novill|toros?\b/)) {
+      const c = has(/carne|engord/), l = has(/leche|lecher/);
+      if (c && !l) out.push('bovino_carne'); else if (l && !c) out.push('bovino_leche'); else out.push('bovino');
+    }
+    [['ovino', /ovin|borreg|corderos?/], ['caprino', /caprin|cabras?\b|chivos?\b/], ['equino', /equin|caball|yeguas?|potros?/], ['porcino', /porcin|cerdos?\b|lechon|marranos?/],
+      ['canino', /canin|perros?\b|cachorr/], ['felino', /felin|gatos?\b/], ['ave', /\baves?\b|pollos?|gallinas?|aviar|avicol|pavos?\b/], ['abejas', /abejas?|apicol|colmena/]]
+      .forEach(([k, re]) => { if (re.test(t)) out.push(k); });
+    return out;
+  }
+  async function fdDataUri(url) {
+    S.fdCache = S.fdCache || {}; if (S.fdCache[url]) return S.fdCache[url];
+    const b = await (await fetch(url)).blob();
+    return (S.fdCache[url] = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); }));
+  }
+  async function fdFuentesCss() {
+    if (S.fdFuentes) return S.fdFuentes;
+    const css = []; for (const [fam, w, st, f] of FD_FUENTES) css.push(`@font-face{font-family:${fam};font-weight:${w};font-style:${st};src:url(${await fdDataUri('esp/fuentes/' + f + '.woff2')}) format('woff2')}`);
+    return (S.fdFuentes = css.join(''));
+  }
+  /** Logotipo del laboratorio: el del proveedor del catálogo con ese nombre (si tiene). */
+  async function fdLogoLab(lab) {
+    const n = s => String(s || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9]/g, ''), L = n(lab); if (L.length < 3) return '';
+    const pv = (D().proveedores || []).filter(p => p.logo && p.activo !== false).find(p => { const a = n(p.nombre); return a && (a === L || a.indexOf(L) === 0 || L.indexOf(a) === 0); });
+    if (!pv) return '';
+    S.fdLogos = S.fdLogos || {}; if (S.fdLogos[pv.id] !== undefined) return S.fdLogos[pv.id];
+    try { const r = await pedir('archivos', { tipo: 'provLogo', id: pv.id }, true), a = r.archivos || [], x = a.find(y => y.actual) || a[0];
+      const v = x ? await pedir('verArchivo', { tipo: 'provLogo', id: pv.id, archivo: x.id }, true) : null; return (S.fdLogos[pv.id] = v && v.uri && /^data:image/.test(v.uri) ? v.uri : ''); }
+    catch (e) { return ''; }
+  }
+  /** Arma la ficha (DOM fuera de pantalla) y la convierte en imagen PNG. Regresa { url (data PNG), w, h, base }. */
+  async function fdGenerar(id) {
+    S.fichas = S.fichas || {};
+    const f = S.fichas[id] || (S.fichas[id] = await pedir('fichaProducto', { id: id }));
+    const sec = {}; (f.secciones || []).forEach(s => sec[s[0]] = s[1]);
+    const [fuentes, logo, fondo, logoLab, foto] = await Promise.all([fdFuentesCss(), fdDataUri('logo-hd.webp'), fdDataUri('esp/fondo.jpg'), fdLogoLab(f.lab),
+      f.foto ? pedir('fotoProducto', { id: f.fotoId || id }, true).then(r => r.uri ? (/^data:/.test(r.uri) ? r.uri : fdDataUri(r.uri)) : '').catch(() => '') : Promise.resolve('')]);
+    const esp = fdEspecies(sec['Especies']), sil = {}; for (const k of esp) sil[k] = await fdDataUri('esp/sil/' + k + '.png');
+    const cont = document.createElement('div'); cont.style.cssText = 'position:fixed;left:-20000px;top:0;width:1200px;z-index:-1;pointer-events:none';
+    cont.innerHTML = `<style>${FD_CSS.replace('url(FONDO)', 'url(' + fondo + ')')}</style>` + FD_HTML.replace('src="LOGO"', 'src="' + logo + '"');
+    document.body.appendChild(cont);
+    try {
+      const q = k => cont.querySelector(`[data-fd="${k}"]`), svgI = (k, s, c) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c || '#fff'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FD_IC[k]}</svg>`;
+      const nombre = String(f.base || f.nombre || '').toUpperCase(), nom = q('nom'); nom.textContent = nombre;
+      if (foto) q('foto').innerHTML = `<img src="${foto}">`;
+      const mat = (D().sucursales || []).find(s => /matriz/i.test(s.tipo || s.nombre || '')) || (D().sucursales || [])[0] || {};
+      q('dir').innerHTML = [esc(mat.direccion || ''), [mat.tel || mat.telefono ? 'Tel. ' + esc(mat.tel || mat.telefono) : '', esc(mat.correo || mat.email || '')].filter(Boolean).join(' · ')].filter(Boolean).join('<br>');
+      const datoEt = (k, t) => `<div class="et"><svg class="bg" viewBox="0 0 286 48" preserveAspectRatio="none"><path d="M10 0 H262 L286 24 L262 48 H10 A10 10 0 0 1 0 38 V10 A10 10 0 0 1 10 0Z" fill="#2f8a2a"/><path d="M10 0 H62 V48 H10 A10 10 0 0 1 0 38 V10 A10 10 0 0 1 10 0Z" fill="#3f9b2f"/></svg><div class="ic">${svgI(k, 28)}</div><span>${t}</span></div>`;
+      q('datos').innerHTML = [['lab', 'Laboratorio:', logoLab ? `<img src="${logoLab}">` : esc(f.lab)], ['cat', 'Categoría:', esc(f.cat)], ['pres', /,| y /.test(f.pres || '') ? 'Presentaciones:' : 'Presentación:', esc(f.pres || f.unidad)], ['reg', 'No. de registro:', esc(f.registro)]]
+        .filter(x => x[2]).map(x => `<div class="dato">${datoEt(x[0], x[1])}<div class="val">${x[2]}</div></div>`).join('');
+      if (esp.length) { q('esp').innerHTML = esp.map(k => `<div class="an"><img src="${sil[k]}"><b>${FD_ESP[k]}</b></div>`).join('');
+        if (esp.length > 4) { q('esp').style.flexWrap = 'wrap'; q('esp').querySelectorAll('.an').forEach(a => { a.style.flex = '0 0 25%'; a.style.margin = '4px 0'; }); } }
+      else q('espW').style.display = 'none';
+      const lista = t => '<ul>' + String(t).split(/\n+/).map(s => s.trim()).filter(Boolean).map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>';
+      const bloque = (k, t, txt, l) => !String(txt || '').trim() ? '' : `<div class="sec"><div class="tit"><div class="bg"></div><div class="ic">${svgI(k, 30)}</div><h3>${t}</h3></div><div class="cu">${l ? lista(txt) : esc(String(txt).replace(/\n{2,}/g, '\n').trim())}</div></div>`;
+      const c1 = q('c1'), c2 = q('c2');
+      c1.innerHTML = bloque('desc', 'Descripción', sec['Descripción']) + bloque('ind', 'Indicaciones', sec['Indicaciones']);
+      c2.innerHTML = bloque('dosis', 'Dosis y administración', sec['Dosis y administración']) + bloque('ret', 'Tiempo de retiro', sec['Tiempo de retiro']) + bloque('adv', 'Advertencias', sec['Advertencias'], true);
+      const st = document.createElement('style'); st.textContent = fuentes; cont.prepend(st);
+      await Promise.all([...cont.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+      try { await Promise.all(['800 72px FdMont', 'italic 800 54px FdMont', 'italic 700 26px FdMont', '400 16px FdPop', '600 20px FdPop', '700 20px FdPop'].map(x => document.fonts.load(x))); await document.fonts.ready; } catch (e) {}
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      nom.style.whiteSpace = 'nowrap'; let fs = 72; while (nom.scrollWidth > 620 && fs > 40) { fs -= 2; nom.style.fontSize = fs + 'px'; }
+      if (nom.scrollWidth > 620) { nom.style.whiteSpace = 'normal'; nom.style.fontSize = '42px'; while (nom.offsetHeight > 100 && fs > 28) { fs -= 2; nom.style.fontSize = fs + 'px'; } }
+      cont.querySelectorAll('.dato .val').forEach(v => { let t = 22; while (v.scrollWidth > v.clientWidth + 1 && t > 15) { t -= 1; v.style.fontSize = t + 'px'; } if (v.scrollWidth > v.clientWidth + 1) { v.style.whiteSpace = 'normal'; v.style.lineHeight = '1.1'; } });
+      for (let i = 0; i < 4; i++) { const L = c2.offsetHeight > c1.offsetHeight ? c2 : c1, C = L === c2 ? c1 : c2, d = L.offsetHeight - C.offsetHeight;
+        const x = [...L.children].filter(e => e.offsetHeight + 16 < d).sort((a, b) => a.offsetHeight - b.offsetHeight)[0]; if (x && L.children.length > 1) C.appendChild(x); else break; }
+      // la misma página se pinta como imagen (SVG con el HTML adentro): el navegador la acomoda igual que en pantalla
+      const el = cont.querySelector('#fdF'), w = 1200, h = el.offsetHeight, k = 1.5;
+      cont.removeAttribute('style'); cont.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml'); cont.style.width = w + 'px';
+      const xml = new XMLSerializer().serializeToString(cont); cont.style.cssText = 'position:fixed;left:-20000px;top:0';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${xml}</foreignObject></svg>`;
+      const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('El navegador no pudo dibujar la ficha')); });
+      const cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k); const x2 = cv.getContext('2d');
+      const pinta = () => { x2.fillStyle = '#fff'; x2.fillRect(0, 0, cv.width, cv.height); x2.drawImage(im, 0, 0, cv.width, cv.height); };
+      pinta(); await new Promise(r => setTimeout(r, 250)); pinta();   // Safari: la primera vez a veces no pinta las imágenes; la segunda sí
+      const url = cv.toDataURL('image/png');
+      return { url: url, w: w, h: h, base: f.base || f.nombre, lab: f.lab };
+    } finally { cont.remove(); }
+  }
+  async function fichaDiseno(id) {
+    modal('🖼️ Ficha con diseño', '<div class="vacio">Armando la ficha… (la primera vez tarda unos segundos)</div>');
+    let r; try { r = await fdGenerar(id); } catch (e) { return modal('🖼️ Ficha con diseño', `<div class="vacio">${esc(e.red || navigator.onLine === false ? 'La ficha con diseño requiere conexión la primera vez.' : 'No se pudo armar la ficha: ' + (e.message || e))}</div>`); }
+    S.fdActual = r;
+    modal('🖼️ Ficha · ' + r.base, `<img src="${r.url}" alt="Ficha de ${esc(r.base)}" style="width:100%;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15)">
+      <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cerrar</button><button class="btn" onclick="App.fdPdf()">📄 PDF</button>
+      <button class="btn" onclick="App.fdBajar()">⬇️ Imagen</button><button class="btn primario" onclick="App.fdEnviar()">📤 WhatsApp</button></div>`);
+  }
+  const fdNombre = (r, ext) => 'Ficha ' + String(r.base || 'producto').replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.' + ext;
+  async function fdBlob(r) { return await (await fetch(r.url)).blob(); }
+  async function fdBajar() { const r = S.fdActual; if (!r) return; entregarArchivo(await fdBlob(r), fdNombre(r, 'png')); }
+  async function fdPdfBlob(r) {
+    const { jsPDF } = await libLocal('jspdf'), wmm = 210, hmm = Math.round(wmm * r.h / r.w);
+    const d = new jsPDF({ unit: 'mm', format: [wmm, hmm], orientation: 'portrait', compress: true });
+    const jpg = await new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); res(c.toDataURL('image/jpeg', 0.9)); }; im.src = r.url; });
+    d.addImage(jpg, 'JPEG', 0, 0, wmm, hmm); return d.output('blob');
+  }
+  async function fdPdf() { const r = S.fdActual; if (!r) return; try { entregarArchivo(await fdPdfBlob(r), fdNombre(r, 'pdf')); } catch (e) { toast('No se pudo hacer el PDF: ' + (e.message || e), true); } }
+  async function fdEnviar() {
+    const r = S.fdActual; if (!r) return; const b = await fdBlob(r), file = new File([b], fdNombre(r, 'png'), { type: 'image/png' });
+    const txt = 'Ficha de producto: ' + r.base + (r.lab ? ' (' + r.lab + ')' : '') + ' — Interés Veterinario®';
+    if (tkMovil() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: txt }); } catch (e) {} return; }
+    let ok = false; try { if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); ok = true; } } catch (e) {}
+    window.open(WA_BASE + '?text=' + encodeURIComponent(txt), '_blank');
+    if (ok) toast('✔ Imagen copiada: pégala en el chat con ⌘V / Ctrl+V'); else { entregarArchivo(b, fdNombre(r, 'png')); toast('Se descargó la imagen: adjúntala en el chat', true); }
+  }
+  /** Todas las fichas con diseño (una por producto, sin repetir presentaciones) en un ZIP. Solo productos activos; opcional: de un laboratorio. */
+  async function fdZip(lab) {
+    const ps = (D().productos || []).filter(p => p.activo !== false && p.activo !== 'NO' && (!lab || p.lab === lab)), g = {}, ids = [];
+    ps.forEach(p => { const k = claveProd(p); if (!g[k]) { g[k] = p.id; ids.push(p.id); } else if (p.foto && !(ps.find(x => x.id === g[k]) || {}).foto) { ids[ids.indexOf(g[k])] = p.id; g[k] = p.id; } });
+    if (!ids.length) return toast('No hay productos', true);
+    if (!confirm('Se van a armar ' + ids.length + ' fichas (tarda unos ' + Math.max(1, Math.round(ids.length * 4 / 60)) + ' min). Deja esta pantalla abierta. ¿Continuar?')) return;
+    const JSZip = await libLocal('jszip'), z = new JSZip(); let n = 0, mal = 0; S.fdParar = false;
+    modal('📦 Fichas con diseño', `<div id="fdZp" class="vacio">Armando 0 de ${ids.length}…</div><div class="acciones"><button class="btn" onclick="App.fdPararZip()">Detener</button></div>`);
+    for (const id of ids) {
+      if (S.fdParar) break;
+      try { const r = await fdGenerar(id); z.file(fdNombre(r, 'png'), r.url.split(',')[1], { base64: true }); n++; } catch (e) { mal++; }
+      const el = $('#fdZp'); if (el) el.textContent = 'Armando ' + (n + mal) + ' de ' + ids.length + '…' + (mal ? ' (' + mal + ' con error)' : '');
+    }
+    if (!n) return modal('📦 Fichas con diseño', '<div class="vacio">No se pudo armar ninguna ficha.</div>');
+    entregarArchivo(await z.generateAsync({ type: 'blob' }), 'Fichas de producto' + (lab ? ' ' + lab : '') + '.zip'); cerrarModal();
+    toast('✔ ' + n + ' fichas' + (mal ? ' · ' + mal + ' con error' : ''));
+  }
+  function fdPararZip() { S.fdParar = true; }
   /* ---------- 🧮 CONTABILIDAD DEL MES (contadora y dueño) ---------- */
   V.contable = () => {
     const hoy = new Date(), ini = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1), fin = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
@@ -20147,7 +20294,7 @@ const App = (() => {
     S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : v.tipo === 'escenarios' ? 'escenarios' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
   async function valBorrar(id) { if (!confirm('¿Borrar esta valuación guardada?')) return; try { await pedir('valuaciones', { borrar: id }); valLista(); } catch (e) {} }
   return {
-    ncExcel, satSubir, satExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
+    fichaDiseno, fdBajar, fdPdf, fdEnviar, fdZip, fdPararZip, ncExcel, satSubir, satExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
     formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
