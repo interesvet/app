@@ -1129,6 +1129,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 455, f: '05/12/2026', t: [{ x: '🔗 Expediente de cada factura: toca 🔗 junto a un folio fiscal (UUID) y ves todo lo ligado: notas de venta, cobros, complementos de pago (REP), notas de crédito, cancelación ante el SAT, órdenes de compra, pagos al proveedor y movimientos de banco. Está en Facturas, en el detalle del pago, en Contabilidad del mes (también «Buscar por folio fiscal») y en los CFDI de compras.' }, { x: '📝 Pagos a proveedores: la app lee el motivo (concepto o referencia de la transferencia) del PDF o la foto del comprobante y marca si menciona la orden o la factura (✔) o hay que revisarlo. Se lee solo al subir el comprobante; para los anteriores usa «🔍 Leer el motivo» en la lista de pagos. Se puede corregir con ✏️.' }] },
     { v: 454, f: '05/12/2026', t: [{ x: '🧾 Contabilidad del mes › Notas de crédito: todas las notas de crédito del periodo en un solo lugar. Recibidas (de proveedores de mercancía y de gastos, con su UUID) y emitidas (devoluciones con CFDI de egreso y notas de crédito internas: bonificaciones, condonaciones, monedero y compensaciones). Marca las recibidas sin UUID y las internas de notas facturadas para revisar; se descargan en Excel.' }] },
     { v: 453, f: '05/12/2026', t: [{ x: '📈 Visitas de la página web (solo el dueño, en Revisión y análisis): accesos directos a Microsoft Clarity (cómo usan tu página, mapas de calor, grabaciones y clics en tus botones) y a Cloudflare (cuánta gente entra y de dónde llega), con la explicación de cada evento.', p: 'dueno' }] },
     { v: 452, f: '03/12/2026', t: [{ x: '🏬 Escenarios por sucursal: casilla «Esta sucursal todavía no es mía (me la van a traspasar)». Indica el % que la sucursal vende arriba de tu precio y los gastos que hoy paga la otra parte; la app compara lo que te deja hoy (cobrándole a tu precio) contra lo que ganarías ya traspasada: su margen pasa a ser tuyo y pagas sus gastos y a su personal.' }] },
@@ -3071,6 +3072,7 @@ const App = (() => {
     try {
       await pedir(c.subir, Object.assign(c.ps(id, uri), k.nc ? { nc: true } : {}));
       toast('✔ Comprobante agregado'); c.volver(id); c.lista();
+      if (tipo === 'pago' && !k.nc) textoDeUri(uri).then(t => { const m = motivoDeTexto(t); if (m) return pedir('conceptoPago', { id: id, concepto: m }, true).then(() => { toast('📝 Motivo leído del comprobante: ' + m); c.volver(id); c.lista(); }); }).catch(e => console.warn('Motivo: ' + e));
     } catch (e) { if (e.red) toast('Sin conexión: vuelve a intentarlo al reconectar', true); }
   }
   async function quitarAdj(tipo, id, idF) {
@@ -4561,7 +4563,7 @@ const App = (() => {
         ${d.sustituidaPor ? `Sustituida por <a href="#" onclick="event.preventDefault();App.verFactura('${esc(d.idSustituidaPor)}')"><b>${esc(d.sustituidaPor)}</b></a>: sus notas pasaron a esa factura.` : `Sus notas quedaron <b>por facturar</b> hasta que subas la factura nueva.<div class="acciones" style="justify-content:flex-start;margin-top:6px"><button class="btn primario" onclick="App.formSustituir('${d.id}')">🔁 Subir la factura que la sustituye</button></div>`}</div>` : ''}
       ${d.sustPend && !d.sustPend.cancelada && d.estado !== 'Cancelada' ? `<div class="aviso-cand" style="border-color:var(--ok)">🔁 <b>La sustituye <a href="#" onclick="event.preventDefault();App.verFactura('${esc(d.sustPend.id)}')">${esc(d.sustPend.sf)}</a></b> (ya timbrada, relación 04). Falta <b>cancelar ésta con motivo 01</b>; al quedar cancelada, sus notas y abonos pasan solos a ${esc(d.sustPend.sf)}.<br><small class="muted">Si tiene complementos de pago, primero tienen que quedar cancelados.</small>${facM() ? `<div class="acciones" style="justify-content:flex-start;margin-top:6px"><button class="btn peligro" onclick="App.sustCancelar('${esc(d.id)}')">🚫 Cancelar con motivo 01</button></div>` : ''}</div>` : ''}
       ${d.sustituye ? `<p class="muted peq">🔁 Sustituye a <a href="#" onclick="event.preventDefault();App.verFactura('${esc(d.idSustituye)}')">${esc(d.sustituye)}</a>${d.idSustituye && !(d.notas || []).length ? ' · sus notas pasan aquí cuando se cancele ' + esc(d.sustituye) : ' (cancelada)'}.</p>` : ''}${d.avisoSust ? `<div class="aviso-cand">⚠️ ${esc(d.avisoSust)}</div>` : ''}
-      <p>${esc(d.receptor || '')} ${d.rfc ? '· RFC ' + esc(d.rfc) : ''}${d.uuid ? '<br><small class="muted">UUID ' + esc(d.uuid) + '</small>' : ''}${d.comentarios ? '<br><small class="muted">' + esc(d.comentarios) + '</small>' : ''}</p>
+      <p>${esc(d.receptor || '')} ${d.rfc ? '· RFC ' + esc(d.rfc) : ''}${d.uuid ? '<br><small class="muted">UUID ' + esc(d.uuid) + '</small>' + btnExp(d.uuid) : ''}${d.comentarios ? '<br><small class="muted">' + esc(d.comentarios) + '</small>' : ''}</p>
       <div class="acciones" style="justify-content:flex-start"><button class="btn" onclick="App.ctCobrosFactura('${d.id}')">💵 Cobros y comprobantes</button>${d.estado !== 'Cancelada' && !d.global && (d.notas || []).length === 1 && !(d.sustPend && !d.sustPend.cancelada) && facM() && S.timb && S.timb.activo ? `<button class="btn primario" onclick="App.sustForm('${esc(d.id)}')" title="Timbra una factura nueva relacionada con ésta (motivo 01) sin cancelarla todavía">🔁 Sustituir esta factura</button>` : ''}${d.estado !== 'Cancelada' && d.origen === 'Timbrada en la app' && facM() ? `<button class="btn peligro" onclick="App.timbCancelarForm('${esc(d.id)}','${esc(d.sf)}')">🚫 Cancelar ante el SAT</button>` : ''}${d.estado !== 'Cancelada' && (d.urlPdf || d.urlXml) ? `<button class="btn" onclick="App.enviarFactCli('${esc(d.id)}')">📤 Enviar al cliente</button>` : ''}${d.urlPdf ? `<a class="btn" target="_blank" href="${esc(d.urlPdf)}">📄 PDF</a>` : ''}${d.urlXml ? `<a class="btn" target="_blank" href="${esc(d.urlXml)}">🧾 XML</a>` : ''}${d.estado !== 'Cancelada' && d.urlXml && verDatosFac() ? `<button class="btn" onclick="App.pdfDisenoForm('${esc(d.id)}','${esc(d.sf)}')">🎨 PDF con mi diseño</button>` : ''}${d.global || d.rfc === 'XAXX010101000' ? `<button class="btn primario" onclick="App.formGlobal('${d.id}', '${esc((d.fechaISO || '').slice(0, 8))}01', '${esc(d.fechaISO || '')}')">➕ Agregar abonos cobrados</button>` : ''}${d.estado !== 'Cancelada' ? `<button class="btn" onclick="App.formCancelarFactura('${d.id}')">🚫 Se canceló (acuse del SAT)</button>` : ''}</div>
       ${tabla([{ t: 'Nota', h: x => `<b>${esc(x.folio)}</b><br><small class="muted">${esc(x.fecha)}</small>` }, { t: 'Cliente', h: x => esc(x.cliente) },
         { t: 'Total nota', num: 1, h: x => $$(x.totalNota) + (x.nc ? `<br><small class="muted">N/C −${$$(x.nc)} → a facturar ${$$(x.facturable)}</small>` : '') }, { t: 'Monto en esta factura', num: 1, h: x => (x.monto === null ? '<span class="etq av">por definir</span>' : $$(x.monto)) + (x.cobros ? `<br><small class="muted">${x.cobros} abono(s)</small>` : '') },
@@ -6480,7 +6482,7 @@ const App = (() => {
       <div class="fila" style="margin-top:6px"><span class="muted peq" style="flex:3 1 260px">${(x.detalle || []).some(d => d.estado === 'sin pago') ? 'Si ya pagaste y no lo capturaste, regístralo con los datos del complemento (monto, fecha y forma de pago).' : (x.detalle || []).some(d => d.estado === 'sin orden') ? 'Liga primero la factura a su orden de compra y luego da Reintentar.' : ''}</span>
         ${(x.detalle || []).some(d => d.estado === 'sin pago') && puede('pagos_proveedor') ? `<button class="btn primario fijo" onclick="App.aplicarRep('${esc(x.uuid)}', true)">💳 Registrar pago(s)</button>` : ''}
         <button class="btn fijo" onclick="App.aplicarRep('${esc(x.uuid)}', false)">↻ Reintentar</button>
-        <button class="btn fijo" onclick="App.verPdfCfdi('${esc(x.uuid)}')">📄 PDF</button>
+        <button class="btn fijo" onclick="App.verPdfCfdi('${esc(x.uuid)}')">📄 PDF</button><button class="btn fijo" onclick="App.expedienteFiscal('${esc(x.uuid)}')">🔗 Todo lo ligado</button>
         <button class="btn fijo" onclick="App.descartarCfdi('${esc(x.uuid)}')">Descartar</button></div></div>`;
     const tarjeta = (x, i) => x.tipo === 'Complemento de pago' ? tarjetaRep(x, i) : `<div class="tarjeta" style="border-left:4px solid ${x.tipo === 'Factura' ? 'var(--marca)' : 'var(--aviso)'}">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><span class="etq">${esc(x.tipo)}</span> <b>${esc(x.emisor)}</b><br><small class="muted">${esc(x.rfc)} · ${esc(x.folio)} · ${esc(x.fecha)}${x.origen ? ' · ' + esc(x.origen) : ''}</small></div>
@@ -6493,7 +6495,7 @@ const App = (() => {
       <div class="fila" style="margin-top:6px">${x.tipo === 'Factura' ? (x.sugeridas.length ? `<span style="flex:3 1 260px"></span><button class="btn primario fijo" onclick="App.ligarCfdi(${i})">🔗 Ligar</button>` : '<span class="muted peq" style="flex:3 1 260px">No hay órdenes de este proveedor en los últimos 12 meses.</span>')
         : x.sugeridas.length ? `<label style="flex:3 1 260px">Aplicar a la orden<select id="cfdiOC${i}">${optsSug(x)}</select></label>
         <button class="btn primario fijo" onclick="App.ligarCfdi(${i})">✔ Aplicar</button>` : `<span class="muted peq" style="flex:3 1 260px">No hay órdenes de este proveedor con saldo suficiente.</span>`}
-        <button class="btn fijo" onclick="App.verPdfCfdi('${esc(x.uuid)}')">📄 PDF</button>
+        <button class="btn fijo" onclick="App.verPdfCfdi('${esc(x.uuid)}')">📄 PDF</button><button class="btn fijo" onclick="App.expedienteFiscal('${esc(x.uuid)}')">🔗 Todo lo ligado</button>
         ${x.tipo === 'Factura' ? `<button class="btn fijo" onclick="App.ocDesdeCfdi('${esc(x.uuid)}')">➕ Crear orden</button>` : ''}
         <button class="btn fijo" onclick="App.descartarCfdi('${esc(x.uuid)}')">Descartar</button></div></div>`;
     ($('#cCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><div style="flex:3 1 280px"><b>Facturas, notas de crédito y complementos de pago de proveedores</b><br><small class="muted">Se reconocen por el RFC del catálogo de proveedores. Las claras se ligan solas a su orden (mismo proveedor y mismo total), las notas de crédito con factura relacionada se aplican solas y los complementos de pago (REP) se ligan al pago capturado del mismo monto. Aquí quedan las que necesitan que elijas.${U().rol === 'Administrador' || puede('dueno') ? ' Las que llegan por correo se revisan cada hora (Gastos › ✉️ Correo).' : ''}</small></div>
@@ -6635,8 +6637,10 @@ const App = (() => {
         { t: 'Forma de pago', cls: 'ocultar-movil', h: x => x.nc || x.esNC ? `<span class="etq">Nota de crédito ${esc(x.nc || '')}</span>` : esc(x.forma) }, { t: 'Cuenta', cls: 'ocultar-movil', k: 'banco' },
         { t: 'Monto', num: 1, h: x => `<b>${$$(x.monto)}</b>` }, { t: '📎', h: x => x.adj ? `<span title="${x.adj} archivo(s)">📎${x.adj > 1 ? x.adj : ''}</span>` : '<span class="muted" title="Sin comprobante">—</span>' },
         { t: 'REP', h: x => x.esNC || x.nc ? '' : x.rep ? '<span class="etq ok" title="Complemento de pago ligado">✔ REP</span>' : x.ppd ? '<span class="etq av" title="La factura es PPD: pide al proveedor el complemento de pago">Falta REP</span>' : '' },
+        { t: 'Motivo (comprobante)', cls: 'ocultar-movil', h: x => x.esNC || x.nc ? '' : x.concepto ? `<small>${esc(x.concepto)}</small> ${marcaMotivo(x)}` : x.adj ? '<small class="muted">sin leer</small>' : '' },
         { t: 'Comentarios', cls: 'ocultar-movil', k: 'comentarios' }
-      ], l, { clic: 'App.abrirPagoProv', vacio: 'No hay pagos en ese periodo' });
+      ], l, { clic: 'App.abrirPagoProv', vacio: 'No hay pagos en ese periodo' }) +
+      (l.some(x => x.adj && !x.concepto && !x.esNC && !x.nc) ? `<p class="no-imprimir"><button class="btn" onclick="App.leerMotivosPendientes()">🔍 Leer el motivo de ${l.filter(x => x.adj && !x.concepto && !x.esNC && !x.nc).length} comprobante(s)</button> <small class="muted">Saca el concepto o referencia de la transferencia para cuadrar contra la orden y la factura.</small></p>` : '');
     } catch (e) { if ($('#lPP')) ($('#lPP') || {}).innerHTML = '<div class="vacio">Consultar pagos requiere conexión.</div>'; }
   }
   async function verPagoProv(id) {
@@ -6650,7 +6654,8 @@ const App = (() => {
         <tr><td>Orden de compra</td><td><b>${esc(d.folioOC)}</b></td></tr>
         ${d.factura ? `<tr><td>Factura</td><td>${esc(d.factura)}</td></tr>` : ''}
         <tr><td>${d.nc ? 'Motivo' : 'Forma de pago'}</td><td>${esc(d.nc ? d.motivoNC : d.forma)}</td></tr>
-        ${d.nc || d.esNC ? `<tr><td>Folio fiscal (UUID)</td><td>${d.uuidNC ? `<span style="font-family:monospace;font-size:12px;word-break:break-all">${esc(d.uuidNC)}</span>` : '<span class="muted">sin capturar</span>'}</td></tr>` : ''}
+        ${!d.nc && !d.esNC ? `<tr><td>Motivo del comprobante</td><td>${d.concepto ? esc(d.concepto) + ' ' + marcaMotivo(d) : '<span class="muted">sin leer</span>'}<div class="no-imprimir" style="margin-top:4px">${d.adjuntos && d.adjuntos.length ? `<button class="btn chico" onclick="App.leerMotivoPago('${d.id}')">🔍 Leer del comprobante</button> ` : ''}${d.puedeEditar || puede('pagos_proveedor') ? `<button class="btn chico" onclick="App.editarMotivoPago('${d.id}')">✏️</button>` : ''}</div></td></tr>` : ''}
+        ${d.nc || d.esNC ? `<tr><td>Folio fiscal (UUID)</td><td>${d.uuidNC ? `<span style="font-family:monospace;font-size:12px;word-break:break-all">${esc(d.uuidNC)}</span>${btnExp(d.uuidNC)}` : '<span class="muted">sin capturar</span>'}</td></tr>` : ''}
         ${!d.nc ? `<tr><td>Cuenta</td><td>${esc(d.banco)}</td></tr>` : ''}
         <tr><td>Sucursal</td><td>${esc(sucNom(d.suc))}</td></tr>
         ${d.comentarios ? `<tr><td>Comentarios</td><td>${esc(d.comentarios)}</td></tr>` : ''}
@@ -6660,6 +6665,91 @@ const App = (() => {
       ${htmlAdj('pago', d.id, d.adjuntos, d.esNC || !!d.nc)}
       <div class="acciones no-imprimir">${d.oc ? `<button class="btn" onclick="App.abrirCompraId('${d.oc.id}')">📦 Ver orden ${esc(d.oc.folio)}</button>` : ''}${d.puedeEditar ? `<button class="btn" onclick="App.formEditarPago()">✏️ Editar</button>` : ''}</div>`);
   }
+  /* ---------- 🧾 MOTIVO DEL COMPROBANTE DE PAGO (concepto / motivo / referencia de la transferencia) ----------
+   *  Se lee del PDF (texto) o de la foto (OCR) del comprobante y se guarda en el pago (Bancos.gs › api_conceptoPago). */
+  async function textoDeUri(uri, ocr) {
+    if (/^data:application\/pdf/.test(uri)) {
+      const L = await cargarPdfJs(), doc = await L.getDocument({ data: b64aBytes(uri.split(',')[1]) }).promise; let out = '';
+      for (let i = 1; i <= Math.min(doc.numPages, 3); i++) { const tc = await (await doc.getPage(i)).getTextContent(), filas = {};
+        tc.items.forEach(it => { const y = Math.round(it.transform[5] / 3); (filas[y] = filas[y] || []).push(it); });
+        out += Object.keys(filas).sort((a, b) => b - a).map(y => filas[y].sort((a, b) => a.transform[4] - b.transform[4]).map(x => x.str).join(' ')).join('\n') + '\n'; }
+      if (out.replace(/\s/g, '').length > 30) return out;
+      return '';   // PDF escaneado: sin texto
+    }
+    if (!/^data:image/.test(uri)) return '';
+    const T = await cargarTesseract(), w = ocr || await T.createWorker('spa', 1, { workerPath: TESS_URL + 'tesseract.js@' + TESS_V + '/dist/worker.min.js', corePath: TESS_URL + 'tesseract.js-core@' + TESS_V, langPath: TESS_URL + '@tesseract.js-data/spa/4.0.0', gzip: true });
+    try { const r = await w.recognize(uri); return (r && r.data && r.data.text) || ''; } finally { if (!ocr) await w.terminate(); }
+  }
+  /** Del texto del comprobante saca el concepto / motivo / referencia (como lo ponen BBVA, Banorte, Banamex, Santander, HSBC…). */
+  function motivoDeTexto(txt) {
+    const L = String(txt || '').split(/\r?\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean), out = [];
+    const RE = [[/^(concepto(?: de(?:l)? pago| de la transferencia)?|motivo(?: de(?:l)? pago)?|descripci[oó]n(?: del pago| de la operaci[oó]n)?|leyenda|mensaje)\b\s*[:.\-]?\s*(.*)$/i, ''],
+      [/^(referencia(?: alfanum[eé]rica| num[eé]rica)?|n[uú]mero de referencia|ref\.?)\b\s*[:.\-]?\s*(.*)$/i, 'Ref. ']];
+    RE.forEach(([re, pre]) => L.forEach((l, i) => { const m = re.exec(l); if (!m) return; let v = (m[2] || '').trim();
+      if (!v && L[i + 1] && !RE.some(r => r[0].test(L[i + 1]))) v = L[i + 1];
+      v = v.replace(/^[:.\-\s]+/, '').trim(); if (v.length < 2 || /^(de|del|pago)$/i.test(v)) return;
+      const t = pre + v.slice(0, 120); if (out.indexOf(t) < 0 && out.length < 3) out.push(t); }));
+    return out.join(' · ');
+  }
+  /** ¿El motivo menciona la orden o la factura del pago? */
+  function motivoCoincide(concepto, folioOC, factura) {
+    const c = String(concepto || '').toUpperCase(); if (!c) return null;
+    const nOC = (String(folioOC || '').match(/(\d+)\s*$/) || [])[1], fac = String(factura || '').toUpperCase().replace(/\s/g, '');
+    const num = n => n && new RegExp('(^|\\D)0*' + Number(n) + '(\\D|$)').test(c);
+    if (fac && fac.length >= 3 && (c.replace(/\s/g, '').indexOf(fac) >= 0 || num((fac.match(/(\d{3,})\s*$/) || [])[1]))) return 'factura';
+    if (nOC && num(nOC)) return 'orden';
+    return false;
+  }
+  const marcaMotivo = (x) => { if (!x.concepto) return ''; const m = motivoCoincide(x.concepto, x.folioOC, x.factura);
+    return m ? `<span class="etq ok" title="El motivo menciona la ${m}">✔ ${m}</span>` : '<span class="etq av" title="El motivo no menciona la orden ni la factura de este pago">revisar</span>'; };
+  async function leerMotivoPago(id, silencio, ocr) {
+    let d; try { d = await pedir('detallePagoProv', { id: id }, true); } catch (e) { return null; }
+    const a = (d.adjuntos || []).filter(x => !x.casilla || x.casilla === 'pdf' || x.casilla === 'foto').sort((x, y) => (y.tipo === 'pdf') - (x.tipo === 'pdf'));
+    if (!a.length) { if (!silencio) toast('Este pago no tiene comprobante', true); return null; }
+    for (const f of a) {
+      try { const r = await pedir('verAdjuntoPago', { id: id, archivo: f.id }, true); if (!r.uri) continue;
+        const m = motivoDeTexto(await textoDeUri(r.uri, ocr));
+        if (m) { await pedir('conceptoPago', { id: id, concepto: m }, true); if (!silencio) { toast('📝 Motivo: ' + m); verPagoProv(id); if ($('#lPP')) buscarPagosProv(); } return m; }
+      } catch (e) { console.warn('Motivo: ' + (e.message || e)); }
+    }
+    if (!silencio) toast('No encontré el concepto en el comprobante: captúralo con ✏️', true);
+    return null;
+  }
+  function editarMotivoPago(id) {
+    const d = S.ultimoPago || {}, v = prompt('Motivo / concepto del pago (como viene en el comprobante):', d.concepto || ''); if (v === null) return;
+    pedir('conceptoPago', { id: id, concepto: v }).then(() => { toast('✔ Motivo guardado'); verPagoProv(id); if ($('#lPP')) buscarPagosProv(); }).catch(() => {});
+  }
+  async function leerMotivosPendientes() {
+    const l = (S.lista || []).filter(x => x.adj && !x.concepto && !x.esNC && !x.nc); if (!l.length) return toast('Todos los pagos con comprobante ya tienen su motivo');
+    if (!confirm('Leer el motivo de ' + l.length + ' comprobante(s)? Las fotos tardan más (se leen con reconocimiento de texto).')) return;
+    let ok = 0, ocr = null;
+    try { for (let i = 0; i < l.length; i++) { toast('🔍 Leyendo ' + (i + 1) + ' de ' + l.length + '…');
+        if (!ocr && l[i].adj) { try { const T = await cargarTesseract(); ocr = await T.createWorker('spa', 1, { workerPath: TESS_URL + 'tesseract.js@' + TESS_V + '/dist/worker.min.js', corePath: TESS_URL + 'tesseract.js-core@' + TESS_V, langPath: TESS_URL + '@tesseract.js-data/spa/4.0.0', gzip: true }); } catch (e) {} }
+        if (await leerMotivoPago(l[i].id, true, ocr)) ok++; } }
+    finally { if (ocr) try { await ocr.terminate(); } catch (e) {} }
+    toast('✔ Motivo leído en ' + ok + ' de ' + l.length + (ok < l.length ? '; los demás captúralos con ✏️ en cada pago' : '')); buscarPagosProv();
+  }
+  /* ---------- 🔗 EXPEDIENTE DE UN FOLIO FISCAL (UUID): todo lo ligado a una factura (Bancos.gs › api_expedienteFiscal) ---------- */
+  const btnExp = uuid => uuid && /^[0-9A-F-]{36}$/i.test(String(uuid)) ? ` <button class="btn chico" title="Ver todo lo ligado a este folio fiscal: notas de crédito, pagos, complementos, cancelación…" onclick="event.stopPropagation();App.expedienteFiscal('${esc(String(uuid).toUpperCase())}')">🔗</button>` : '';
+  async function expedienteFiscal(uuid) {
+    if (!uuid) { uuid = prompt('Folio fiscal (UUID) de la factura:'); if (!uuid) return; }
+    uuid = String(uuid).trim().toUpperCase(); toast('Buscando todo lo ligado a ' + uuid.slice(0, 8) + '…');
+    let r; try { r = await pedir('expedienteFiscal', { uuid: uuid }); } catch (e) { return; }
+    S.expHist = (S.expHist || []).filter(u => u !== uuid).concat(uuid).slice(-8);
+    const fmtV = v => typeof v === 'number' ? $$(v) : esc(v || '—');
+    const accBtn = a => a ? `<button class="btn chico" onclick='App.expAcc(${esc(JSON.stringify(a))})'>${esc(a.t || 'Ver')}</button>` : '';
+    const item = x => `<div class="fact-fila" style="align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><b>${esc(x.t)}</b>${x.fecha ? ` <small class="muted">${esc(x.fecha)}</small>` : ''}
+        ${x.sub ? `<br><small class="muted">${esc(x.sub)}</small>` : ''}${x.uuid ? `<br><small style="font-family:monospace;word-break:break-all">${esc(x.uuid)}</small>` : ''}${x.adj !== undefined ? `<br><small>${x.adj ? '📎 ' + x.adj + ' comprobante(s)' : '<span class="error">sin comprobante</span>'}</small>` : ''}</div>
+      <div style="text-align:right;white-space:nowrap">${x.monto !== undefined && x.monto !== null ? `<b>${$$(x.monto)}</b><br>` : ''}${accBtn(x.acc)}${x.expediente && x.uuid ? ` <button class="btn chico" title="Abrir su expediente" onclick="App.expedienteFiscal('${esc(x.uuid)}')">🔗</button>` : ''}</div></div>`;
+    const atras = S.expHist.length > 1 ? `<button class="btn" onclick="App.expAtras()">← Anterior</button>` : '';
+    modal('🔗 ' + esc(r.titulo), `<p style="margin-top:0"><small class="muted">Folio fiscal</small><br><b style="font-family:monospace;word-break:break-all">${esc(r.uuid)}</b>${r.estado ? ' ' + `<span class="etq ${/cancel/i.test(r.estado) ? 'mal' : 'ok'}">${esc(r.estado)}</span>` : ''}</p>
+      ${r.datos.length ? `<div class="tabla-cont"><table><tbody>${r.datos.map(d => `<tr><td>${esc(d[0])}</td><td><b>${fmtV(d[1])}</b></td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${r.grupos.length ? r.grupos.map(g => `<div class="fact-bloque"><h4>${esc(g.t)} <span class="muted" style="font-weight:400">${g.items.length}</span></h4>${g.items.map(item).join('')}</div>`).join('')
+        : `<p class="muted">${r.tipo === 'desconocido' ? 'Este folio fiscal no está en la app (facturas emitidas, CFDI de compras ni gastos).' : 'No tiene notas de crédito, pagos, complementos ni cancelación ligados.'}</p>`}
+      <div class="acciones">${atras}${accBtn(r.acc)}<button class="btn primario" onclick="App.cerrarModal()">Cerrar</button></div>`);
+  }
+  function expAtras() { const h = S.expHist || []; h.pop(); const u = h.pop(); if (u) expedienteFiscal(u); }
+  function expAcc(a) { const f = App[a.fn]; if (typeof f !== 'function') return toast('No disponible aquí', true); cerrarModal(); f.apply(null, a.a || []); }
   /** Propietario / administrador: corrige folio de N/C, motivo y comentarios (el importe no cambia). */
   function formEditarPago() {
     const d = S.ultimoPago; if (!d || !d.puedeEditar) return;
@@ -7563,7 +7653,7 @@ const App = (() => {
         ['ul', ['Gastos › aviso 🛰️ → «Bajar del SAT y subir» (o el enlace «guía y subir» debajo de los recuadros).', 'En el portal del SAT (Factura electrónica): Consultar facturas recibidas → Fecha de emisión → año y mes → Buscar CFDI → marca todas → Descargar seleccionados (se baja un .zip; si hay varias páginas, repite en cada una).', 'En la app elige el mes y el .zip y toca Subir: solo se registran las que faltaban (no llegaron por correo); cada una va a Compras o a Gastos. Al final ves cuántas faltaban.', 'El mes queda marcado como revisado ✔. Tu contraseña y tu e.firma del SAT no se guardan en la app.']]] },
       { h: '🧾 Gastos sin factura', p: () => puede('dueno') || puede('capturar_gastos'), b: [['p', 'Gastos › 🧾 Sin factura (o el botón ➕ Gasto sin factura): nómina, caja chica, propinas y todo pago sin CFDI.'],
         ['ul', ['Captura fecha, rubro › concepto, sucursal, descripción, importe (y el IVA si aplica), cómo se pagó y, si quieres, una foto o PDF del comprobante.', 'Repetir cada semana, cada 15 días o cada mes: cuenta una vez por periodo hasta la fecha que indiques o hasta que lo quites (por ejemplo la nómina o la renta).', 'Entran al estado de gastos igual que las facturas y aparecen en Facturas con la etiqueta «🧾 sin factura».', 'Quitar un gasto que se repite: «Dejar de repetir desde hoy» conserva lo anterior; «Quitarlo por completo» lo saca de todos los periodos.', 'Permiso «Capturar gastos sin factura» (Configuración › Permisos): quien no ve todas las sucursales, por ejemplo un gerente, solo captura y ve los de su sucursal.']]] },
-      { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.'], ['p', '🧾 Contabilidad del mes › Notas de crédito: lista de todas las notas de crédito del periodo, recibidas y emitidas, con folio, UUID, a qué se aplicaron y totales; ⬇️ Descargar en Excel.'], ['p', '🧮 Contabilidad del mes › Gastos: al pie de cada lista salen las sumas de Subtotal, IVA y Total. «Gasto bruto, notas de crédito y neto» separa las facturas de gasto de sus notas de crédito (CFDI tipo Egreso), como lo pide la declaración, y «Notas de crédito recibidas» lista todas las del periodo (de gastos y de proveedores) con su UUID para compararlas con la metadata del SAT. En el banco se ve pagada la factura completa: la nota de crédito no regresa dinero, reduce el gasto y el IVA acreditable.']] },
+      { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.'], ['p', '🔗 Expediente por folio fiscal: el botón 🔗 junto a cualquier UUID abre todo lo ligado a esa factura (notas de crédito, pagos con su motivo, REP, cancelación, órdenes y banco).'], ['p', '📝 Motivo del comprobante de pago a proveedor: se lee del PDF o foto al subirlo; ✔ si menciona la orden o la factura, «revisar» si no. Para los anteriores: «🔍 Leer el motivo» en Compras › Pagos.'], ['p', '🧾 Contabilidad del mes › Notas de crédito: lista de todas las notas de crédito del periodo, recibidas y emitidas, con folio, UUID, a qué se aplicaron y totales; ⬇️ Descargar en Excel.'], ['p', '🧮 Contabilidad del mes › Gastos: al pie de cada lista salen las sumas de Subtotal, IVA y Total. «Gasto bruto, notas de crédito y neto» separa las facturas de gasto de sus notas de crédito (CFDI tipo Egreso), como lo pide la declaración, y «Notas de crédito recibidas» lista todas las del periodo (de gastos y de proveedores) con su UUID para compararlas con la metadata del SAT. En el banco se ve pagada la factura completa: la nota de crédito no regresa dinero, reduce el gasto y el IVA acreditable.']] },
       { h: '📝 Anotaciones de la contadora', p: 'bancos', b: [['p', 'La contadora anota cálculos, ajustes, preguntas o sugerencias (botón 📝 desde cualquier pantalla). Cada una lleva número (A-001…) y estado.'],
         ['ul', ['Abiertas (pendientes): Nueva, En revisión y Cambio en la app. El número rojo del menú cuenta las nuevas.', 'Para contestar: toca la anotación, escribe la respuesta y elige «✔ Responder y cerrar» (queda Hecha) o «Guardar» para dejarla En revisión mientras se corrige.', 'Se cierra al quedar Hecha o No procede; las cerradas se ven con el filtro «Hechas y no procede».', 'Toca un recuadro (Nuevas, En revisión, Cambio en la app, Hechas o No procede) para ver solo esas; tócalo otra vez para regresar a las pendientes.', 'Cambio en la app: lo que hay que pedir a Claude; «📋 Copiar para pedir cambios» arma el texto.']]] },
       { h: 'Comisiones', p: 'dueno', b: [['p', 'Comisiones por vendedor o comisionista según lo vendido o lo cobrado.']] },
@@ -14377,7 +14467,7 @@ const App = (() => {
     const d = S.ncCont.d, kpi = (ti, v, sub, cls) => `<div class="kpi"><small>${ti}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
     const cols = (rec) => [{ t: 'Fecha', h: x => esc(x.fecha) }, { t: rec ? 'Emisor' : 'Cliente', h: x => esc(x.quien || '—') + (x.rfc ? `<br><small class="muted">${esc(x.rfc)}</small>` : '') },
       { t: 'Origen', h: x => etq(x.origen, x.cfdi ? '' : 'av') + (x.aplica ? `<br><small class="muted">${esc(x.aplica)}</small>` : '') },
-      { t: 'Folio / UUID', h: x => (x.folio ? `<b>${esc(x.folio)}</b><br>` : '') + (x.uuid ? `<small>${esc(x.uuid)}</small>` : `<small class="${x.cfdi === false && !rec ? 'muted' : 'error'}">${rec ? 'sin UUID capturado' : 'sin CFDI'}</small>`) },
+      { t: 'Folio / UUID', h: x => (x.folio ? `<b>${esc(x.folio)}</b><br>` : '') + (x.uuid ? `<small>${esc(x.uuid)}</small>${btnExp(x.uuid)}` : `<small class="${x.cfdi === false && !rec ? 'muted' : 'error'}">${rec ? 'sin UUID capturado' : 'sin CFDI'}</small>`) },
       { t: 'Motivo', cls: 'ocultar-movil', h: x => `<small>${esc(x.motivo || '—')}</small>` + (x.aviso ? `<br><small class="error">⚠️ ${esc(x.aviso)}</small>` : '') },
       { t: 'Subtotal', num: 1, cls: 'ocultar-movil', h: x => x.subtotal === null ? '<small class="muted">—</small>' : $$(x.subtotal) }, { t: 'IVA', num: 1, cls: 'ocultar-movil', h: x => x.iva === null ? '<small class="muted">—</small>' : $$(x.iva) },
       { t: 'Total', num: 1, h: x => `<b>${$$(x.total)}</b>` + (x.idPago ? `<br><button class="btn chico" onclick="App.verPagoProv('${esc(x.idPago)}')">📎 Ver</button>` : '') }];
@@ -14423,12 +14513,13 @@ const App = (() => {
           ${k('Bancos', nf(R.bancos.estados) + ' estados', !R.bancos.estados ? 'falta cargar los estados de cuenta del periodo' : R.bancos.sinCuadrar ? R.bancos.sinCuadrar + ' no cuadran' : 'todos cuadran', !R.bancos.estados || R.bancos.sinCuadrar ? 'error' : 'ok-txt', 'bancos')}
           ${k('Por conciliar', nf(R.bancos.pendientes) + ' movs.', nf(R.bancos.sinClasificar) + ' sin clasificar', R.bancos.pendientes ? 'error' : 'ok-txt', 'conciliar')}</div>
         <p class="muted peq no-imprimir" style="margin:-6px 0 12px">🔍 Toca un recuadro para ver los registros que lo forman, los que quedaron fuera y cómo se calcula.</p>
+        <p class="no-imprimir" style="margin:-4px 0 12px"><button class="btn chico" onclick="App.expedienteFiscal()">🔗 Buscar por folio fiscal (UUID)</button> <small class="muted">Muestra todo lo ligado a una factura: notas de crédito, pagos y su motivo, complementos, cancelación y banco.</small></p>
         ${card('IVA del periodo (referencia)', tabla([{ t: 'Concepto', h: x => esc(x[0]) }, { t: 'Importe', num: 1, h: x => `<b>${$$(x[1])}</b>` }],
           [['IVA trasladado en facturas emitidas', R.ingresos.iva], ['IVA en facturas de compras', R.compras.iva], ['IVA acreditable de gastos (sin excluidos)', R.gastos.ivaAcreditable]]) +
           '<p class="muted peq">Montos de las facturas del periodo. El IVA acreditable depende de cuándo se pagó (flujo de efectivo); los pagos están en "Compras y pagos".</p>')}
         ${R.ingresos.sinXml || R.ingresos.canceladas ? card('⚠️ Para revisar', (R.ingresos.sinXml ? `<p>🧾 ${R.ingresos.sinXml} facturas emitidas sin XML guardado (sus importes pueden estar incompletos).</p>` : '') + (R.ingresos.canceladas ? `<p>❌ ${R.ingresos.canceladas} facturas canceladas en el periodo (se listan aparte en Ingresos).</p>` : '')) : ''}`;
     } else if (t === 'ingresos') {
-      const cols = [{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Serie-folio', h: x => `<b>${esc(x.sf)}</b><br><small class="muted">${esc(x.uuid.slice(0, 8))}…</small>` },
+      const cols = [{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Serie-folio', h: x => `<b>${esc(x.sf)}</b><br><small class="muted">${esc(x.uuid.slice(0, 8))}…</small>${btnExp(x.uuid)}` },
         { t: 'Tipo', h: x => etq(x.tipo, x.tipo === 'Global' ? 'av' : '') + (x.metodo ? ' ' + etq(x.metodo, x.metodo === 'PPD' ? 'av' : '') : '') },
         { t: 'Receptor', h: x => esc(x.receptor) + `<br><small class="muted">${esc(x.rfc)}</small>` }, { t: 'Notas', cls: 'ocultar-movil', h: x => `<small>${esc(x.notas || '—')}</small>` },
         { t: 'Subtotal', num: 1, h: x => $$(x.subtotal) }, { t: 'IVA', num: 1, cls: 'ocultar-movil', h: x => $$(x.iva) }, { t: 'Total', num: 1, h: x => `<b>${$$(x.total)}</b>` },
@@ -14464,7 +14555,7 @@ const App = (() => {
         [['Gastos de operación', G.operacion], ['Gastos financieros', G.financiero], ['= Operación + financieros (la depreciación va aparte)', G.cargado, 1], ['Inversiones del periodo (activo fijo)', G.inversion],
           ['🚚 Fletes ligados a compras / ventas', G.fleteCosto], ['Excluidos (personales / no del negocio)', G.excluir], ['= Subtotal de todas las facturas del periodo', G.subtotal, 1], ['IVA acreditable (sin excluidos)', G.ivaAcreditable], ['IVA de todas las facturas', G.iva], ['Total con IVA de todas las facturas', G.total, 1]]) +
         '<p class="muted peq">Antes este recuadro mostraba solo el total con IVA de todas las facturas (incluidas inversiones y excluidos), por eso no coincidía con Gastos. Las facturas canceladas ante el SAT no se cuentan. Un pago que cubre varios meses (p. ej. seguro anual) se reparte por mes igual que en Gastos.</p>');
-      h += card('💸 Facturas de gastos del periodo', tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Emisor', h: x => esc(x.emisor) + `<br><small class="muted">${esc(x.rfc)}</small>` },
+      h += card('💸 Facturas de gastos del periodo', tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Emisor', h: x => esc(x.emisor) + `<br><small class="muted">${esc(x.rfc)}</small>` + btnExp(x.uuid) },
         { t: 'Categoría', h: x => esc(x.cat || 'POR CLASIFICAR') + (puede('clasificar_gastos') && x.uuid ? ` <button class="icono" title="Cambiar la categoría" onclick="App.ctCatGasto('${esc(x.uuid)}')">✏️</button>` : '') + (x.grupo ? `<br><small class="muted">${esc(x.grupo)}</small>` : '') }, { t: 'Método', cls: 'ocultar-movil', h: x => esc(x.metodo || '') },
         { t: 'Subtotal', num: 1, cls: 'ocultar-movil', h: x => $$(x.subtotal) }, { t: 'IVA', num: 1, h: x => $$(x.iva) }, { t: 'Total', num: 1, h: x => `<b>${$$(x.total)}</b>` }], q.gastos, { vacio: 'Sin facturas de gastos en el periodo' }) +
         sumas(q.gastos) + `<p class="muted peq">✏️ cambia la categoría de una factura. Sucursal, reglas por proveedor, PDF y XML: <a href="#" onclick="App.ir('gastos');return false">Gastos › Facturas</a>.</p>`);
@@ -19972,7 +20063,7 @@ const App = (() => {
     S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : v.tipo === 'escenarios' ? 'escenarios' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
   async function valBorrar(id) { if (!confirm('¿Borrar esta valuación guardada?')) return; try { await pedir('valuaciones', { borrar: id }); valLista(); } catch (e) {} }
   return {
-    ncExcel, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
+    ncExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
     formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
