@@ -1129,6 +1129,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 456, f: '05/12/2026', t: [{ x: '🛰️ Contabilidad del mes › SAT (metadata): sube el archivo de metadata del SAT (TXT o ZIP del SAT, o el Excel de la consulta) y la app lo cuadra contra lo registrado: recibidas y emitidas vigentes que faltan en la app, canceladas en el SAT que la app tiene vigentes, facturas de la app que no aparecen en la metadata y el resumen por tipo. Las facturas de gastos canceladas en el SAT se marcan solas como canceladas. Se descarga en Excel.' }] },
     { v: 455, f: '05/12/2026', t: [{ x: '🔗 Expediente de cada factura: toca 🔗 junto a un folio fiscal (UUID) y ves todo lo ligado: notas de venta, cobros, complementos de pago (REP), notas de crédito, cancelación ante el SAT, órdenes de compra, pagos al proveedor y movimientos de banco. Está en Facturas, en el detalle del pago, en Contabilidad del mes (también «Buscar por folio fiscal») y en los CFDI de compras.' }, { x: '📝 Pagos a proveedores: la app lee el motivo (concepto o referencia de la transferencia) del PDF o la foto del comprobante y marca si menciona la orden o la factura (✔) o hay que revisarlo. Se lee solo al subir el comprobante; para los anteriores usa «🔍 Leer el motivo» en la lista de pagos. Se puede corregir con ✏️.' }] },
     { v: 454, f: '05/12/2026', t: [{ x: '🧾 Contabilidad del mes › Notas de crédito: todas las notas de crédito del periodo en un solo lugar. Recibidas (de proveedores de mercancía y de gastos, con su UUID) y emitidas (devoluciones con CFDI de egreso y notas de crédito internas: bonificaciones, condonaciones, monedero y compensaciones). Marca las recibidas sin UUID y las internas de notas facturadas para revisar; se descargan en Excel.' }] },
     { v: 453, f: '05/12/2026', t: [{ x: '📈 Visitas de la página web (solo el dueño, en Revisión y análisis): accesos directos a Microsoft Clarity (cómo usan tu página, mapas de calor, grabaciones y clics en tus botones) y a Cloudflare (cuánta gente entra y de dónde llega), con la explicación de cada evento.', p: 'dueno' }] },
@@ -7653,7 +7654,7 @@ const App = (() => {
         ['ul', ['Gastos › aviso 🛰️ → «Bajar del SAT y subir» (o el enlace «guía y subir» debajo de los recuadros).', 'En el portal del SAT (Factura electrónica): Consultar facturas recibidas → Fecha de emisión → año y mes → Buscar CFDI → marca todas → Descargar seleccionados (se baja un .zip; si hay varias páginas, repite en cada una).', 'En la app elige el mes y el .zip y toca Subir: solo se registran las que faltaban (no llegaron por correo); cada una va a Compras o a Gastos. Al final ves cuántas faltaban.', 'El mes queda marcado como revisado ✔. Tu contraseña y tu e.firma del SAT no se guardan en la app.']]] },
       { h: '🧾 Gastos sin factura', p: () => puede('dueno') || puede('capturar_gastos'), b: [['p', 'Gastos › 🧾 Sin factura (o el botón ➕ Gasto sin factura): nómina, caja chica, propinas y todo pago sin CFDI.'],
         ['ul', ['Captura fecha, rubro › concepto, sucursal, descripción, importe (y el IVA si aplica), cómo se pagó y, si quieres, una foto o PDF del comprobante.', 'Repetir cada semana, cada 15 días o cada mes: cuenta una vez por periodo hasta la fecha que indiques o hasta que lo quites (por ejemplo la nómina o la renta).', 'Entran al estado de gastos igual que las facturas y aparecen en Facturas con la etiqueta «🧾 sin factura».', 'Quitar un gasto que se repite: «Dejar de repetir desde hoy» conserva lo anterior; «Quitarlo por completo» lo saca de todos los periodos.', 'Permiso «Capturar gastos sin factura» (Configuración › Permisos): quien no ve todas las sucursales, por ejemplo un gerente, solo captura y ve los de su sucursal.']]] },
-      { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.'], ['p', '🔗 Expediente por folio fiscal: el botón 🔗 junto a cualquier UUID abre todo lo ligado a esa factura (notas de crédito, pagos con su motivo, REP, cancelación, órdenes y banco).'], ['p', '📝 Motivo del comprobante de pago a proveedor: se lee del PDF o foto al subirlo; ✔ si menciona la orden o la factura, «revisar» si no. Para los anteriores: «🔍 Leer el motivo» en Compras › Pagos.'], ['p', '🧾 Contabilidad del mes › Notas de crédito: lista de todas las notas de crédito del periodo, recibidas y emitidas, con folio, UUID, a qué se aplicaron y totales; ⬇️ Descargar en Excel.'], ['p', '🧮 Contabilidad del mes › Gastos: al pie de cada lista salen las sumas de Subtotal, IVA y Total. «Gasto bruto, notas de crédito y neto» separa las facturas de gasto de sus notas de crédito (CFDI tipo Egreso), como lo pide la declaración, y «Notas de crédito recibidas» lista todas las del periodo (de gastos y de proveedores) con su UUID para compararlas con la metadata del SAT. En el banco se ve pagada la factura completa: la nota de crédito no regresa dinero, reduce el gasto y el IVA acreditable.']] },
+      { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.'], ['p', '🛰️ Contabilidad del mes › SAT (metadata): carga el TXT/ZIP de metadata del SAT o el Excel de la consulta (puede ser el año completo) y ve qué falta en la app, qué se canceló en el SAT y el resumen oficial por tipo; ⬇️ Excel del cuadre.'], ['p', '🔗 Expediente por folio fiscal: el botón 🔗 junto a cualquier UUID abre todo lo ligado a esa factura (notas de crédito, pagos con su motivo, REP, cancelación, órdenes y banco).'], ['p', '📝 Motivo del comprobante de pago a proveedor: se lee del PDF o foto al subirlo; ✔ si menciona la orden o la factura, «revisar» si no. Para los anteriores: «🔍 Leer el motivo» en Compras › Pagos.'], ['p', '🧾 Contabilidad del mes › Notas de crédito: lista de todas las notas de crédito del periodo, recibidas y emitidas, con folio, UUID, a qué se aplicaron y totales; ⬇️ Descargar en Excel.'], ['p', '🧮 Contabilidad del mes › Gastos: al pie de cada lista salen las sumas de Subtotal, IVA y Total. «Gasto bruto, notas de crédito y neto» separa las facturas de gasto de sus notas de crédito (CFDI tipo Egreso), como lo pide la declaración, y «Notas de crédito recibidas» lista todas las del periodo (de gastos y de proveedores) con su UUID para compararlas con la metadata del SAT. En el banco se ve pagada la factura completa: la nota de crédito no regresa dinero, reduce el gasto y el IVA acreditable.']] },
       { h: '📝 Anotaciones de la contadora', p: 'bancos', b: [['p', 'La contadora anota cálculos, ajustes, preguntas o sugerencias (botón 📝 desde cualquier pantalla). Cada una lleva número (A-001…) y estado.'],
         ['ul', ['Abiertas (pendientes): Nueva, En revisión y Cambio en la app. El número rojo del menú cuenta las nuevas.', 'Para contestar: toca la anotación, escribe la respuesta y elige «✔ Responder y cerrar» (queda Hecha) o «Guardar» para dejarla En revisión mientras se corrige.', 'Se cierra al quedar Hecha o No procede; las cerradas se ven con el filtro «Hechas y no procede».', 'Toca un recuadro (Nuevas, En revisión, Cambio en la app, Hechas o No procede) para ver solo esas; tócalo otra vez para regresar a las pendientes.', 'Cambio en la app: lo que hay que pedir a Claude; «📋 Copiar para pedir cambios» arma el texto.']]] },
       { h: 'Comisiones', p: 'dueno', b: [['p', 'Comisiones por vendedor o comisionista según lo vendido o lo cobrado.']] },
@@ -14454,6 +14455,85 @@ const App = (() => {
     pintarContable();
   }
   function tabContable(t) { S.tabCont = t; pintarContable(); }
+  /* ---- 🛰️ Metadata del SAT: se lee aquí (TXT del SAT dentro o fuera del ZIP, o Excel/CSV de la consulta) y se cuadra contra la app (Bancos.gs) ---- */
+  const satNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const SAT_COLS = { uuid: ['uuid', 'foliofiscal'], rfcE: ['rfcemisor'], nomE: ['nombreemisor', 'nombreorazonsocialdelemisor', 'razonsocialemisor', 'emisor'], rfcR: ['rfcreceptor'], nomR: ['nombrereceptor', 'nombreorazonsocialdelreceptor', 'razonsocialreceptor', 'receptor'],
+    fEm: ['fechaemision', 'fechadeemision'], fCert: ['fechacertificacionsat', 'fechadecertificacion', 'fechacertificacion'], monto: ['monto', 'total'], efecto: ['efectocomprobante', 'efectodelcomprobante', 'tipodecomprobante', 'efecto'],
+    estatus: ['estatus', 'estadodelcomprobante', 'estado'], fCanc: ['fechacancelacion', 'fechadecancelacion', 'fechadeprocesodecancelacion'] };
+  function satFecha(v) { if (v instanceof Date) return v.toISOString().slice(0, 10); const s = String(v || '').trim(); let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; }
+  function satFilas(tabla) {
+    let hi = tabla.findIndex(r => r.some(c => /^(uuid|folio ?fiscal)$/i.test(String(c || '').trim()))); if (hi < 0) throw new Error('No encontré la columna UUID / Folio fiscal: ¿es el archivo de metadata del SAT?');
+    const hd = tabla[hi].map(satNorm), col = {}; Object.keys(SAT_COLS).forEach(k => { col[k] = hd.findIndex(h => SAT_COLS[k].indexOf(h) >= 0); });
+    if (col.nomE < 0) col.nomE = hd.findIndex(h => /emisor/.test(h) && !/rfc/.test(h)); if (col.nomR < 0) col.nomR = hd.findIndex(h => /receptor/.test(h) && !/rfc/.test(h));
+    const ef = v => { const s = satNorm(v); return /^(i|ingreso)/.test(s) ? 'I' : /^(e|egreso)/.test(s) ? 'E' : /^(p|pago)/.test(s) ? 'P' : /^(n|nomina)/.test(s) ? 'N' : /^(t|traslado)/.test(s) ? 'T' : s.toUpperCase().charAt(0); };
+    const g = (r, k) => col[k] >= 0 ? r[col[k]] : '';
+    return tabla.slice(hi + 1).filter(r => /^[0-9a-f-]{36}$/i.test(String(g(r, 'uuid') || '').trim())).map(r => [String(g(r, 'uuid')).trim().toUpperCase(), String(g(r, 'rfcE') || '').trim(), String(g(r, 'nomE') || '').trim(),
+      String(g(r, 'rfcR') || '').trim(), String(g(r, 'nomR') || '').trim(), satFecha(g(r, 'fEm')), satFecha(g(r, 'fCert')), Number(String(g(r, 'monto')).replace(/[$,\s]/g, '')) || 0, ef(g(r, 'efecto')),
+      /cancel|^0$/i.test(String(g(r, 'estatus')).trim()) ? 'Cancelado' : 'Vigente', satFecha(g(r, 'fCanc'))]);
+  }
+  async function satLeerArchivo(f) {
+    if (/\.zip$/i.test(f.name)) { const Z = await libLocal('jszip'), z = await Z.loadAsync(await leerBuf(f)); let out = [];
+      for (const n of Object.keys(z.files)) { if (z.files[n].dir) continue; if (/\.(txt|csv)$/i.test(n)) out = out.concat(satDeTexto(await z.files[n].async('string'))); else if (/\.xlsx?$/i.test(n)) out = out.concat(await satDeExcel(await z.files[n].async('arraybuffer'))); }
+      return out; }
+    if (/\.xlsx?$/i.test(f.name)) return satDeExcel(await leerBuf(f));
+    return satDeTexto(await f.text());
+  }
+  function satDeTexto(t) { const ls = String(t).replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim()); const sep = (ls[0] || '').indexOf('~') >= 0 ? '~' : (ls[0] || '').indexOf('|') >= 0 ? '|' : (ls[0] || '').indexOf('\t') >= 0 ? '\t' : ',';
+    return satFilas(ls.map(l => l.split(sep).map(c => c.replace(/^"|"$/g, '')))); }
+  async function satDeExcel(buf) { const X = await libLocal('xlsx'), wb = X.read(buf, { type: 'array', cellDates: true }); let out = []; wb.SheetNames.forEach(n => { try { out = out.concat(satFilas(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }))); } catch (e) {} }); if (!out.length) throw new Error('El Excel no tiene la columna Folio fiscal / UUID'); return out; }
+  async function satSubir() {
+    const fs = Array.from(($('#satArch') || {}).files || []); if (!fs.length) return toast('Elige el archivo de metadata del SAT', true);
+    let filas = []; try { for (const f of fs) filas = filas.concat(await satLeerArchivo(f)); } catch (e) { return toast(e.message || 'No se pudo leer el archivo', true); }
+    const u = {}; filas = filas.filter(f => !u[f[0]] && (u[f[0]] = 1)); if (!filas.length) return toast('El archivo no trae facturas', true);
+    const cnt = {}; filas.forEach(f => { cnt[f[1]] = (cnt[f[1]] || 0) + 1; cnt[f[3]] = (cnt[f[3]] || 0) + 1; }); const rfc = Object.keys(cnt).filter(Boolean).sort((a, b) => cnt[b] - cnt[a])[0];
+    const tot = { nuevos: 0, actualizados: 0, cancelados: 0, iguales: 0, gastosCancelados: 0 }, el = $('#satProg');
+    for (let i = 0; i < filas.length; i += 400) { if (el) el.innerHTML = `<p class="muted">Cargando ${Math.min(i + 400, filas.length)} de ${filas.length} facturas de la metadata…</p>`;
+      try { const r = await pedir('satMetadata', { rfc: rfc, filas: filas.slice(i, i + 400) }, true); Object.keys(tot).forEach(k => tot[k] += r[k] || 0); } catch (e) { if (el) el.innerHTML = `<p class="error">${esc(e.message || 'Error')}</p>`; return; } }
+    toast(`✔ Metadata: ${tot.nuevos} nuevas · ${tot.actualizados} actualizadas · ${tot.cancelados} canceladas${tot.gastosCancelados ? ' · ' + tot.gastosCancelados + ' gastos marcados cancelados' : ''}`);
+    S.satCuadre = null; pintarContable();
+  }
+  async function satCargarCuadre() {
+    const k = S.fcont.desde + S.fcont.hasta;
+    try { S.satCuadre = { k, d: await pedir('cuadreSat', S.fcont, true) }; } catch (e) { S.satCuadre = { k, err: e.red ? 'Requiere conexión.' : (e.message || 'No se pudo cargar') }; }
+    if (S.tabCont === 'sat') pintarContable();
+  }
+  function satContableHtml(card, etq) {
+    const k = S.fcont.desde + S.fcont.hasta, subir = `<div class="tarjeta no-imprimir"><h4 style="margin:0 0 6px">🛰️ Cargar metadata del SAT</h4>
+      <p class="muted peq" style="margin-top:0">El archivo de metadata del SAT es la lista oficial de tus facturas emitidas y recibidas con su estado (vigente o cancelada). Sube el <b>TXT</b> o el <b>ZIP</b> que te da el SAT, o el <b>Excel</b> de la consulta. Puedes subir el año completo; si una factura ya estaba, solo se actualiza su estado.</p>
+      <div class="fila"><label>Archivo(s)<input type="file" id="satArch" multiple accept=".txt,.zip,.csv,.xlsx,.xls,text/plain,application/zip"></label><button class="btn primario fijo" onclick="App.satSubir()">Cargar</button></div><div id="satProg"></div></div>`;
+    if (!S.satCuadre || S.satCuadre.k !== k) { satCargarCuadre(); return subir + card('🛰️ Cuadre contra el SAT', '<div class="vacio">Comparando la metadata del SAT con la app…</div>'); }
+    if (S.satCuadre.err) return subir + card('🛰️ Cuadre contra el SAT', `<div class="vacio">${esc(S.satCuadre.err)}</div>`);
+    const d = S.satCuadre.d;
+    if (!d.total) return subir + card('🛰️ Cuadre contra el SAT', '<div class="vacio">Todavía no hay metadata cargada. Sube el archivo del SAT arriba.</div>');
+    const kpi = (ti, v, sub, cls) => `<div class="kpi"><small>${ti}</small><b class="${cls || ''}">${v}</b><span>${sub || ''}</span></div>`;
+    const fR = d.faltan.filter(x => x.dir === 'Recibida'), fE = d.faltan.filter(x => x.dir === 'Emitida');
+    const cols = [{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Emisor / receptor', h: x => esc(x.quien || '—') + `<br><small class="muted">${esc(x.rfc)}</small>` }, { t: 'Tipo', h: x => etq(x.efecto) },
+      { t: 'UUID', cls: 'ocultar-movil', h: x => `<small>${esc(x.uuid)}</small>` }, { t: 'Monto', num: 1, h: x => `<b>${$$(x.monto)}</b>` }];
+    const mesesTxt = d.meses.map(m => `${esc(m.mes)} <small class="muted">(${nf(m.emitidas)} emit. · ${nf(m.recibidas)} recib.)</small>`).join(' · ');
+    return subir + `<div class="kpis">${kpi('Metadata en el periodo', nf(d.enPeriodo), nf(d.total) + ' en total · RFC ' + esc(d.rfc || '—'))}${kpi('Recibidas que faltan en la app', nf(fR.length), fR.length ? 'bájalas del SAT y súbelas' : 'todas registradas', fR.length ? 'error' : 'ok-txt')}
+        ${kpi('Emitidas que faltan en la app', nf(fE.length), fE.length ? 'súbelas en Facturación' : 'todas registradas', fE.length ? 'error' : 'ok-txt')}${kpi('Canceladas en el SAT', nf(d.canceladas.length), 'vigentes en la app', d.canceladas.length ? 'error' : 'ok-txt')}</div>
+      <p class="muted peq">Meses con metadata: ${mesesTxt || '—'} · última carga ${esc(d.ultimaCarga || '—')}</p>` +
+      card('📊 Resumen SAT del periodo (vigentes)', tabla([{ t: 'Dirección', h: x => esc(x.dir) }, { t: 'Tipo', h: x => esc(x.efecto) }, { t: 'Facturas', num: 1, h: x => nf(x.n) }, { t: 'Monto (total con IVA)', num: 1, h: x => `<b>${$$(x.monto)}</b>` },
+        { t: 'En la app', num: 1, h: x => nf(x.enApp) }, { t: 'Faltan', num: 1, h: x => x.faltan ? `<b class="error">${nf(x.faltan)}</b>` : '✔' }, { t: 'Canceladas', num: 1, h: x => x.canc ? nf(x.canc) : '—' }], d.resumen)) +
+      (d.canceladas.length ? card('❌ Canceladas en el SAT que la app tiene vigentes · ' + d.canceladas.length, `<p class="muted peq">Revísalas: si es una factura que emitiste, cancélala también en la app (Facturación). Si es de compra, revisa la orden y el pago ligados. Las de gastos se marcan solas como canceladas al cargar la metadata.</p>` +
+        tabla(cols.concat([{ t: 'En la app', h: x => esc(x.donde) + `<br><small class="muted">${esc(x.ref)}</small>` }, { t: '', h: x => `<button class="btn chico" onclick="App.expedienteFiscal('${esc(x.uuid)}')">🔗</button>` }]), d.canceladas)) : '') +
+      card('📥 Recibidas vigentes que no están en la app · ' + fR.length, `<p class="muted peq">Están en el SAT pero no llegaron por correo ni se subieron. Bájalas del portal del SAT (por mes) y súbelas en Gastos › 🛰️ «Bajar del SAT y subir»: cada una se va a Compras o Gastos.</p>` + tabla(cols, fR, { vacio: '✔ Todas las facturas recibidas están en la app' })) +
+      card('📤 Emitidas vigentes que no están en la app · ' + fE.length, `<p class="muted peq">Facturas que timbraste (en Facturama u otro sistema) y no están en Facturación. Súbelas con 📥 «Subir comprobantes».</p>` + tabla(cols, fE, { vacio: '✔ Todas las facturas emitidas están en la app' })) +
+      (d.noEnSat.length ? card('⚠️ En la app pero no en la metadata · ' + d.noEnSat.length, `<p class="muted peq">Facturas emitidas vigentes en la app que no aparecen en la metadata cargada de esos meses: puede faltar parte de la metadata o la factura no se timbró.</p>` +
+        tabla([{ t: 'Fecha', h: x => esc(x.fecha) }, { t: 'Factura', h: x => `<b>${esc(x.ref)}</b><br><small class="muted">${esc(x.quien)}</small>` }, { t: 'UUID', cls: 'ocultar-movil', h: x => `<small>${esc(x.uuid)}</small>` }, { t: 'Total', num: 1, h: x => $$(x.total) },
+          { t: '', h: x => `<button class="btn chico" onclick="App.verFactura('${esc(x.id)}')">Ver</button>` }], d.noEnSat)) : '') +
+      `<p class="no-imprimir"><button class="btn" onclick="App.satExcel()">⬇️ Descargar el cuadre en Excel</button></p>`;
+  }
+  async function satExcel() {
+    const d = S.satCuadre && S.satCuadre.d; if (!d) return;
+    const cols = [{ t: 'Fecha', w: 11 }, { t: 'Dirección', w: 10 }, { t: 'Emisor / receptor', w: 34 }, { t: 'RFC', w: 15 }, { t: 'Tipo', w: 14 }, { t: 'UUID', w: 38 }, { t: 'Monto', w: 13, fmt: 'mon' }, { t: 'En la app', w: 26 }];
+    const fil = l => l.map(x => ({ v: [x.fecha, x.dir, x.quien, x.rfc, x.efecto, x.uuid, x.monto, x.donde ? x.donde + ' ' + (x.ref || '') : ''] })), sub = ['Periodo ' + d.periodo.desde + ' al ' + d.periodo.hasta + ' · RFC ' + (d.rfc || '')];
+    const hojas = [{ nombre: 'Faltan recibidas', titulo: 'Recibidas vigentes en el SAT que no están en la app', sub, cols, filas: fil(d.faltan.filter(x => x.dir === 'Recibida')) },
+      { nombre: 'Faltan emitidas', titulo: 'Emitidas vigentes en el SAT que no están en la app', sub, cols, filas: fil(d.faltan.filter(x => x.dir === 'Emitida')) },
+      { nombre: 'Canceladas SAT', titulo: 'Canceladas en el SAT, vigentes en la app', sub, cols, filas: fil(d.canceladas) }];
+    try { toast('Armando el Excel…'); const nom = 'Cuadre SAT ' + d.periodo.desde.replace(/\//g, '-') + ' al ' + d.periodo.hasta.replace(/\//g, '-'); entregarArchivo(await excelLocal(nom, hojas), nom + '.xlsx', 'Cuadre contra el SAT'); } catch (e) { toast('No se pudo armar el Excel: ' + (e.message || e), true); }
+  }
   /* ---- 🧾 Notas de crédito del periodo (recibidas y emitidas), para la contadora (Bancos.gs › api_notasCredito) ---- */
   async function ncCargar() {
     const k = S.fcont.desde + S.fcont.hasta;
@@ -14493,7 +14573,7 @@ const App = (() => {
   function pintarContable() {
     const q = S.cont, el = $('#ctRes'); if (!q || !el) return;
     const R = q.resumen, t = S.tabCont || 'resumen';
-    const tabs = [['resumen', '📋 Resumen'], ['ingresos', '🧾 Ingresos (SAT) · ' + R.ingresos.n], ['compras', '📦 Compras y pagos · ' + R.compras.n], ['gastos', '💸 Gastos · ' + R.gastos.n], ['bancos', '🏦 Bancos · ' + R.bancos.estados], ['nc', '🧾 Notas de crédito' + (S.ncCont && S.ncCont.k === S.fcont.desde + S.fcont.hasta ? ' · ' + (S.ncCont.d.recibidas.length + S.ncCont.d.emitidas.length) : '')], ['anot', '📝 Anotaciones · ' + R.anotaciones]];
+    const tabs = [['resumen', '📋 Resumen'], ['ingresos', '🧾 Ingresos (SAT) · ' + R.ingresos.n], ['compras', '📦 Compras y pagos · ' + R.compras.n], ['gastos', '💸 Gastos · ' + R.gastos.n], ['bancos', '🏦 Bancos · ' + R.bancos.estados], ['sat', '🛰️ SAT (metadata)'], ['nc', '🧾 Notas de crédito' + (S.ncCont && S.ncCont.k === S.fcont.desde + S.fcont.hasta ? ' · ' + (S.ncCont.d.recibidas.length + S.ncCont.d.emitidas.length) : '')], ['anot', '📝 Anotaciones · ' + R.anotaciones]];
     if (R.complementos) tabs.splice(2, 0, ['rep', '💳 Complementos · ' + R.complementos.n]);
     const k = (ti, v, sub, cls, dk) => `<div class="kpi${dk ? ' clic' : ''}"${dk ? ` onclick="App.detKpi('c','${dk}')" title="Ver el detalle y cómo se calcula"` : ''}><small>${ti}</small><b class="${cls || ''}">${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
     const card = (ti, h) => `<div class="tarjeta"><h4 style="margin:0 0 8px">${ti}</h4>${h}</div>`;
@@ -14587,6 +14667,8 @@ const App = (() => {
         pend.slice(0, 400), { vacio: '✔ Todo conciliado' }));
     } else if (t === 'nc') {
       h += ncContableHtml(card, etq, sm);
+    } else if (t === 'sat') {
+      h += satContableHtml(card, etq);
     } else {
       const due = puede('dueno');
       h += card('📝 Anotaciones del periodo', `<p class="muted peq">Cálculos, ajustes y preguntas sobre este periodo. ${due ? 'Respóndelas para que la contadora vea qué se hizo.' : 'El dueño las revisa y te responde aquí.'}</p>
@@ -20063,7 +20145,7 @@ const App = (() => {
     S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : v.tipo === 'escenarios' ? 'escenarios' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
   async function valBorrar(id) { if (!confirm('¿Borrar esta valuación guardada?')) return; try { await pedir('valuaciones', { borrar: id }); valLista(); } catch (e) {} }
   return {
-    ncExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
+    ncExcel, satSubir, satExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
     formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
