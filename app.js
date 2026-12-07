@@ -1129,6 +1129,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 460, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño: las especies ahora usan los mismos íconos que la página web (la misma cara para todos los bovinos, también carne y leche).' }] },
     { v: 459, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño: las fórmulas o composiciones ("Vitamina A ....... 12,000,000 UI / Lisina ...... 440 mg") ahora se acomodan solas en una tabla de dos columnas con su título; nuevo ícono de abejas; con 5 o más especies los íconos se reparten en dos filas parejas.' }] },
     { v: 458, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño de cada producto: en la Ficha rápida y en cada producto del catálogo, botón «🖼️ Ficha con diseño». Se arma sola con la foto del producto (si no tiene, ese espacio queda en blanco), el logo del laboratorio (el de Proveedores), categoría, presentación, registro, íconos de las especies y sus textos. Se envía por WhatsApp como imagen o se descarga en imagen o PDF. En la Ficha rápida, «📦 Todas las fichas con diseño» las baja todas en un ZIP.' }] },
     { v: 457, f: '05/12/2026', t: [{ x: '💳 Complementos de pago de proveedores de gastos (Tresguerras y otras paqueterías, fletes y servicios): antes se omitían porque no están en el catálogo de proveedores de mercancía. Ahora se registran y se ligan a sus facturas de Gastos; los ves en el 🔗 expediente de cada factura y cuentan en el cuadre del SAT. Vuelve a subir los que salieron omitidos.' }] },
@@ -14261,7 +14262,7 @@ const App = (() => {
     const sec = {}; (f.secciones || []).forEach(s => sec[s[0]] = s[1]);
     const [fuentes, logo, fondo, logoLab, foto] = await Promise.all([fdFuentesCss(), fdDataUri('logo-hd.webp'), fdDataUri('esp/fondo.jpg'), fdLogoLab(f.lab),
       f.foto ? pedir('fotoProducto', { id: f.fotoId || id }, true).then(r => r.uri ? (/^data:/.test(r.uri) ? r.uri : fdDataUri(r.uri)) : '').catch(() => '') : Promise.resolve('')]);
-    const esp = fdEspecies(sec['Especies']), sil = {}; for (const k of esp) sil[k] = await fdDataUri('esp/sil/' + k + '.png');
+    const esp = fdEspecies(sec['Especies']), sil = {}; for (const k of esp) sil[k] = await fdDataUri('esp/sil/' + k + '.png?v=3');   // íconos de la página web
     const cont = document.createElement('div'); cont.style.cssText = 'position:fixed;left:-20000px;top:0;width:1200px;z-index:-1;pointer-events:none';
     cont.innerHTML = `<style>${FD_CSS.replace('url(FONDO)', 'url(' + fondo + ')')}</style>` + FD_HTML.replace('src="LOGO"', 'src="' + logo + '"');
     document.body.appendChild(cont);
