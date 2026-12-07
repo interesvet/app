@@ -1130,7 +1130,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
-    { v: 462, f: '06/12/2026', t: [{ x: '🎨 Publicaciones con 4 diseños base: al revisar un borrador eliges el estilo (Diagonal audaz, Editorial con paisaje, Oferta explosiva o Premium oscuro) y cambias titular, subtítulo, sello, botón y datos destacados. «🔄 Ver cambios» muestra cómo queda y «💾 Guardar cambios» lo deja así. Nada se publica sin tu aprobación.' }] },
+    { v: 462, f: '06/12/2026', t: [{ x: '🎨 Publicaciones con 5 diseños base: al revisar un borrador eliges el estilo (Diagonal audaz, Editorial con paisaje, Oferta explosiva, Premium oscuro o Pergamino / cuaderno, minimalista) y cambias titular, subtítulo, sello, botón y datos destacados. 🖼️ También puedes subir tu propia foto como fondo y reutilizarla después desde «Mis fondos». «🔄 Ver cambios» muestra cómo queda y «💾 Guardar cambios» lo deja así. Nada se publica sin tu aprobación.' }] },
     { v: 461, f: '06/12/2026', t: [{ x: '📣 Publicaciones (solo el dueño, menú Clientes): la app te propone borradores para Facebook con su imagen y su texto: productos (primero los de promoción y los de más existencia), avisos de temporada y consejos GRAMSEE. Tú revisas, corriges, apruebas con fecha o descartas; nada se publica sin tu aprobación. Por ahora: ⬇️ descarga la imagen, 📋 copia el texto, publícalo en Facebook y toca «✅ Ya la publiqué». Después conectaremos tu página para que salgan solas.' }] },
     { v: 460, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño: las especies ahora usan los mismos íconos que la página web (la misma cara para todos los bovinos, también carne y leche).' }] },
     { v: 459, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño: las fórmulas o composiciones ("Vitamina A ....... 12,000,000 UI / Lisina ...... 440 mg") ahora se acomodan solas en una tabla de dos columnas con su título; nuevo ícono de abejas; con 5 o más especies los íconos se reparten en dos filas parejas.' }] },
@@ -7640,7 +7640,7 @@ const App = (() => {
         ['p', '👁️ Ver cómo va el periodo actual muestra el corte en curso antes de la fecha.'], ['p', 'Cada venta cuenta en la fecha de su nota: si una nota se edita después (por ejemplo, se le agregan piezas), lo agregado se queda en el periodo de la nota y no pasa al siguiente corte.'], ['p', '📅 Cambiar fechas (dueño o administrador, antes de que haya pagos): mueve el «Desde» o el «Hasta» del corte, por ejemplo para empezar el día siguiente a una nota que ya se pagó aparte. Pide un motivo, no deja cruzar fechas con otro corte de la sucursal, recalcula respetando los precios ajustados, y el siguiente corte automático empieza el día siguiente al «Hasta».', esJefeM], ['p', '✏️ Ajustar precios (solo el dueño, antes de que haya pagos): cambia el costo de los productos que acordaste con el gerente y escribe el motivo. Es solo para ese corte (el catálogo no cambia); los renglones quedan con ✏️ y la lista de referencia, se respetan si alguien recalcula, y el historial guarda el antes y el después.', 'dueno'], ['p', 'El precio de cada producto sale del catálogo (la lista de la sucursal). Si cambiaste la Matriz de precios, primero aplica los cambios en Productos › 🔄 Actualizar desde Matriz y luego ⟳ Recalcular.'], ['p', '➕ Armar un corte a mano sirve para otro periodo; ⚙️ Configurar activa el armado automático y excluye sucursales que no pagan corte.', esJefeM]] },
       { h: 'Productos', p: 'inventario', b: [['p', 'Catálogo con claves, presentaciones, unidades de venta, precios por lista y control de lote y caducidad.'], ['p', '🛡️ Margen mínimo: ningún precio de lista puede quedar debajo del costo + el margen mínimo (8 % por omisión; el dueño lo cambia en Productos › Actualizar desde Matriz › Cambiar). Si al aplicar la Matriz o editar un producto algún precio queda abajo, no se guarda: aplica sin esos productos o (solo el dueño) autorízalo con un motivo, que queda en la bitácora.'], ['p', 'Altas, bajas y cambios de productos; desde la Matriz de precios se dan de alta productos nuevos en bloque.', 'productos_editar']] },
       { h: '📣 Publicaciones para Facebook', p: 'dueno', b: [['p', 'Menú › Clientes › 📣 Publicaciones. Es un banco de borradores: la app los arma y tú decides cuáles salen y cuándo.'],
-        ['ul', ['✨ Proponer borradores nuevos: hasta 6 productos con foto (primero los que están en promoción y los de más existencia), los avisos de temporada del mes y un consejo GRAMSEE. No repite lo que ya está en la bandeja ni lo publicado en los últimos 60 días.', 'Toca un borrador para ver su imagen (formato vertical para Facebook e Instagram) y corregir el texto.', '🎨 Diseño: hay 4 estilos base (1 Diagonal audaz, 2 Editorial con paisaje, 3 Oferta explosiva, 4 Premium oscuro). Elige uno y cambia el titular, el subtítulo, el sello (¡OFERTA!, NUEVO…; vacío = sin sello), el texto del botón y los datos destacados del estilo 3 (uno por renglón: dato|texto). Toca «🔄 Ver cambios» para ver cómo queda y «💾 Guardar cambios» (o aprueba) para que se quede así. «↺ Diseño original» regresa a lo que propuso la app.', 'La app sugiere el estilo 3 para promociones, el 1 para productos, el 2 para temporada y el 4 para consejos; tú lo cambias cuando quieras. El titular se achica solo si es largo.', '🗓️ Aprobar y programar: elige fecha y hora. 🗑️ Descartar lo quita de la bandeja (se puede regresar).', 'Mientras no esté conectada tu página: ⬇️ Imagen + 📋 Copiar texto, publícalo en Facebook y toca «✅ Ya la publiqué».', 'Nada se publica sin tu aprobación.']]] },
+        ['ul', ['✨ Proponer borradores nuevos: hasta 6 productos con foto (primero los que están en promoción y los de más existencia), los avisos de temporada del mes y un consejo GRAMSEE. No repite lo que ya está en la bandeja ni lo publicado en los últimos 60 días.', 'Toca un borrador para ver su imagen (formato vertical para Facebook e Instagram) y corregir el texto.', '🎨 Diseño: hay 5 estilos base (1 Diagonal audaz, 2 Editorial con paisaje, 3 Oferta explosiva, 4 Premium oscuro, 5 Pergamino / cuaderno; en el 5 eliges 📜 Pergamino o 📓 Cuaderno abierto). Elige uno y cambia el titular, el subtítulo, el sello (¡OFERTA!, NUEVO…; vacío = sin sello), el texto del botón y los datos destacados del estilo 3 (uno por renglón: dato|texto). Toca «🔄 Ver cambios» para ver cómo queda y «💾 Guardar cambios» (o aprueba) para que se quede así. «↺ Diseño original» regresa a lo que propuso la app.', '🖼️ Fondo propio: «📤 Subir imagen» pone tu foto como fondo del estilo elegido (se guarda en Drive, carpeta Publicaciones_Fondos). «🗂️ Mis fondos» muestra las que ya subiste para usarlas otra vez (× la quita). «✖ Quitar» regresa al fondo del estilo. Con «Oscurecer el fondo» ajustas qué tanto se tiñe la foto para que el texto se lea.', 'La app sugiere el estilo 3 para promociones, el 1 para productos, el 2 para temporada y el 4 para consejos; tú lo cambias cuando quieras. El titular se achica solo si es largo.', '🗓️ Aprobar y programar: elige fecha y hora. 🗑️ Descartar lo quita de la bandeja (se puede regresar).', 'Mientras no esté conectada tu página: ⬇️ Imagen + 📋 Copiar texto, publícalo en Facebook y toca «✅ Ya la publiqué».', 'Nada se publica sin tu aprobación.']]] },
       { h: '🖼️ Ficha con diseño (para clientes)', p: ['inventario', 'listas_precios'], b: [['p', 'En 🔎 Ficha rápida o en el producto (📄 Ficha para compartir) toca «🖼️ Ficha con diseño». La app arma la hoja con tu logo, la foto del producto tal como está guardada (sin foto: queda en blanco), el logo del laboratorio que tengas en Proveedores (si no hay, su nombre), categoría, presentación, No. de registro, especies con su ícono y las secciones Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias (las vacías no salen).'],
         ['ul', ['📤 WhatsApp: en el celular la comparte como imagen; en la computadora la copia para pegarla en el chat.', '⬇️ Imagen (PNG) o 📄 PDF para imprimir o mandar por correo.', 'Las especies salen de lo que dice el campo Especies del producto (Bovinos, Bovinos de carne / leche, Ovinos, Caprinos, Equinos, Porcinos, Caninos, Felinos, Aves, Abejas; «Todas las especies» muestra las principales). Si un ícono no aparece, revisa cómo está escrito.', 'Para corregir un dato de la ficha, edita el producto: la ficha siempre sale con lo más reciente.', '📦 Todas las fichas con diseño (ZIP): en la Ficha rápida, una por producto (las presentaciones juntas). Deja la pantalla abierta mientras termina.']]] },
       { h: '📄 Portafolio de productos en PDF', p: 'listas_precios', b: [['p', 'Productos › 📄 Portafolio: elige laboratorios, categorías o productos y genera el PDF (hoja carta).'],
@@ -14418,7 +14418,9 @@ const App = (() => {
     finally { const b = $('#pubSug'); if (b) { b.disabled = false; b.textContent = '✨ Proponer borradores nuevos'; } }
   }
   /** Diseño base de cada publicación (los 4 estilos se pueden cambiar y editar al revisar). */
-  const PUB_ESTILOS = [[1, '1 · Diagonal audaz'], [2, '2 · Editorial con paisaje'], [3, '3 · Oferta explosiva'], [4, '4 · Premium oscuro']];
+  const PUB_ESTILOS = [[1, '1 · Diagonal audaz'], [2, '2 · Editorial con paisaje'], [3, '3 · Oferta explosiva'], [4, '4 · Premium oscuro'], [5, '5 · Pergamino / cuaderno']];
+  const PUB_FUENTES = [['PbCav', 600, 'normal', 'caveat-600'], ['PbCor', 600, 'normal', 'corm-600'], ['PbCor', 500, 'italic', 'corm-500i']];
+  const PUB_OSC = { 1: 55, 2: 0, 3: 45, 4: 65, 5: 0 };
   function pubCorta(t, max) { t = String(t || '').trim(); return t.length <= max ? t : t.slice(0, max).replace(/\s+\S*$/, '') + '…'; }
   function pubDisenoDef(x, f) {
     const sec = {}; ((f && f.secciones) || []).forEach(s => sec[s[0]] = s[1]);
@@ -14442,6 +14444,12 @@ const App = (() => {
       [foto, logoLab] = await Promise.all([f.foto ? pedir('fotoProducto', { id: f.fotoId || x.prod }, true).then(r => r.uri ? (/^data:/.test(r.uri) ? r.uri : fdDataUri(r.uri)) : '').catch(() => '') : Promise.resolve(''), fdLogoLab(f.lab)]);
     } else { const t = PUB_TEMAS.find(y => y.k === x.tema); esp = t && t.e ? [t.e] : []; }
     d = Object.assign(pubDisenoDef(x, f), d || {}); const E = Number(d.e) || 1;
+    let fuentes2 = '', fp = '', papel = '';
+    if (E === 5) { if (!S.pubFuentes) { const c = []; for (const [fam, w, st, n] of PUB_FUENTES) c.push(`@font-face{font-family:${fam};font-weight:${w};font-style:${st};src:url(${await fdDataUri('esp/fuentes/' + n + '.woff2')}) format('woff2')}`); S.pubFuentes = c.join(''); }
+      fuentes2 = S.pubFuentes; papel = await fdDataUri('esp/' + (d.papel === 'cuaderno' ? 'cuaderno' : 'pergamino') + '.jpg'); }
+    if (d.fondo) { S.pubFondos = S.pubFondos || {}; try { fp = S.pubFondos[d.fondo] || (S.pubFondos[d.fondo] = (await pedir('publicaciones', { verFondo: d.fondo }, true)).uri || ''); } catch (e) { fp = ''; } }
+    const osc = Math.max(0, Math.min(90, d.osc === undefined || d.osc === '' ? PUB_OSC[E] : Number(d.osc))) / 100;
+    const capa = (rgb, alto) => fp ? `<div class="abs" style="left:0;top:0;width:1080px;height:${alto || 1350}px;background:linear-gradient(rgba(${rgb},${osc}),rgba(${rgb},${osc})),url(${fp}) center/cover no-repeat"></div>` : '';
     const sil = {}; for (const k of esp.slice(0, 4)) sil[k] = await fdDataUri('esp/sil/' + k + '.png?v=3');
     const m = pubMatriz(), tel0 = String(m.tel || '').replace(/\D/g, '').slice(-10), tel = tel0 ? tel0.slice(0, 3) + ' ' + tel0.slice(3, 6) + ' ' + tel0.slice(6) : '';
     const nom = esc(f ? String(f.base || f.nombre || '') : ''), lab = f ? (logoLab ? `<img src="${logoLab}">` : `<b>${esc(f.lab || '')}</b>`) : '';
@@ -14459,7 +14467,7 @@ const App = (() => {
         #pbF .nm{left:60px;top:1010px;max-width:620px;font-size:70px;color:#0e2f5e;line-height:1}#pbF .lb{left:64px;top:1100px;height:50px}#pbF .lb img{height:50px}#pbF .lb b{font-size:30px;color:#0e2f5e}
         #pbF .es{right:60px;top:1035px;display:flex;gap:26px;font-size:20px;color:#0e2f5e}#pbF .ct{left:0;right:0;bottom:0;height:130px;background:#0e2f5e;display:flex;align-items:center;justify-content:space-between;padding:0 60px;color:#fff;font-size:28px}
         #pbF .ct .b{background:#7cc242;color:#0e2f5e;font-weight:800;font-size:32px;padding:18px 36px;border-radius:50px}#pbF .ct span{color:#9be15a;font-weight:700}#pbF .ic{left:360px;top:600px;width:340px;height:340px;border-radius:50%;background:#0e2f5e;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 18px rgba(124,194,66,.5)}`;
-      html = `<div class="abs d1"></div><div class="abs d2"></div><div class="abs lg"><img src="${logo}"></div><div class="abs kk">SALUD ANIMAL</div><div class="abs t M" data-fit="t">${T}</div><div class="abs s" data-sub>${SUB}</div>
+      html = capa('14,47,94') + `<div class="abs d1"></div><div class="abs d2"></div><div class="abs lg"><img src="${logo}"></div><div class="abs kk">SALUD ANIMAL</div><div class="abs t M" data-fit="t">${T}</div><div class="abs s" data-sub>${SUB}</div>
         ${x.prod ? `<div class="abs ft">${prodImg(760, -6)}</div>` : `<div class="abs ic">${icono('#fff', 190)}</div>`}${ETI ? `<div class="abs bu M">${ETI}</div>` : ''}
         ${x.prod ? `<div class="abs nm M" data-fit="nm">${nom}</div><div class="abs lb">${lab}</div><div class="abs es">${espH(false, 70)}</div>` : ''}<div class="abs ct"><div class="b">${BOT}</div><div>📲 WhatsApp <span>${tel}</span></div></div>`;
     } else if (E === 2) {
@@ -14468,6 +14476,7 @@ const App = (() => {
         #pbF .cd{left:60px;right:60px;top:770px;text-align:center}#pbF .ov{color:#3f9b2f;font-weight:700;letter-spacing:6px;font-size:24px;text-transform:uppercase}#pbF .t{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:70px;line-height:1.05;color:#0e2f5e;margin-top:10px}
         #pbF .ln{width:120px;height:6px;background:#d6252b;margin:24px auto}#pbF .s{font-size:30px;color:#3b4652;line-height:1.35}#pbF .pi{left:60px;right:60px;bottom:46px;display:flex;justify-content:space-between;align-items:center;border-top:2px solid #d9d2c3;padding-top:22px;font-size:28px;color:#0e2f5e;font-weight:600}
         #pbF .pi span{color:#3f9b2f}#pbF .pi img{height:46px}#pbF .pi .bt{background:#0e2f5e;color:#fff;border-radius:40px;padding:10px 26px;font-size:26px}#pbF .ic{width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}`;
+      if (fp) css += `#pbF .bg{background:linear-gradient(rgba(0,0,0,${osc}),rgba(0,0,0,${osc})),url(${fp}) center/cover no-repeat}`;
       html = `<div class="abs bg"></div><div class="abs lg"><img src="${logo}"></div><div class="abs pr">${x.prod ? prodImg(820) : `<div class="ic">${icono('#3f9b2f', 170)}</div>`}</div>
         <div class="abs cd"><div class="ov">${x.prod ? nom + (f && f.lab ? ' · ' + esc(f.lab) : '') : ETI}</div><div class="t" data-fit="t">${T}</div><div class="ln"></div><div class="s" data-sub>${SUB}</div></div>
         <div class="abs pi"><div>📲 ${BOT} · <span>${tel}</span></div>${x.prod && logoLab ? `<img src="${logoLab}">` : ''}</div>`;
@@ -14478,31 +14487,50 @@ const App = (() => {
         #pbF .pr{left:0;right:0;top:470px;height:400px;display:flex;justify-content:center;align-items:center}#pbF .bd{left:50px;right:50px;top:880px;display:flex;justify-content:center;gap:24px}#pbF .bd div{flex:1;max-width:310px;background:#fff;border-radius:24px;padding:18px 14px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.2)}
         #pbF .bd b{display:block;font-family:FdMont,Montserrat,sans-serif;font-weight:800;font-size:34px;color:#0e2f5e;line-height:1.1}#pbF .bd span{font-size:21px;color:#3b4652}#pbF .nm{left:0;right:0;top:1090px;text-align:center}#pbF .nm span{display:inline-block;background:#0e2f5e;color:#fff;font-size:40px;padding:8px 26px;border-radius:14px}
         #pbF .ct{left:50%;transform:translateX(-50%);bottom:56px;background:#fff6a8;color:#0e2f5e;font-size:38px;padding:22px 50px;border-radius:60px;box-shadow:0 10px 0 #c9b84a,0 18px 30px rgba(0,0,0,.3);white-space:nowrap}#pbF .ic{width:300px;height:300px;border-radius:50%;background:#0e2f5e;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 18px rgba(255,255,255,.35)}`;
-      html = `<div class="abs ry"></div><div class="abs lg"><img src="${logo}"></div>${ETI ? `<div class="abs ci M">${ETI}</div>` : ''}<div class="abs t M" data-fit="t">${T}</div><div class="abs s" data-sub>${SUB}</div>
+      html = capa('31,90,24') + `<div class="abs ry"></div><div class="abs lg"><img src="${logo}"></div>${ETI ? `<div class="abs ci M">${ETI}</div>` : ''}<div class="abs t M" data-fit="t">${T}</div><div class="abs s" data-sub>${SUB}</div>
         <div class="abs pr">${x.prod ? prodImg(880) : `<div class="ic">${icono('#fff', 170)}</div>`}</div>
         ${datos.length ? `<div class="abs bd">${datos.map(z => `<div><b>${esc(z[0])}</b><span>${esc(z[1] || '')}</span></div>`).join('')}</div>` : ''}
         ${x.prod ? `<div class="abs nm M"><span>${nom}${f && f.lab ? ' · ' + esc(f.lab) : ''}</span></div>` : ''}<div class="abs ct M">📲 ${BOT} ${tel}</div>`;
-    } else {
+    } else if (E === 4) {
       css += `#pbF{background:radial-gradient(ellipse at 50% 46%,#1f4f8f 0,#0e2f5e 40%,#071a36 100%)}#pbF .ha{left:50%;top:640px;width:900px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(124,194,66,.45) 0,rgba(124,194,66,0) 62%)}
         #pbF .lg{left:50%;transform:translateX(-50%);top:46px}#pbF .lg img{width:230px;display:block}#pbF .ov{left:0;right:0;top:250px;text-align:center;color:#9be15a;letter-spacing:8px;font-weight:600;font-size:24px;text-transform:uppercase}
         #pbF .t{left:60px;right:60px;top:292px;text-align:center;color:#fff;font-size:76px;line-height:1.04}#pbF .s{left:90px;right:90px;text-align:center;color:#cfe0f5;font-size:28px;line-height:1.3}#pbF .pr{left:0;right:0;top:540px;height:400px;display:flex;justify-content:center;align-items:center}
         #pbF .nm{left:0;right:0;top:950px;text-align:center;color:#fff;font-size:54px;letter-spacing:3px}#pbF .lb{left:0;right:0;top:1025px;text-align:center}#pbF .lb span{display:inline-block;background:#fff;border-radius:10px;padding:6px 14px}#pbF .lb img{height:36px;display:block}#pbF .lb b{font-size:24px;color:#0e2f5e}
         #pbF .es{left:0;right:0;top:1095px;display:flex;justify-content:center;gap:60px;color:#cfe0f5;font-size:20px}#pbF .ct{left:60px;right:60px;bottom:50px;border:2px solid #7cc242;border-radius:60px;color:#fff;text-align:center;font-size:30px;padding:20px}#pbF .ct span{color:#9be15a;font-weight:700}
         #pbF .ic{width:300px;height:300px;border-radius:50%;border:4px solid #7cc242;display:flex;align-items:center;justify-content:center}`;
-      html = `<div class="abs ha"></div><div class="abs lg"><img src="${logo}"></div><div class="abs ov">${ETI || 'Salud animal'}</div><div class="abs t M" data-fit="t">${T}</div><div class="abs s" data-sub>${SUB}</div>
+      html = capa('7,26,54') + `<div class="abs ha"></div><div class="abs lg"><img src="${logo}"></div><div class="abs ov">${ETI || 'Salud animal'}</div><div class="abs t M" data-fit="t">${T}</div><div class="abs s" data-sub>${SUB}</div>
         <div class="abs pr">${x.prod ? prodImg(820) : `<div class="ic">${icono('#9be15a', 170)}</div>`}</div>
         ${x.prod ? `<div class="abs nm M" data-fit="nm">${nom}</div><div class="abs lb"><span>${lab}</span></div><div class="abs es">${espH(true, 64)}</div>` : ''}<div class="abs ct">📲 ${BOT} por WhatsApp · <span>${tel}</span></div>`;
+    } else {
+      const cu = d.papel === 'cuaderno', tinta = '#2b2118';
+      css += `#pbF{background:#efe2c4 url(${papel}) center/cover}#pbF .lg{left:50%;transform:translateX(-50%);top:${cu ? 70 : 64}px}#pbF .lg img{width:150px;display:block}
+        #pbF .ov{left:0;right:0;top:${cu ? 200 : 210}px;text-align:center;font-family:PbCav,cursive;font-weight:600;font-size:44px;color:#3d6b2a;transform:rotate(-2deg)}
+        #pbF .t{left:110px;right:110px;top:${cu ? 262 : 272}px;text-align:center;font-family:PbCor,Georgia,serif;font-weight:600;font-size:84px;line-height:1.02;color:${tinta}}
+        #pbF .s{left:150px;right:150px;text-align:center;font-family:PbCor,Georgia,serif;font-style:italic;font-weight:500;font-size:36px;line-height:1.22;color:#4a3b2c}
+        #pbF .or{left:0;right:0;text-align:center;color:#8a6a45;font-size:26px;letter-spacing:10px}
+        #pbF .pr{left:0;right:0;top:${cu ? 720 : 700}px;height:380px;display:flex;justify-content:center;align-items:center}#pbF .pr img{max-width:640px!important;max-height:360px!important;filter:drop-shadow(0 18px 18px rgba(60,40,20,.35))!important}
+        #pbF .cin{position:absolute;width:150px;height:40px;background:rgba(240,232,205,.72);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+        #pbF .nm{left:0;right:0;top:${cu ? 1110 : 1105}px;text-align:center;font-family:PbCor,Georgia,serif;font-weight:600;font-size:40px;letter-spacing:6px;color:${tinta};text-transform:uppercase}
+        #pbF .lb{left:0;right:0;top:${cu ? 1162 : 1158}px;text-align:center;font-family:PbCor,Georgia,serif;font-style:italic;font-size:28px;color:#6b5844}
+        #pbF .ct{left:0;right:0;bottom:${cu ? 78 : 92}px;text-align:center;font-family:PbCav,cursive;font-weight:600;font-size:54px;color:#1f3f7a;transform:rotate(-1.5deg)}
+        #pbF .ic{width:260px;height:260px;border-radius:50%;border:3px solid #8a6a45;display:flex;align-items:center;justify-content:center}`;
+      html = (fp ? capa('239,226,196') : '') + `<div class="abs lg"><img src="${logo}"></div><div class="abs ov">${ETI}</div><div class="abs t" data-fit="t">${T}</div><div class="abs or" data-or>— ✦ —</div><div class="abs s" data-sub>${SUB}</div>
+        <div class="abs pr">${x.prod && foto ? prodImg(640) : `<div class="ic">${icono('#6b5844', 140)}</div>`}</div>
+        ${x.prod ? `<div class="abs nm">${nom}</div><div class="abs lb">${f && f.lab ? esc(f.lab) : ''}</div>` : ''}<div class="abs ct">${BOT} · ${tel}</div>`;
     }
     const cont = document.createElement('div'); cont.style.cssText = 'position:fixed;left:-20000px;top:0;width:1080px;z-index:-1;pointer-events:none';
-    cont.innerHTML = `<style>${fuentes}${css}</style><div id="pbF">${html}</div>`; document.body.appendChild(cont);
+    cont.innerHTML = `<style>${fuentes}${fuentes2}${css}</style><div id="pbF">${html}</div>`; document.body.appendChild(cont);
     try {
       await Promise.all([...cont.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
-      try { await Promise.all(['800 80px FdMont', '400 28px FdPop', '600 28px FdPop', '700 28px FdPop'].map(z => document.fonts.load(z))); await document.fonts.ready; } catch (e) {}
+      try { await Promise.all(['800 80px FdMont', '400 28px FdPop', '600 28px FdPop', '700 28px FdPop'].concat(E === 5 ? ['600 40px PbCav', '600 40px PbCor', 'italic 500 40px PbCor'] : []).map(z => document.fonts.load(z))); await document.fonts.ready; } catch (e) {}
       // el titular se achica si no cabe; el subtítulo va justo debajo del titular
-      const t = cont.querySelector('[data-fit="t"]'), maxT = { 1: 190, 2: 230, 3: 200, 4: 170 }[E]; let fs = parseFloat(getComputedStyle(t).fontSize); while (t.offsetHeight > maxT && fs > 36) { fs -= 2; t.style.fontSize = fs + 'px'; }
-      const s = cont.querySelector('[data-sub]'); if (s && E !== 2) { s.style.top = (t.offsetTop + t.offsetHeight + 16) + 'px'; if (!d.sub) s.remove(); }
+      const t = cont.querySelector('[data-fit="t"]'), maxT = { 1: 190, 2: 230, 3: 200, 4: 170, 5: 260 }[E]; let fs = parseFloat(getComputedStyle(t).fontSize); while (t.offsetHeight > maxT && fs > 36) { fs -= 2; t.style.fontSize = fs + 'px'; }
+      const or = cont.querySelector('[data-or]'); if (or) or.style.top = (t.offsetTop + t.offsetHeight + 8) + 'px';
+      const s = cont.querySelector('[data-sub]'); if (s && E === 5) { s.style.top = (or.offsetTop + or.offsetHeight + 6) + 'px'; if (!d.sub) s.remove(); }
+      if (!d.eti && cont.querySelector('#pbF .ov') && E === 5) cont.querySelector('#pbF .ov').remove();
+      if (s && E !== 2 && E !== 5) { s.style.top = (t.offsetTop + t.offsetHeight + 16) + 'px'; if (!d.sub) s.remove(); }
       if (s && E === 2 && !d.sub) s.remove();
-      const maxB = { 1: 525, 3: 520, 4: 560 }[E];
+      const maxB = { 1: 525, 3: 520, 4: 560, 5: d.papel === 'cuaderno' ? 640 : 680 }[E];
       if (s && s.parentNode && maxB) { let sf = parseFloat(getComputedStyle(s).fontSize); while (s.offsetTop + s.offsetHeight > maxB && sf > 20) { sf -= 1; s.style.fontSize = sf + 'px'; }
         while (s.offsetTop + s.offsetHeight > maxB && s.textContent.length > 20) s.textContent = s.textContent.replace(/\s+\S+\s*…?$/, '…'); }
       if (s && s.parentNode && (E === 3 || E === 4)) { const pr = cont.querySelector('.pr'); pr.style.top = Math.max(E === 3 ? 470 : 540, s.offsetTop + s.offsetHeight + 10) + 'px'; }
@@ -14541,7 +14569,7 @@ const App = (() => {
     const x = (S.pubLista || []).find(y => y.id === id); if (!x) return;
     const def = (() => { const d = new Date(Date.now() + 864e5); d.setHours(10, 0, 0, 0); return x.fecha || (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T10:00'); })();
     let f = null; if (x.prod) { try { S.fichas = S.fichas || {}; f = S.fichas[x.prod] || (S.fichas[x.prod] = await pedir('fichaProducto', { id: x.prod }, true)); } catch (e) {} }
-    const d = Object.assign(pubDisenoDef(x, f), x.diseno || {}); S.pubAct = { id: id, img: '', d: d };
+    const d = Object.assign(pubDisenoDef(x, f), x.diseno || {}); S.pubAct = { id: id, img: '', d: d, oscTocado: x.diseno && x.diseno.osc !== undefined };
     const abierta = x.estado === 'Pendiente' || x.estado === 'Aprobada';
     modal(esc(PUB_TIPO[x.tipo] || 'Publicación'), `<div class="fila" style="align-items:flex-start;gap:14px">
       <div style="flex:1 1 300px;min-width:260px"><div id="pubImg" class="vacio">Armando la imagen…</div></div>
@@ -14551,6 +14579,12 @@ const App = (() => {
         <label>Subtítulo<textarea id="pdSub" rows="2" maxlength="160">${esc(d.sub)}</textarea></label>
         <div class="fila"><label>Sello / etiqueta<input id="pdEti" value="${esc(d.eti)}" maxlength="22" placeholder="¡OFERTA!, NUEVO…"></label><label>Botón<input id="pdBot" value="${esc(d.bot)}" maxlength="24"></label></div>
         <label>Datos destacados <small class="muted">(estilo 3; uno por renglón: dato|texto)</small><textarea id="pdDat" rows="3">${esc(d.dat)}</textarea></label>
+        <div id="pdPapel" class="acciones izq" style="margin:2px 0 6px;${Number(d.e) === 5 ? '' : 'display:none'}"><small class="muted">Papel:</small>${[['pergamino', '📜 Pergamino'], ['cuaderno', '📓 Cuaderno abierto']].map(p => `<button class="btn chico ${(d.papel || 'pergamino') === p[0] ? 'primario' : ''}" data-papel="${p[0]}" onclick="App.pubPapel('${p[0]}')">${p[1]}</button>`).join('')}</div>
+        <b>🖼️ Fondo</b> <small class="muted" id="pdFondoTxt">${d.fondo ? 'imagen propia' : 'el del estilo'}</small>
+        <div class="acciones izq" style="flex-wrap:wrap;margin:4px 0"><button class="btn chico" onclick="document.getElementById('pdArch').click()">📤 Subir imagen</button><button class="btn chico" onclick="App.pubFondos()">🗂️ Mis fondos</button><button class="btn chico" onclick="App.pubFondo('')">✖ Quitar</button>
+          <input type="file" id="pdArch" accept="image/*" style="display:none" onchange="App.pubSubirFondo(this)"></div>
+        <label>Oscurecer el fondo para que se lea el texto <small class="muted" id="pdOscV"></small><input type="range" id="pdOsc" min="0" max="90" step="5" value="${d.osc === undefined || d.osc === '' ? PUB_OSC[Number(d.e) || 1] : d.osc}" oninput="document.getElementById('pdOscV').textContent=this.value+'%'" onchange="App.pubOsc()"></label>
+        <div id="pdGal"></div>
         <div class="acciones izq"><button class="btn" onclick="App.pubVer()">🔄 Ver cambios</button><button class="btn" onclick="App.pubRestablecer()">↺ Diseño original</button></div>
       </div></div>
       <label>Texto de la publicación<textarea id="pubTxt" rows="8" style="width:100%">${esc(x.texto)}</textarea></label>
@@ -14565,7 +14599,7 @@ const App = (() => {
   }
   function pubLeerDiseno() {
     const a = S.pubAct; if (!a) return null; const v = s => { const el = $(s); return el ? el.value : ''; };
-    a.d = Object.assign({}, a.d, { tit: v('#pdTit'), sub: v('#pdSub'), eti: v('#pdEti'), bot: v('#pdBot'), dat: v('#pdDat') }); return a.d;
+    a.d = Object.assign({}, a.d, { tit: v('#pdTit'), sub: v('#pdSub'), eti: v('#pdEti'), bot: v('#pdBot'), dat: v('#pdDat') }); if ($('#pdOsc') && a.oscTocado) a.d.osc = Number(v('#pdOsc')); return a.d;
   }
   async function pubVer() {
     const a = S.pubAct; if (!a) return; const x = (S.pubLista || []).find(y => y.id === a.id); if (!x) return;
@@ -14575,10 +14609,35 @@ const App = (() => {
       const el = $('#pubImg'); if (el) el.outerHTML = `<img id="pubImg" src="${url}" style="width:100%;max-width:420px;display:block;margin:0 auto 10px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)">`; }
     catch (e) { const el = $('#pubImg'); if (el) { el.outerHTML = `<div id="pubImg" class="vacio">No se pudo armar la imagen: ${esc(e.message || e)}</div>`; } }
   }
-  function pubEstilo(n) { const a = S.pubAct; if (!a) return; pubLeerDiseno(); a.d.e = n; document.querySelectorAll('[data-est]').forEach(b => b.classList.toggle('primario', Number(b.dataset.est) === n)); pubVer(); }
+  function pubEstilo(n) { const a = S.pubAct; if (!a) return; pubLeerDiseno(); a.d.e = n; document.querySelectorAll('[data-est]').forEach(b => b.classList.toggle('primario', Number(b.dataset.est) === n));
+    const pp = $('#pdPapel'); if (pp) pp.style.display = n === 5 ? '' : 'none';
+    if (!a.oscTocado) { const o = $('#pdOsc'); if (o) o.value = PUB_OSC[n]; } pubVer(); }
+  function pubOsc() { if (S.pubAct) { S.pubAct.oscTocado = true; pubVer(); } }
+  function pubPapel(p) { const a = S.pubAct; if (!a) return; pubLeerDiseno(); a.d.papel = p; document.querySelectorAll('[data-papel]').forEach(b => b.classList.toggle('primario', b.dataset.papel === p)); pubVer(); }
+  function pubFondo(fid) { const a = S.pubAct; if (!a) return; pubLeerDiseno(); a.d.fondo = fid || ''; const t = $('#pdFondoTxt'); if (t) t.textContent = fid ? 'imagen propia' : 'el del estilo'; const g = $('#pdGal'); if (g) g.innerHTML = ''; pubVer(); }
+  /** Sube una imagen propia como fondo (se reduce a 1600 px antes de mandarla). */
+  async function pubSubirFondo(inp) {
+    const file = inp.files && inp.files[0]; inp.value = ''; if (!file) return;
+    try { toast('Subiendo la imagen…');
+      const uri = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+      const im = new Image(); im.src = uri; await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('No se pudo leer la imagen')); });
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, cv.width, cv.height); const j = cv.toDataURL('image/jpeg', 0.85);
+      const r = await pedir('publicaciones', { subirFondo: { dataUri: j, nombre: String(file.name || 'fondo').replace(/\.[^.]+$/, '') } });
+      S.pubFondos = S.pubFondos || {}; S.pubFondos[r.fondo] = j; S.pubMisFondos = null; toast('🖼️ Fondo listo'); pubFondo(r.fondo);
+    } catch (e) { toast(e.message || String(e), true); }
+  }
+  /** Galería de fondos ya subidos para reutilizarlos. */
+  async function pubFondos(quitar) {
+    const g = $('#pdGal'); if (!g) return; g.innerHTML = '<div class="vacio">Cargando tus fondos…</div>';
+    try { if (quitar) { if (!confirm('¿Quitar este fondo? Se manda a la papelera de Drive.')) { g.innerHTML = ''; return; } S.pubMisFondos = (await pedir('publicaciones', { quitarFondo: quitar })).fondos; }
+      if (!S.pubMisFondos) S.pubMisFondos = (await pedir('publicaciones', { fondos: 1 })).fondos || [];
+      const L = S.pubMisFondos; g.innerHTML = !L.length ? '<div class="vacio">Aún no subes fondos. Usa «📤 Subir imagen».</div>' : `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0">${L.map(z => `<div style="position:relative;width:84px"><img src="${z.mini || ''}" title="${esc(z.nombre)}" onclick="App.pubFondo('${esc(z.id)}')" style="width:84px;height:105px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid ${S.pubAct && S.pubAct.d.fondo === z.id ? '#7cc242' : 'transparent'};background:#333"><button class="btn chico" style="position:absolute;top:2px;right:2px;padding:0 6px" onclick="App.pubFondos('${esc(z.id)}')">×</button></div>`).join('')}</div>`;
+    } catch (e) { g.innerHTML = `<div class="vacio">${esc(e.message || e)}</div>`; }
+  }
   function pubRestablecer() {
     const a = S.pubAct; if (!a) return; const x = (S.pubLista || []).find(y => y.id === a.id); const f = x && x.prod ? (S.fichas || {})[x.prod] : null;
-    const e = a.d.e; a.d = Object.assign(pubDisenoDef(x, f), { e: e });
+    const e = a.d.e, pa = a.d.papel; a.d = Object.assign(pubDisenoDef(x, f), { e: e, papel: pa }); a.oscTocado = false; { const o = $('#pdOsc'); if (o) o.value = PUB_OSC[e] || 0; const t = $('#pdFondoTxt'); if (t) t.textContent = 'el del estilo'; }
     [['#pdTit', 'tit'], ['#pdSub', 'sub'], ['#pdEti', 'eti'], ['#pdBot', 'bot'], ['#pdDat', 'dat']].forEach(([s, k]) => { const el = $(s); if (el) el.value = a.d[k] || ''; }); pubVer();
   }
   async function pubGuardar() {
@@ -20567,7 +20626,7 @@ const App = (() => {
     S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : v.tipo === 'escenarios' ? 'escenarios' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
   async function valBorrar(id) { if (!confirm('¿Borrar esta valuación guardada?')) return; try { await pedir('valuaciones', { borrar: id }); valLista(); } catch (e) {} }
   return {
-    fichaDiseno, fdBajar, fdPdf, fdEnviar, fdZip, fdPararZip, pubSugerir, pubTab, pubAbrir, pubEstado, pubCopiar, pubBajar, pubVer, pubEstilo, pubRestablecer, pubGuardar, ncExcel, satSubir, satExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
+    fichaDiseno, fdBajar, fdPdf, fdEnviar, fdZip, fdPararZip, pubSugerir, pubTab, pubAbrir, pubEstado, pubCopiar, pubBajar, pubVer, pubEstilo, pubRestablecer, pubGuardar, pubPapel, pubFondo, pubSubirFondo, pubFondos, pubOsc, ncExcel, satSubir, satExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
     formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
