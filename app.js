@@ -815,6 +815,7 @@ const App = (() => {
     { id: 'sociedad', t: 'Mi sociedad', i: '🤝', oculto: 1 },
     { id: 'comisiones', t: 'Comisiones', i: '💼', p: 'dueno' },
     { id: 'valuacion', t: 'Valuación y socios', i: '💎', p: 'dueno' },
+    { id: 'publicaciones', t: 'Publicaciones (Facebook)', i: '📣', p: 'dueno' },
     { id: 'visitasweb', t: 'Visitas de la página web', i: '📈', p: 'dueno' },
     { id: 'acuerdos', t: 'Acuerdos de reunión', i: '🤝', p: 'dashboard' },
     { id: 'manual', t: 'Manual de usuario', i: '📘' },
@@ -844,7 +845,7 @@ const App = (() => {
   // Orden del menú lateral por bloques (de lo más operativo a lo administrativo); lo que no esté aquí va al final
   const MENU_BLOQUES = [
     ['Venta y cobro', ['inicio', 'midia', 'venta', 'pos', 'calc', 'ventas', 'caja', 'autorizar']],
-    ['Clientes', ['clientes', 'cotizaciones', 'seguimiento', 'nutri']],
+    ['Clientes', ['clientes', 'cotizaciones', 'seguimiento', 'nutri', 'publicaciones']],
     ['Inventario y abasto', ['sucursales', 'asociacion', 'productos', 'compras', 'proveedores', 'reclamaciones']],
     ['Revisión y análisis', ['resumen', 'tablero', 'mapa', 'visitasweb']],
     ['Administración', ['gastos', 'bancos', 'contable', 'anotaciones', 'comisiones', 'equipo', 'valuacion', 'acuerdos', 'manual']]
@@ -1129,6 +1130,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 461, f: '06/12/2026', t: [{ x: '📣 Publicaciones (solo el dueño, menú Clientes): la app te propone borradores para Facebook con su imagen y su texto: productos (primero los de promoción y los de más existencia), avisos de temporada y consejos GRAMSEE. Tú revisas, corriges, apruebas con fecha o descartas; nada se publica sin tu aprobación. Por ahora: ⬇️ descarga la imagen, 📋 copia el texto, publícalo en Facebook y toca «✅ Ya la publiqué». Después conectaremos tu página para que salgan solas.' }] },
     { v: 460, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño: las especies ahora usan los mismos íconos que la página web (la misma cara para todos los bovinos, también carne y leche).' }] },
     { v: 459, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño: las fórmulas o composiciones ("Vitamina A ....... 12,000,000 UI / Lisina ...... 440 mg") ahora se acomodan solas en una tabla de dos columnas con su título; nuevo ícono de abejas; con 5 o más especies los íconos se reparten en dos filas parejas.' }] },
     { v: 458, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño de cada producto: en la Ficha rápida y en cada producto del catálogo, botón «🖼️ Ficha con diseño». Se arma sola con la foto del producto (si no tiene, ese espacio queda en blanco), el logo del laboratorio (el de Proveedores), categoría, presentación, registro, íconos de las especies y sus textos. Se envía por WhatsApp como imagen o se descarga en imagen o PDF. En la Ficha rápida, «📦 Todas las fichas con diseño» las baja todas en un ZIP.' }] },
@@ -7636,6 +7638,8 @@ const App = (() => {
         ['ol', ['Gerente: le llega un correo. Abre Sucursales → 🧾 Cortes quincenales, revisa, puede ⟳ Recalcular y toca ✔ Autorizar y enviar.', 'Dueño / administrador: revisa y toca ✔ Aprobar y enviar o ↩️ Regresar con observaciones (vuelve al gerente). No hace falta esperar a que el gerente lo autorice.', 'Pago: 💵 Registrar pago con monto, forma, cuenta y comprobante. Con pagos parciales queda Parcial; liquidado, Pagado.']],
         ['p', '👁️ Ver cómo va el periodo actual muestra el corte en curso antes de la fecha.'], ['p', 'Cada venta cuenta en la fecha de su nota: si una nota se edita después (por ejemplo, se le agregan piezas), lo agregado se queda en el periodo de la nota y no pasa al siguiente corte.'], ['p', '📅 Cambiar fechas (dueño o administrador, antes de que haya pagos): mueve el «Desde» o el «Hasta» del corte, por ejemplo para empezar el día siguiente a una nota que ya se pagó aparte. Pide un motivo, no deja cruzar fechas con otro corte de la sucursal, recalcula respetando los precios ajustados, y el siguiente corte automático empieza el día siguiente al «Hasta».', esJefeM], ['p', '✏️ Ajustar precios (solo el dueño, antes de que haya pagos): cambia el costo de los productos que acordaste con el gerente y escribe el motivo. Es solo para ese corte (el catálogo no cambia); los renglones quedan con ✏️ y la lista de referencia, se respetan si alguien recalcula, y el historial guarda el antes y el después.', 'dueno'], ['p', 'El precio de cada producto sale del catálogo (la lista de la sucursal). Si cambiaste la Matriz de precios, primero aplica los cambios en Productos › 🔄 Actualizar desde Matriz y luego ⟳ Recalcular.'], ['p', '➕ Armar un corte a mano sirve para otro periodo; ⚙️ Configurar activa el armado automático y excluye sucursales que no pagan corte.', esJefeM]] },
       { h: 'Productos', p: 'inventario', b: [['p', 'Catálogo con claves, presentaciones, unidades de venta, precios por lista y control de lote y caducidad.'], ['p', '🛡️ Margen mínimo: ningún precio de lista puede quedar debajo del costo + el margen mínimo (8 % por omisión; el dueño lo cambia en Productos › Actualizar desde Matriz › Cambiar). Si al aplicar la Matriz o editar un producto algún precio queda abajo, no se guarda: aplica sin esos productos o (solo el dueño) autorízalo con un motivo, que queda en la bitácora.'], ['p', 'Altas, bajas y cambios de productos; desde la Matriz de precios se dan de alta productos nuevos en bloque.', 'productos_editar']] },
+      { h: '📣 Publicaciones para Facebook', p: 'dueno', b: [['p', 'Menú › Clientes › 📣 Publicaciones. Es un banco de borradores: la app los arma y tú decides cuáles salen y cuándo.'],
+        ['ul', ['✨ Proponer borradores nuevos: hasta 6 productos con foto (primero los que están en promoción y los de más existencia), los avisos de temporada del mes y un consejo GRAMSEE. No repite lo que ya está en la bandeja ni lo publicado en los últimos 60 días.', 'Toca un borrador para ver su imagen (formato vertical para Facebook e Instagram) y corregir el texto.', '🗓️ Aprobar y programar: elige fecha y hora. 🗑️ Descartar lo quita de la bandeja (se puede regresar).', 'Mientras no esté conectada tu página: ⬇️ Imagen + 📋 Copiar texto, publícalo en Facebook y toca «✅ Ya la publiqué».', 'Nada se publica sin tu aprobación.']]] },
       { h: '🖼️ Ficha con diseño (para clientes)', p: ['inventario', 'listas_precios'], b: [['p', 'En 🔎 Ficha rápida o en el producto (📄 Ficha para compartir) toca «🖼️ Ficha con diseño». La app arma la hoja con tu logo, la foto del producto tal como está guardada (sin foto: queda en blanco), el logo del laboratorio que tengas en Proveedores (si no hay, su nombre), categoría, presentación, No. de registro, especies con su ícono y las secciones Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias (las vacías no salen).'],
         ['ul', ['📤 WhatsApp: en el celular la comparte como imagen; en la computadora la copia para pegarla en el chat.', '⬇️ Imagen (PNG) o 📄 PDF para imprimir o mandar por correo.', 'Las especies salen de lo que dice el campo Especies del producto (Bovinos, Bovinos de carne / leche, Ovinos, Caprinos, Equinos, Porcinos, Caninos, Felinos, Aves, Abejas; «Todas las especies» muestra las principales). Si un ícono no aparece, revisa cómo está escrito.', 'Para corregir un dato de la ficha, edita el producto: la ficha siempre sale con lo más reciente.', '📦 Todas las fichas con diseño (ZIP): en la Ficha rápida, una por producto (las presentaciones juntas). Deja la pantalla abierta mientras termina.']]] },
       { h: '📄 Portafolio de productos en PDF', p: 'listas_precios', b: [['p', 'Productos › 📄 Portafolio: elige laboratorios, categorías o productos y genera el PDF (hoja carta).'],
@@ -14351,6 +14355,171 @@ const App = (() => {
     toast('✔ ' + n + ' fichas' + (mal ? ' · ' + mal + ' con error' : ''));
   }
   function fdPararZip() { S.fdParar = true; }
+  /* ---------- 📣 PUBLICACIONES: banco de borradores para Facebook / Instagram (solo el dueño) ----------
+   * La app propone borradores (productos, temporada y consejos GRAMSEE) con su texto e imagen; el dueño revisa, corrige,
+   * aprueba con fecha o descarta. Mientras no se conecte Facebook, se publica a mano: ⬇️ imagen + 📋 texto y «Marcar publicada». */
+  const PUB_TEMAS = [
+    { k: 'seca', m: [1, 2, 3], t: 'Temporada seca: que no le falte nada a tu ganado', b: ['Asegura agua limpia y fresca todo el día: en secas el consumo sube.', 'Refuerza minerales y vitaminas cuando el pasto pierde calidad.', 'Planea tus reservas de forraje antes de que escaseen.'], e: 'bovino' },
+    { k: 'calor', m: [4, 5], t: 'Golpe de calor: protege a tus animales', b: ['Sombra y ventilación en las horas de más calor.', 'Agua siempre disponible; los electrolitos ayudan en días muy calurosos.', 'Maneja y transporta a tus animales temprano o al atardecer.'], e: 'bovino' },
+    { k: 'vacunas', m: [5, 6], t: 'Antes de las lluvias, revisa tu calendario de vacunación', b: ['Las lluvias traen más riesgo de enfermedades: vacuna a tiempo.', 'Conserva las vacunas en refrigeración (2 a 8 °C) hasta aplicarlas.', 'Registra fecha, lote y animal vacunado. Consulta a tu MVZ.'], e: 'bovino' },
+    { k: 'lluvias', m: [6, 7, 8, 9, 10], t: 'Temporada de lluvias: alerta con parásitos y garrapatas', b: ['La humedad favorece parásitos internos y externos.', 'Desparasita con un plan, rotando principios activos con asesoría de tu MVZ.', 'Revisa a tus animales con frecuencia y separa a los que bajen de condición.'], e: 'bovino' },
+    { k: 'pezunas', m: [9, 10, 11], t: 'Cuida cascos y pezuñas en la temporada húmeda', b: ['Evita que los animales pasen mucho tiempo en lodo.', 'Revisa cojeras a tiempo: un problema de pezuña baja la producción.', 'Mantén limpios corrales y pasillos.'], e: 'bovino' },
+    { k: 'cierre', m: [11, 12], t: 'Cierra el año con tu rancho en orden', b: ['Revisa qué medicamentos y vacunas te quedan y su caducidad.', 'Actualiza tus registros sanitarios y reproductivos.', 'Planea con tu MVZ el calendario sanitario del próximo año.'], e: 'bovino' },
+    { k: 'mascotas', m: [1, 4, 7, 10], t: 'Tus mascotas también necesitan su calendario', b: ['Desparasitación interna y externa periódica.', 'Vacunas al día según la edad de tu perro o gato.', 'Revisión con tu médico veterinario al menos una vez al año.'], e: 'canino' }];
+  const PUB_TIPS = [
+    { k: 'agua', t: 'El nutriente más barato: el agua', b: ['Un bovino adulto puede tomar de 40 a 100 litros al día.', 'Bebederos limpios y suficientes evitan bajas en producción.', 'Revisa que el agua no tenga lodo ni algas.'] },
+    { k: 'minerales', t: 'Minerales: la base de una buena reproducción', b: ['Las deficiencias minerales bajan fertilidad y defensas.', 'Ofrece sales minerales de libre acceso todo el año.', 'Elige una fórmula adecuada a tu región y tipo de ganado.'] },
+    { k: 'registros', t: 'Lo que no se anota, no se puede mejorar', b: ['Registra partos, vacunas, tratamientos y pesajes.', 'Con registros detectas a tiempo a los animales que no rinden.', 'GRAMSEE te ayuda a llevar el control de tu rancho.'] },
+    { k: 'bioseguridad', t: 'Bioseguridad: cuida quién y qué entra a tu rancho', b: ['Pon en cuarentena a los animales nuevos antes de juntarlos.', 'Limpia botas y vehículos que entran de otros ranchos.', 'Controla roedores y fauna que transmite enfermedades.'] },
+    { k: 'desparasitar', t: 'Desparasitar con estrategia ahorra dinero', b: ['Un análisis de heces ayuda a saber cuándo y con qué desparasitar.', 'Rotar principios activos retrasa la resistencia.', 'Respeta dosis por peso y tiempos de retiro.'] },
+    { k: 'calostro', t: 'El calostro: la primera vacuna del becerro', b: ['Las primeras 6 horas de vida son clave.', 'Asegura que el becerro mame o reciba calostro de buena calidad.', 'Un buen arranque se refleja en el peso al destete.'] },
+    { k: 'potreros', t: 'Rota tus potreros y gana más pasto', b: ['El descanso deja que el pasto se recupere.', 'Ayuda a cortar el ciclo de parásitos.', 'Ajusta la carga animal al pasto disponible.'] },
+    { k: 'frio', t: 'Vacunas: la cadena de frío no se rompe', b: ['Guárdalas en refrigeración, nunca en el congelador.', 'Llévalas al corral en hielera y aplícalas pronto.', 'Una vacuna mal conservada pierde efectividad.'] }];
+  const PUB_TIPO = { prod: '🧴 Producto', promo: '🔥 Promoción', temp: '🌦️ Temporada', tip: '🌱 Consejo GRAMSEE' };
+  const PUB_HASH = { bovino: '#Ganadería #Bovinos', bovino_carne: '#Ganadería #GanadoDeCarne', bovino_leche: '#Ganadería #Lechería', ovino: '#Ovinos', caprino: '#Caprinos', equino: '#Caballos', porcino: '#Porcicultura', canino: '#Mascotas #Perros', felino: '#Mascotas #Gatos', ave: '#Avicultura', abejas: '#Apicultura' };
+  function pubMatriz() { return (D().sucursales || []).find(s => /matriz/i.test(s.tipo || s.nombre || '')) || (D().sucursales || [])[0] || {}; }
+  function pubCierre(esp, verbo) {
+    const m = pubMatriz(), tel = String(m.tel || '').replace(/\D/g, '').slice(-10);
+    return '\n\n📲 ' + (verbo || 'Pídelo') + ' por WhatsApp' + (tel ? ' al ' + tel.slice(0, 3) + ' ' + tel.slice(3, 6) + ' ' + tel.slice(6) : '') + ' · interesveterinario.com\n\n#InterésVeterinario #SaludAnimal #Chiapas ' + [...new Set((esp || []).map(k => PUB_HASH[k]).filter(Boolean))].join(' ');
+  }
+  const pubFrases = (t, n, max) => { max = max || 260; const fr = String(t || '').replace(/\s+/g, ' ').replace(/([.!?])\s+/g, '$1\n').split('\n').map(s => s.trim()).filter(s => s.length > 20);
+    let out = ''; for (const f of fr.slice(0, n)) { if (!out) out = f; else if ((out + ' ' + f).length <= max) out += ' ' + f; else break; }
+    return out.length > max + 60 ? out.slice(0, max).replace(/\s+\S*$/, '') + '…' : out; };
+  /** Propone borradores nuevos: productos (promoción primero, luego los de más existencia con foto), un tema de temporada y un consejo. */
+  async function pubSugerir() {
+    const btn = $('#pubSug'); if (btn) { btn.disabled = true; btn.textContent = '⏳ Preparando borradores…'; }
+    try {
+      const ya = {}; (S.pubLista || []).forEach(x => ya[x.clave] = 1);
+      const stock = {}; (D().stock || []).forEach(s => stock[s.p] = (stock[s.p] || 0) + Number(s.q || 0));
+      const vistos = {}, cand = [];
+      (D().productos || []).filter(p => p.activo !== false && p.foto).forEach(p => { const k = claveProd(p); if (vistos[k]) { vistos[k].q += stock[p.id] || 0; return; } vistos[k] = { p: p, k: k, q: stock[p.id] || 0, prom: !!p.prom }; cand.push(vistos[k]); });
+      cand.forEach(c => { if (c.p.prom) c.prom = true; });
+      const elegidos = cand.filter(c => !ya['prod:' + c.k] && !ya['promo:' + c.k] && c.q > 0).sort((a, b) => (b.prom - a.prom) || (b.q - a.q)).slice(0, 6);
+      const nuevos = [];
+      for (const c of elegidos) {
+        let f = null; try { f = S.fichas && S.fichas[c.p.id] || await pedir('fichaProducto', { id: c.p.id }, true); S.fichas = S.fichas || {}; S.fichas[c.p.id] = f; } catch (e) { continue; }
+        const sec = {}; (f.secciones || []).forEach(s => sec[s[0]] = s[1]); const esp = fdEspecies(sec['Especies']), nom = String(f.base || f.nombre || c.p.nombre);
+        const ind = pubFrases(sec['Indicaciones'] || sec['Descripción'], 2, 280);
+        const tipo = c.prom ? 'promo' : 'prod';
+        const texto = (c.prom ? '🔥 ¡PROMOCIÓN! ' : '✅ ') + nom + (f.lab ? ' de ' + f.lab : '') + '\n\n' + (ind || 'Pregúntanos por este producto.') +
+          (esp.length ? '\n\n🐾 Para: ' + esp.map(k => FD_ESP[k]).join(', ') : '') + (f.pres ? '\n📦 ' + f.pres : '') + (c.prom ? '\n\n⏳ Promoción por tiempo limitado, hasta agotar existencias.' : '') + pubCierre(esp);
+        nuevos.push({ clave: tipo + ':' + c.k, tipo: tipo, titulo: (c.prom ? 'Promoción · ' : 'Producto · ') + nom, texto: texto, prod: c.p.id });
+      }
+      const hoy = new Date(), mes = hoy.getMonth() + 1, ym = hoy.getFullYear() + '-' + String(mes).padStart(2, '0');
+      PUB_TEMAS.filter(t => t.m.indexOf(mes) >= 0).forEach(t => { const cl = 'temp:' + ym + ':' + t.k; if (ya[cl]) return;
+        nuevos.push({ clave: cl, tipo: 'temp', tema: t.k, titulo: 'Temporada · ' + t.t, texto: '🌦️ ' + t.t + '\n\n' + t.b.map(x => '✔️ ' + x).join('\n') + '\n\nConsulta a tu médico veterinario. En Interés Veterinario te asesoramos.' + pubCierre([t.e], 'Escríbenos') }); });
+      const tip = PUB_TIPS.find(t => !ya['tip:' + t.k]);
+      if (tip) nuevos.push({ clave: 'tip:' + tip.k, tipo: 'tip', tema: tip.k, titulo: 'Consejo GRAMSEE · ' + tip.t, texto: '🌱 Consejo GRAMSEE: ' + tip.t + '\n\n' + tip.b.map(x => '✔️ ' + x).join('\n') + '\n\nGRAMSEE, el área técnica de Interés Veterinario, te acompaña en tu rancho.' + pubCierre(['bovino'], 'Escríbenos') });
+      if (!nuevos.length) { toast('No hay borradores nuevos por ahora: ya tienes en la bandeja lo que se puede proponer'); return; }
+      const r = await pedir('publicaciones', { nuevos: nuevos }); S.pubLista = r.lista; S.pubTab = 'Pendiente';
+      toast('✔ ' + r.lista.filter(x => x.estado === 'Pendiente').length + ' borrador(es) en la bandeja'); pubPintar();
+    } catch (e) { toast(e.message, true); }
+    finally { const b = $('#pubSug'); if (b) { b.disabled = false; b.textContent = '✨ Proponer borradores nuevos'; } }
+  }
+  /** Imagen de la publicación (1080 × 1350, formato vertical de Facebook / Instagram). */
+  async function pubImagen(x) {
+    const [fuentes, logo, fondo] = await Promise.all([fdFuentesCss(), fdDataUri('logo-hd.webp'), fdDataUri('esp/fondo.jpg')]);
+    let f = null, foto = '', logoLab = '', esp = [], bul = [], titulo = '', etiqueta = PUB_TIPO[x.tipo] || '';
+    if (x.prod) {
+      S.fichas = S.fichas || {}; f = S.fichas[x.prod] || (S.fichas[x.prod] = await pedir('fichaProducto', { id: x.prod }));
+      const sec = {}; (f.secciones || []).forEach(s => sec[s[0]] = s[1]); esp = fdEspecies(sec['Especies']); titulo = String(f.base || f.nombre || '');
+      bul = String(sec['Indicaciones'] || sec['Descripción'] || '').replace(/\s+/g, ' ').replace(/([.!?])\s+/g, '$1\n').split('\n').map(s => s.trim()).filter(s => s.length > 20 && s.length < 170).slice(0, 3);
+      [foto, logoLab] = await Promise.all([f.foto ? pedir('fotoProducto', { id: f.fotoId || x.prod }, true).then(r => r.uri ? (/^data:/.test(r.uri) ? r.uri : fdDataUri(r.uri)) : '').catch(() => '') : Promise.resolve(''), fdLogoLab(f.lab)]);
+    } else {
+      const t = PUB_TEMAS.find(y => y.k === x.tema) || PUB_TIPS.find(y => y.k === x.tema) || {};
+      titulo = t.t || x.titulo.replace(/^[^·]*·\s*/, ''); bul = t.b || []; esp = t.e ? [t.e] : [];
+    }
+    const sil = {}; for (const k of esp.slice(0, 6)) sil[k] = await fdDataUri('esp/sil/' + k + '.png?v=3');
+    const m = pubMatriz(), tel = String(m.tel || '').replace(/\D/g, '').slice(-10);
+    const ic = k => `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FD_IC[k]}</svg>`;
+    const css = `#pbF{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:FdPop,Poppins,sans-serif;color:#1d2733;background:#eef5ea url(${fondo}) center top/1080px auto no-repeat}
+      #pbF *{box-sizing:border-box;margin:0;padding:0}#pbF:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.15) 30%,rgba(255,255,255,.75) 55%,rgba(255,255,255,.92) 75%)}
+      #pbF>*{position:relative}#pbF>.pbPie{position:absolute}#pbF .pbTop{display:flex;justify-content:space-between;align-items:flex-start;padding:34px 40px 0}#pbF .pbLogo{background:#fff;border-radius:26px;padding:12px 22px;box-shadow:0 8px 24px rgba(0,0,0,.15)}#pbF .pbLogo img{width:230px;display:block}
+      #pbF .pbTag{background:#3f9b2f;color:#fff;font-family:FdMont,Montserrat,sans-serif;font-weight:800;font-style:italic;font-size:30px;padding:14px 30px;border-radius:40px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+      #pbF .pbTag.promo{background:#d6252b}#pbF .pbFoto{height:500px;display:flex;align-items:center;justify-content:center;margin-top:10px}#pbF .pbFoto img{max-width:820px;max-height:480px;object-fit:contain;filter:drop-shadow(0 22px 22px rgba(0,0,0,.28))}
+      #pbF .pbIco{height:330px;display:flex;align-items:center;justify-content:center}#pbF .pbIco div{width:220px;height:220px;border-radius:50%;background:#0e2f5e;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 18px rgba(124,194,66,.45)}#pbF .pbIco svg{width:120px;height:120px}
+      #pbF .pbNom{margin:0 50px;background:#0e2f5e;color:#fff;font-family:FdMont,Montserrat,sans-serif;font-weight:800;font-size:64px;line-height:1.05;text-align:center;padding:22px 30px 26px;border-radius:24px;border-bottom:10px solid #7cc242;text-transform:uppercase}
+      #pbF .pbNom.tema{text-transform:none;font-size:56px}#pbF .pbLab{text-align:center;margin-top:14px;height:56px}#pbF .pbLab img{max-height:56px;max-width:300px}#pbF .pbLab b{font-size:30px;color:#0e2f5e}
+      #pbF .pbCu{margin:16px 60px 0;background:rgba(255,255,255,.95);border:2px solid #cfe3bf;border-radius:22px;padding:20px 28px}#pbF .pbCu li{list-style:none;position:relative;padding-left:40px;font-size:28px;line-height:1.3;margin:8px 0}
+      #pbF .pbCu li:before{content:"";position:absolute;left:4px;top:10px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9be15a,#3f9b2f)}
+      #pbF .pbEsp{display:flex;justify-content:center;gap:34px;margin-top:18px}#pbF .pbEsp div{display:flex;flex-direction:column;align-items:center}#pbF .pbEsp img{height:62px}#pbF .pbEsp b{font-size:20px;color:#0e2f5e}
+      #pbF .pbPie{position:absolute;left:0;right:0;bottom:0;height:120px;background:#0e2f5e;color:#fff;display:flex;align-items:center;justify-content:center;gap:26px;font-size:30px;font-weight:600;border-top:10px solid #7cc242}#pbF .pbPie span{color:#9be15a}#pbF.esTema .pbIco{height:450px}#pbF.esTema .pbIco div{width:300px;height:300px}#pbF.esTema .pbIco svg{width:160px;height:160px}#pbF.esTema .pbNom{font-size:62px;padding:30px}#pbF.esTema .pbCu{margin-top:36px;padding:30px 36px}#pbF.esTema .pbCu li{font-size:36px;margin:18px 0;padding-left:48px}#pbF.esTema .pbCu li:before{width:24px;height:24px;top:13px}`;
+    const html = `<div id="pbF" class="${x.prod ? '' : 'esTema'}"><div class="pbTop"><div class="pbLogo"><img src="${logo}"></div><div class="pbTag ${x.tipo === 'promo' ? 'promo' : ''}">${esc(etiqueta.replace(/^\S+\s/, ''))}</div></div>
+      ${x.prod ? `<div class="pbFoto">${foto ? `<img src="${foto}">` : ''}</div>` : `<div class="pbIco"><div>${ic(x.tipo === 'tip' ? 'ind' : 'ret')}</div></div>`}
+      <div class="pbNom ${x.prod ? '' : 'tema'}" data-pb="nom">${esc(titulo)}</div>
+      ${x.prod ? `<div class="pbLab">${logoLab ? `<img src="${logoLab}">` : `<b>${esc(f && f.lab || '')}</b>`}</div>` : ''}
+      ${bul.length ? `<ul class="pbCu">${bul.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+      ${esp.length && x.prod ? `<div class="pbEsp">${esp.slice(0, 6).map(k => `<div><img src="${sil[k]}"><b>${FD_ESP[k]}</b></div>`).join('')}</div>` : ''}
+      <div class="pbPie">📲 WhatsApp <span>${tel ? tel.slice(0, 3) + ' ' + tel.slice(3, 6) + ' ' + tel.slice(6) : ''}</span> · interesveterinario.com</div></div>`;
+    const cont = document.createElement('div'); cont.style.cssText = 'position:fixed;left:-20000px;top:0;width:1080px;z-index:-1;pointer-events:none';
+    cont.innerHTML = `<style>${fuentes}${css}</style>${html}`; document.body.appendChild(cont);
+    try {
+      await Promise.all([...cont.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+      try { await Promise.all(['800 64px FdMont', 'italic 800 30px FdMont', '400 28px FdPop', '600 28px FdPop'].map(z => document.fonts.load(z))); await document.fonts.ready; } catch (e) {}
+      const nom = cont.querySelector('[data-pb="nom"]'); let fs = x.prod ? 64 : 56; while (nom.offsetHeight > 190 && fs > 34) { fs -= 2; nom.style.fontSize = fs + 'px'; }
+      const cu = cont.querySelector('.pbCu'); if (cu) { let t = 28; const lim = () => cu.getBoundingClientRect().bottom - cont.querySelector('#pbF').getBoundingClientRect().top > 1350 - 130 - (x.prod && esp.length ? 100 : 0);
+        while (lim() && t > 18) { t -= 1; cu.querySelectorAll('li').forEach(li => li.style.fontSize = t + 'px'); } while (lim() && cu.children.length > 1) cu.lastElementChild.remove(); }
+      const w = 1080, h = 1350;
+      cont.removeAttribute('style'); cont.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml'); cont.style.width = w + 'px';
+      const xml = new XMLSerializer().serializeToString(cont); cont.style.cssText = 'position:fixed;left:-20000px;top:0';
+      const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${xml}</foreignObject></svg>`);
+      await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('El navegador no pudo dibujar la imagen')); });
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c2 = cv.getContext('2d');
+      const pinta = () => { c2.fillStyle = '#fff'; c2.fillRect(0, 0, w, h); c2.drawImage(im, 0, 0, w, h); }; pinta(); await new Promise(r => setTimeout(r, 250)); pinta();
+      return cv.toDataURL('image/jpeg', 0.92);
+    } finally { cont.remove(); }
+  }
+  V.publicaciones = async () => {
+    if (!puede('dueno')) { ($('#vista') || {}).innerHTML = '<div class="vacio">🔒 Esta sección es solo del dueño.</div>'; return; }
+    S.pubTab = S.pubTab || 'Pendiente';
+    $('#vista').innerHTML = '<div class="vacio">Cargando publicaciones…</div>';
+    try { S.pubLista = (await pedir('publicaciones', {})).lista; } catch (e) { $('#vista').innerHTML = `<div class="vacio">${esc(e.red ? 'Las publicaciones requieren conexión.' : e.message)}</div>`; return; }
+    pubPintar();
+  };
+  function pubPintar() {
+    const L = S.pubLista || [], n = e => L.filter(x => x.estado === e).length, tabs = [['Pendiente', '📥 Bandeja'], ['Aprobada', '🗓️ Aprobadas'], ['Publicada', '✅ Publicadas'], ['Descartada', '🗑️ Descartadas']];
+    const vis = L.filter(x => x.estado === S.pubTab).sort((a, b) => S.pubTab === 'Aprobada' ? String(a.fecha).localeCompare(String(b.fecha)) : 0);
+    $('#vista').innerHTML = `<div class="tarjeta"><div class="fila"><div style="flex:3 1 300px"><b>📣 Publicaciones para Facebook</b><br><small class="muted">La app te propone borradores con su imagen y su texto. Tú decides: <b>nada se publica sin tu aprobación</b>. Mientras conectamos tu página, descarga la imagen, copia el texto, publícalo en Facebook y márcalo como publicado.</small></div>
+      <div><button class="btn primario" id="pubSug" onclick="App.pubSugerir()">✨ Proponer borradores nuevos</button></div></div></div>
+      <div class="pestanas">${tabs.map(t => `<button class="${S.pubTab === t[0] ? 'activo' : ''}" onclick="App.pubTab('${t[0]}')">${t[1]} (${n(t[0])})</button>`).join('')}</div>
+      ${vis.length ? vis.map(x => `<div class="tarjeta clic" onclick="App.pubAbrir('${esc(x.id)}')" style="margin-top:8px"><div class="fila" style="align-items:flex-start">
+        <div style="flex:1 1 260px"><small class="muted">${esc(PUB_TIPO[x.tipo] || x.tipo)}${x.fecha ? ' · 🗓️ ' + esc(x.fecha.replace('T', ' ')) : ''}${x.publicado ? ' · publicada ' + esc(x.publicado) : ''}</small><br><b>${esc(x.titulo)}</b>
+        <div class="muted" style="white-space:pre-line;max-height:4.2em;overflow:hidden;margin-top:4px">${esc(x.texto)}</div></div><div><button class="btn chico">Revisar ›</button></div></div></div>`).join('')
+        : `<div class="vacio" style="margin-top:10px">${S.pubTab === 'Pendiente' ? 'La bandeja está vacía. Toca «✨ Proponer borradores nuevos».' : 'No hay publicaciones aquí.'}</div>`}`;
+  }
+  function pubTab(t) { S.pubTab = t; pubPintar(); }
+  async function pubAbrir(id) {
+    const x = (S.pubLista || []).find(y => y.id === id); if (!x) return;
+    const def = (() => { const d = new Date(Date.now() + 864e5); d.setHours(10, 0, 0, 0); return x.fecha || (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T10:00'); })();
+    modal(esc(PUB_TIPO[x.tipo] || 'Publicación'), `<div id="pubImg" class="vacio">Armando la imagen…</div>
+      <label>Texto de la publicación<textarea id="pubTxt" rows="9" style="width:100%">${esc(x.texto)}</textarea></label>
+      ${x.estado === 'Pendiente' || x.estado === 'Aprobada' ? `<label>Fecha y hora para publicar<input type="datetime-local" id="pubFecha" value="${esc(def)}"></label>` : ''}
+      <div class="acciones" style="flex-wrap:wrap">
+        <button class="btn" onclick="App.pubCopiar()">📋 Copiar texto</button><button class="btn" onclick="App.pubBajar()">⬇️ Imagen</button>
+        ${x.estado !== 'Descartada' ? `<button class="btn" onclick="App.pubEstado('${esc(id)}','Descartada')">🗑️ Descartar</button>` : `<button class="btn" onclick="App.pubEstado('${esc(id)}','Pendiente')">↩️ Regresar a la bandeja</button>`}
+        ${x.estado !== 'Publicada' ? `<button class="btn" onclick="App.pubEstado('${esc(id)}','Publicada')">✅ Ya la publiqué</button>` : ''}
+        ${x.estado === 'Pendiente' || x.estado === 'Aprobada' ? `<button class="btn primario" onclick="App.pubEstado('${esc(id)}','Aprobada')">🗓️ ${x.estado === 'Aprobada' ? 'Guardar cambios' : 'Aprobar y programar'}</button>` : ''}</div>
+      <p class="muted" style="font-size:.85em">«Aprobar» deja la publicación lista con su fecha. Cuando conectemos tu página de Facebook, las aprobadas saldrán solas a su hora; por ahora publícala tú y toca «✅ Ya la publiqué».</p>`);
+    S.pubAct = { id: id, img: '' };
+    try { const url = await pubImagen(x); if (S.pubAct && S.pubAct.id === id) { S.pubAct.img = url; const el = $('#pubImg'); if (el) el.outerHTML = `<img id="pubImg" src="${url}" style="width:100%;max-width:420px;display:block;margin:0 auto 10px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)">`; } }
+    catch (e) { const el = $('#pubImg'); if (el) el.textContent = 'No se pudo armar la imagen: ' + (e.message || e); }
+  }
+  async function pubEstado(id, estado) {
+    const g = { id: id, estado: estado }, t = $('#pubTxt'), f = $('#pubFecha');
+    if (t) g.texto = t.value;
+    if (estado === 'Aprobada') { if (!f || !f.value) return toast('Elige la fecha y hora', true); g.fecha = f.value; }
+    try { const r = await pedir('publicaciones', { guardar: g }); S.pubLista = r.lista; cerrarModal();
+      toast({ Aprobada: '🗓️ Aprobada para el ' + g.fecha.replace('T', ' '), Publicada: '✅ Marcada como publicada', Descartada: '🗑️ Descartada', Pendiente: '↩️ De vuelta en la bandeja' }[estado]); pubPintar(); }
+    catch (e) { toast(e.message, true); }
+  }
+  async function pubCopiar() { const t = $('#pubTxt'); if (!t) return; try { await navigator.clipboard.writeText(t.value); toast('📋 Texto copiado'); } catch (e) { t.select(); toast('Selecciona y copia el texto', true); } }
+  async function pubBajar() {
+    const a = S.pubAct; if (!a || !a.img) return toast('Espera a que termine la imagen', true);
+    const x = (S.pubLista || []).find(y => y.id === a.id) || {}, b = await (await fetch(a.img)).blob(), nom = 'Publicación ' + String(x.titulo || '').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 60).trim() + '.jpg';
+    const file = new File([b], nom, { type: 'image/jpeg' });
+    if (tkMovil() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) {} }
+    entregarArchivo(b, nom);
+  }
   /* ---------- 🧮 CONTABILIDAD DEL MES (contadora y dueño) ---------- */
   V.contable = () => {
     const hoy = new Date(), ini = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1), fin = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
@@ -20315,7 +20484,7 @@ const App = (() => {
     S.valX = Object.assign(valDefaults(S.valD), v.datos.x); S.valTab = v.tipo === 'socio' ? 'socio' : v.tipo === 'escenarios' ? 'escenarios' : 'valuar'; valPintar(); toast('📂 ' + v.nombre); }
   async function valBorrar(id) { if (!confirm('¿Borrar esta valuación guardada?')) return; try { await pedir('valuaciones', { borrar: id }); valLista(); } catch (e) {} }
   return {
-    fichaDiseno, fdBajar, fdPdf, fdEnviar, fdZip, fdPararZip, ncExcel, satSubir, satExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
+    fichaDiseno, fdBajar, fdPdf, fdEnviar, fdZip, fdPararZip, pubSugerir, pubTab, pubAbrir, pubEstado, pubCopiar, pubBajar, ncExcel, satSubir, satExcel, leerMotivoPago, editarMotivoPago, leerMotivosPendientes, expedienteFiscal, expAtras, expAcc, valTab, valRecargar, valSet, valFct, valGuardar, valAbrir, valBorrar, valPdf, valConvPdf, valAlcance, escAlc, escIr, escNombre, escNuevo, escBorrar, escAgregar, escQuitar, escSet, escTras,
     formArmarGlobal, armarGlobal, agMarcarDest, sustForm, sustCancelar, ligarArmada, excelGlobal, timbrarGlobal, cargarContable, tabContable, zipEstadosContable, excelContable, ctCatGasto, ctCobrosFactura, abrirFicha, fqOtra, verFicha, bnPrevios, bnPreviosLeer, bnPreviosGuardar, rxSurtTipo, rxSurtElegir, pcTab, pcFiltro, pcVerRx, guardarRespObs, copiarAnotClaude, excelAnot, pdfFicha, fichaLab,
     resumenDia, resumenCfg, resumenCorreo, resumenWhats, cargarResumen,
     invCambiarVal, formCumple, guardarCumple, cbCumple, agregarLineaVenta, usarMonedero, verMonedero, verMonederoI, monederoWa, monederoPdf, monederoPng,
