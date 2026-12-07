@@ -30,5 +30,8 @@ Regla de oro del dueño: **no cambiar ni perjudicar lo que ya funciona**. Ante l
 - Funciona sin conexión y sincroniza al volver la señal: no romper la cola offline.
 - Archivos para el usuario: nunca mandarle .html; vistas previas en .png/.jpg o PDF.
 
+## Publicar
+- **Ramas:** Claude Code abre cada sesión en una rama `claude/…`. Lo publicado es `main`. Cuando el cambio esté probado, pregunta al dueño «¿Lo publico?» y, si dice que sí, intégralo a `main` (merge) y haz push. El dueño no revisa pull requests.
+
 ## Pendientes y contexto
 El estado al día está en el proyecto de Claude: `claude/pendientes.md`.
