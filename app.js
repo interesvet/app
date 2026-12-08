@@ -1130,6 +1130,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 463, f: '07/12/2026', t: [{ x: '📗 Precios desde tu nuevo archivo «Matriz Listas de precios IV»: «Actualizar desde Matriz» ahora lee las pestañas «Lista de precios» y «Servicios» (ya no el archivo con una pestaña por laboratorio). Además de los precios trae el IVA de cada producto y, si lo marcas, el estado Activo (SI/NO). ➕ Los productos que das de alta en la app se agregan solos a la Matriz.', p: 'productos_editar' }] },
     { v: 462, f: '06/12/2026', t: [{ x: '🎨 Publicaciones con 6 diseños base: al revisar un borrador eliges el estilo (Diagonal audaz, Editorial con paisaje, Oferta explosiva, Premium oscuro, Pergamino / cuaderno o Libro antiguo) y cambias titular, subtítulo, sello, botón y datos destacados. 🖼️ También puedes subir tu propia foto como fondo y reutilizarla después desde «Mis fondos». «🔄 Ver cambios» muestra cómo queda y «💾 Guardar cambios» lo deja así. Nada se publica sin tu aprobación.' }] },
     { v: 461, f: '06/12/2026', t: [{ x: '📣 Publicaciones (solo el dueño, menú Clientes): la app te propone borradores para Facebook con su imagen y su texto: productos (primero los de promoción y los de más existencia), avisos de temporada y consejos GRAMSEE. Tú revisas, corriges, apruebas con fecha o descartas; nada se publica sin tu aprobación. Por ahora: ⬇️ descarga la imagen, 📋 copia el texto, publícalo en Facebook y toca «✅ Ya la publiqué». Después conectaremos tu página para que salgan solas.' }] },
     { v: 460, f: '06/12/2026', t: [{ x: '🖼️ Ficha con diseño: las especies ahora usan los mismos íconos que la página web (la misma cara para todos los bovinos, también carne y leche).' }] },
@@ -7638,7 +7639,9 @@ const App = (() => {
       { h: 'Cortes quincenales de sucursal', p: esGerM, b: [['p', 'Cada día 15 y último del mes (aunque caiga en fin de semana; periodos del 1 al 15 y del 16 al último) se arma solo, por sucursal, lo vendido en la quincena menos lo devuelto, a precio de la lista asignada a la sucursal. Los productos propios de la asociación no se cobran.'],
         ['ol', ['Gerente: le llega un correo. Abre Sucursales → 🧾 Cortes quincenales, revisa, puede ⟳ Recalcular y toca ✔ Autorizar y enviar.', 'Dueño / administrador: revisa y toca ✔ Aprobar y enviar o ↩️ Regresar con observaciones (vuelve al gerente). No hace falta esperar a que el gerente lo autorice.', 'Pago: 💵 Registrar pago con monto, forma, cuenta y comprobante. Con pagos parciales queda Parcial; liquidado, Pagado.']],
         ['p', '👁️ Ver cómo va el periodo actual muestra el corte en curso antes de la fecha.'], ['p', 'Cada venta cuenta en la fecha de su nota: si una nota se edita después (por ejemplo, se le agregan piezas), lo agregado se queda en el periodo de la nota y no pasa al siguiente corte.'], ['p', '📅 Cambiar fechas (dueño o administrador, antes de que haya pagos): mueve el «Desde» o el «Hasta» del corte, por ejemplo para empezar el día siguiente a una nota que ya se pagó aparte. Pide un motivo, no deja cruzar fechas con otro corte de la sucursal, recalcula respetando los precios ajustados, y el siguiente corte automático empieza el día siguiente al «Hasta».', esJefeM], ['p', '✏️ Ajustar precios (solo el dueño, antes de que haya pagos): cambia el costo de los productos que acordaste con el gerente y escribe el motivo. Es solo para ese corte (el catálogo no cambia); los renglones quedan con ✏️ y la lista de referencia, se respetan si alguien recalcula, y el historial guarda el antes y el después.', 'dueno'], ['p', 'El precio de cada producto sale del catálogo (la lista de la sucursal). Si cambiaste la Matriz de precios, primero aplica los cambios en Productos › 🔄 Actualizar desde Matriz y luego ⟳ Recalcular.'], ['p', '➕ Armar un corte a mano sirve para otro periodo; ⚙️ Configurar activa el armado automático y excluye sucursales que no pagan corte.', esJefeM]] },
-      { h: 'Productos', p: 'inventario', b: [['p', 'Catálogo con claves, presentaciones, unidades de venta, precios por lista y control de lote y caducidad.'], ['p', '🛡️ Margen mínimo: ningún precio de lista puede quedar debajo del costo + el margen mínimo (8 % por omisión; el dueño lo cambia en Productos › Actualizar desde Matriz › Cambiar). Si al aplicar la Matriz o editar un producto algún precio queda abajo, no se guarda: aplica sin esos productos o (solo el dueño) autorízalo con un motivo, que queda en la bitácora.'], ['p', 'Altas, bajas y cambios de productos; desde la Matriz de precios se dan de alta productos nuevos en bloque.', 'productos_editar']] },
+      { h: 'Productos', p: 'inventario', b: [['p', 'Catálogo con claves, presentaciones, unidades de venta, precios por lista y control de lote y caducidad.'], ['p', '🛡️ Margen mínimo: ningún precio de lista puede quedar debajo del costo + el margen mínimo (8 % por omisión; el dueño lo cambia en Productos › Actualizar desde Matriz › Cambiar). Si al aplicar la Matriz o editar un producto algún precio queda abajo, no se guarda: aplica sin esos productos o (solo el dueño) autorízalo con un motivo, que queda en la bitácora.'], ['p', 'Altas, bajas y cambios de productos; desde la Matriz de precios se dan de alta productos nuevos en bloque.', 'productos_editar'],
+        ['p', '📗 Los precios se trabajan en el archivo «Matriz Listas de precios IV» (Google Sheets): pestaña «Lista de precios» para productos (costo, flete, % por lista, Activo e IVA) y pestaña «Servicios» para consultas y otros servicios (precio público directo). Para pasarlos a la app: Productos › 🔄 Actualizar desde Matriz › 📥 Leer la Matriz, revisa el antes → después y ✔ Aplicar. «Activo» viene sin marcar: márcalo cuando quieras que la Matriz active o desactive productos en la app.', 'productos_editar'],
+        ['p', '➕ Al dar de alta un producto en la app, se agrega solo su renglón al final de «Lista de precios» (con sus fórmulas y el IVA) o de «Servicios» si su categoría es de servicios. Ahí le pones su costo real y sus % y luego lo aplicas a la app.', 'productos_editar']] },
       { h: '📣 Publicaciones para Facebook', p: 'dueno', b: [['p', 'Menú › Clientes › 📣 Publicaciones. Es un banco de borradores: la app los arma y tú decides cuáles salen y cuándo.'],
         ['ul', ['✨ Proponer borradores nuevos: hasta 6 productos con foto (primero los que están en promoción y los de más existencia), los avisos de temporada del mes y un consejo GRAMSEE. No repite lo que ya está en la bandeja ni lo publicado en los últimos 60 días.', 'Toca un borrador para ver su imagen (formato vertical para Facebook e Instagram) y corregir el texto.', '🎨 Diseño: hay 6 estilos base (1 Diagonal audaz, 2 Editorial con paisaje, 3 Oferta explosiva, 4 Premium oscuro, 5 Pergamino / cuaderno —eliges 📜 Pergamino o 📓 Cuaderno abierto—, 6 Libro antiguo: el titular va escrito en la hoja izquierda y el producto, o los consejos a mano, en la derecha). Elige uno y cambia el titular, el subtítulo, el sello (¡OFERTA!, NUEVO…; vacío = sin sello), el texto del botón y los datos destacados del estilo 3 (uno por renglón: dato|texto). Toca «🔄 Ver cambios» para ver cómo queda y «💾 Guardar cambios» (o aprueba) para que se quede así. «↺ Diseño original» regresa a lo que propuso la app.', '🖼️ Fondo propio: «📤 Subir imagen» pone tu foto como fondo del estilo elegido (se guarda en Drive, carpeta Publicaciones_Fondos). «🗂️ Mis fondos» muestra las que ya subiste para usarlas otra vez (× la quita). «✖ Quitar» regresa al fondo del estilo. Con «Oscurecer el fondo» ajustas qué tanto se tiñe la foto para que el texto se lea.', 'La app sugiere el estilo 3 para promociones, el 1 para productos, el 2 para temporada y el 4 para consejos; tú lo cambias cuando quieras. El titular se achica solo si es largo.', '🗓️ Aprobar y programar: elige fecha y hora. 🗑️ Descartar lo quita de la bandeja (se puede regresar).', 'Mientras no esté conectada tu página: ⬇️ Imagen + 📋 Copiar texto, publícalo en Facebook y toca «✅ Ya la publiqué».', 'Nada se publica sin tu aprobación.']]] },
       { h: '🖼️ Ficha con diseño (para clientes)', p: ['inventario', 'listas_precios'], b: [['p', 'En 🔎 Ficha rápida o en el producto (📄 Ficha para compartir) toca «🖼️ Ficha con diseño». La app arma la hoja con tu logo, la foto del producto tal como está guardada (sin foto: queda en blanco), el logo del laboratorio que tengas en Proveedores (si no hay, su nombre), categoría, presentación, No. de registro, especies con su ícono y las secciones Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias (las vacías no salen).'],
@@ -8928,10 +8931,10 @@ const App = (() => {
     if (S.vista === 'productos') pintarSubnav();
     ({ cat: prodCatalogo, margen: prodMargen, port: prodPortafolio })[tab]();
   };
-  /* ---------- ACTUALIZAR PRECIOS DESDE LA MATRIZ (hoja "Matriz Precios Venta y CRM Int Vet") ---------- */
+  /* ---------- ACTUALIZAR PRECIOS DESDE LA MATRIZ (archivo "Matriz Listas de precios IV": pestañas «Lista de precios» y «Servicios») ---------- */
   V.matriz = () => {
     ($('#vista') || {}).innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">Actualizar precios desde la Matriz</h3>
-      <p class="muted" style="margin:4px 0 10px">Lee la hoja <b>Matriz Precios Venta y CRM Int Vet</b> (una pestaña por laboratorio) y compara cada producto por su <b>código = ID_Producto</b> contra los precios que tiene hoy la app.
+      <p class="muted" style="margin:4px 0 10px">Lee tu archivo <b>Matriz Listas de precios IV</b> (pestañas «Lista de precios» y «Servicios») y compara cada producto por su <b>código = ID_Producto</b> contra los precios, el IVA y el estado (Activo) que tiene hoy la app.
       Nada cambia hasta que presiones <b>Aplicar</b>, y cada cambio queda guardado en el historial.</p>
       <div class="acciones" style="justify-content:flex-start;margin:0"><button class="btn primario" onclick="App.leerMatriz()">📥 Leer la Matriz</button>
       <button class="btn" onclick="App.verHistPrecios()">🕘 Historial de cambios de precio</button></div></div><div id="mzCont"></div>`;
@@ -8942,19 +8945,21 @@ const App = (() => {
     try {
       const r = await pedir('matrizPreview', {});
       if (!$('#mzCont')) return;
-      S.mz = r; S.mzSel = {}; S.mzAlta = {}; S.mzCampos = S.mzCampos || r.campos.map(c => c.campo); S.mzVer = S.mzVer || 'cambios'; S.mzLab = ''; S.mzTxt = '';
+      S.mz = r; S.mzSel = {}; S.mzAlta = {}; S.mzCampos = (S.mzCampos || r.campos.filter(c => c.campo !== 'Activo').map(c => c.campo)).filter(c => r.campos.some(x => x.campo === c)); S.mzVer = S.mzVer || 'cambios'; S.mzLab = ''; S.mzTxt = '';
       r.filas.forEach(f => { if (f.existe && f.cambios && !f.alertas.some(a => /repetido/.test(a))) S.mzSel[f.id] = 1; });
       pintarMatriz();
     } catch (e) { if ($('#mzCont')) ($('#mzCont') || {}).innerHTML = '<div class="vacio">No se pudo leer la Matriz.</div>'; }
   }
-  const mzCamb = f => S.mz.campos.filter(c => S.mzCampos.indexOf(c.campo) >= 0 && f.existe && f.nuevo[c.campo] !== undefined && Math.abs(f.nuevo[c.campo] - (f.actual[c.campo] || 0)) > 0.004).length;
+  const mzDif = (f, c) => c.texto ? f.nuevo[c.campo] !== f.actual[c.campo] : Math.abs(f.nuevo[c.campo] - (f.actual[c.campo] || 0)) > 0.004;
+  const mzCamb = f => S.mz.campos.filter(c => S.mzCampos.indexOf(c.campo) >= 0 && f.existe && f.nuevo[c.campo] !== undefined && mzDif(f, c)).length;
+  const mzTxt = (c, v) => c.campo === 'TASA_IVA' ? ((S.mz.tasasNombre || {})[v] || v || '—') : (v || '—');
   function mzVisibles() {
     const t = (S.mzTxt || '').toLowerCase();
     return S.mz.filas.filter(f => (!S.mzLab || f.lab === S.mzLab) && (!t || (f.id + ' ' + f.nombre + ' ' + f.nombreMatriz).toLowerCase().indexOf(t) >= 0) &&
       (S.mzVer === 'todos' || (S.mzVer === 'cambios' && mzCamb(f) > 0) || (S.mzVer === 'alertas' && f.alertas.length) || (S.mzVer === 'noexisten' && !f.existe)));
   }
   function pintarMatriz() {
-    const r = S.mz, R = r.resumen, vis = mzVisibles(), labs = r.hojas.map(h => h.lab);
+    const r = S.mz, R = r.resumen, vis = mzVisibles(), labs = r.labs || r.hojas.map(h => h.lab);
     const selIds = Object.keys(S.mzSel).filter(id => S.mzSel[id]), selF = r.filas.filter(f => S.mzSel[f.id]);
     const nAlta = Object.keys(S.mzAlta || {}).filter(id => S.mzAlta[id]).length, visNuevos = vis.filter(f => !f.existe && !mzRep(f));
     const nCamb = selF.reduce((t, f) => t + mzCamb(f), 0);
@@ -8963,18 +8968,19 @@ const App = (() => {
     const celda = (f, c) => {
       const n = f.nuevo[c.campo], a = f.actual[c.campo];
       if (n === undefined) return '<span class="muted">—</span>';
+      if (c.texto) return !f.existe || n === a ? `<span class="${f.existe ? 'muted' : ''}">${esc(mzTxt(c, n))}</span>` : `<b>${esc(mzTxt(c, n))}</b><br><small class="muted">antes: ${esc(mzTxt(c, a))}</small>`;
       if (!f.existe) return `<b>${$$(n)}</b>`;
       const d = a ? (n - a) / a : null, igual = Math.abs(n - (a || 0)) <= 0.004;
       return igual ? `<span class="muted">${$$(n)}</span>` : `<b>${$$(n)}</b><br><small class="${d !== null && Math.abs(d) > 0.25 ? 'txt-mal' : 'muted'}">${$$(a || 0)}${d !== null ? ' · ' + (d > 0 ? '+' : '') + Math.round(d * 1000) / 10 + ' %' : ''}</small>`;
     };
     const kpi = (t, n, sub, ver) => `<div class="kpi${ver ? ' kpi-clic' : ''}" ${ver ? `onclick="App.mzFiltro('ver','${ver}')"` : ''}><small>${t}</small><b>${nf(n)}</b><span>${sub}</span></div>`;
     ($('#mzCont') || {}).innerHTML = `${avisos.length ? `<div class="tarjeta" style="border-color:var(--aviso)"><b>⚠️ Revisa estas pestañas de la Matriz:</b>${avisos.map(h => `<div class="muted" style="font-size:13px;margin-top:4px"><b>${esc(h.nombre)}:</b> ${h.avisos.map(esc).join(' · ')}</div>`).join('')}</div>` : ''}
-      <div class="kpis">${kpi('Productos en la Matriz', R.enMatriz, r.hojas.length + ' laboratorios', 'todos')}${kpi('Con precios diferentes', R.conCambios, 'a los de la app', 'cambios')}
+      <div class="kpis">${kpi('Productos en la Matriz', R.enMatriz, labs.length + ' laboratorios', 'todos')}${kpi('Con precios diferentes', R.conCambios, 'a los de la app', 'cambios')}
         ${kpi('Con alertas', R.conAlertas, 'revisar antes de aplicar', 'alertas')}${kpi('No existen en Productos', R.noExisten, 'código sin alta en la app', 'noexisten')}
         <div class="kpi kpi-clic" onclick="App.mzSinMatriz()"><small>Productos sin precio en la Matriz</small><b>${nf(R.sinMatriz)}</b><span>activos en la app</span></div></div>
       <p class="peq" style="margin:0 0 8px">🛡️ Margen mínimo de las listas: <b>${r.margenMin !== undefined ? r.margenMin : 8} %</b> sobre el costo — los precios debajo salen con alerta y no se aplican sin autorización del dueño.${puede('dueno') ? ' <a href="#" onclick="App.mzMargenCfg();return false">Cambiar</a>' : ''}</p>
-      <div class="tarjeta"><div style="font-size:13px;margin-bottom:6px"><b>Listas que se van a actualizar</b> <span class="muted">(desmarca las que no quieras tocar)</span></div>
-        <div class="mz-listas">${r.campos.map(c => `<label class="check"><input type="checkbox" ${S.mzCampos.indexOf(c.campo) >= 0 ? 'checked' : ''} onchange="App.mzCampo('${c.campo}', this.checked)"> ${esc(c.t)} <small class="muted">(col. ${c.col})</small></label>`).join('')}</div>
+      <div class="tarjeta"><div style="font-size:13px;margin-bottom:6px"><b>Listas y datos que se van a actualizar</b> <span class="muted">(desmarca los que no quieras tocar)</span></div>
+        <div class="mz-listas">${r.campos.map(c => `<label class="check"><input type="checkbox" ${S.mzCampos.indexOf(c.campo) >= 0 ? 'checked' : ''} onchange="App.mzCampo('${c.campo}', this.checked)"> ${esc(c.t)}${c.campo === 'Activo' ? ' <small class="muted">(SI/NO)</small>' : ''}</label>`).join('')}</div>
         <div class="fila" style="margin-top:10px"><label>Laboratorio<select onchange="App.mzFiltro('lab', this.value)">${opts([['', 'Todos']].concat(labs.map(l => [l, l])), S.mzLab)}</select></label>
           <label>Mostrar<select onchange="App.mzFiltro('ver', this.value)">${opts([['cambios', 'Solo con cambios'], ['todos', 'Todos'], ['alertas', 'Con alertas'], ['noexisten', 'No existen en Productos']], S.mzVer)}</select></label>
           <label>Buscar<input id="mzTxt" value="${esc(S.mzTxt || '')}" placeholder="Clave o nombre"></label></div></div>
@@ -9042,10 +9048,9 @@ const App = (() => {
   const mzRep = f => f.alertas.some(a => /repetido/.test(a));
   function mzAltaSel(id, on) { S.mzAlta[id] = on ? 1 : 0; pintarMatriz(); }
   function mzAltaTodo(on) { if (on) mzVisibles().filter(f => !f.existe && !mzRep(f)).forEach(f => S.mzAlta[f.id] = 1); else S.mzAlta = {}; pintarMatriz(); }
-  function mzLabSugerido(hoja, lab) {
-    const c = {}; S.mz.filas.forEach(f => { if (f.hoja === hoja && f.existe && f.labCat) c[f.labCat] = (c[f.labCat] || 0) + 1; });
-    const k = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
-    return k || lab;
+  function mzLabSugerido(hoja, lab) {   // el laboratorio viene en la Matriz; si ya existe en la app con otra escritura, usa la de la app
+    const ex = [...new Set((D().productos || []).map(p => p.lab).filter(Boolean))].find(x => norm(x).trim() === norm(lab || '').trim());
+    return ex || lab;
   }
   function mzAltaForm() {
     const l = S.mz.filas.filter(f => S.mzAlta[f.id] && !f.existe && !mzRep(f));
@@ -9054,7 +9059,7 @@ const App = (() => {
     const tasas = (D().catalogos || {}).tasasIva || [['T_0', '0 %']];
     const nom = f => f.presentacion && f.nombreMatriz.toLowerCase().indexOf(f.presentacion.toLowerCase()) < 0 ? f.nombreMatriz + ', ' + f.presentacion : f.nombreMatriz;
     const dl = (id, ops) => `<datalist id="${id}">${ops.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
-    modal('Dar de alta ' + l.length + ' productos desde la Matriz', `<p class="muted">Se crean <b>activos</b>, unidad <b>Pieza</b>, con control de lote y caducidad, y con todos los precios de la Matriz.
+    modal('Dar de alta ' + l.length + ' productos desde la Matriz', `<p class="muted">Se crean con el estado <b>Activo</b> de la Matriz, unidad <b>Pieza</b>, con control de lote y caducidad (los de «Servicios»: unidad Servicio y sin lote), y con todos los precios de la Matriz.
       Revisa el nombre, el laboratorio, la categoría y el <b>IVA</b>. Lo demás (registro, dosis, foto…) lo completas después en el Catálogo.</p>
       ${dl('mzDlLab', labs)}${dl('mzDlCat', cats)}
       <div class="fila" style="margin:8px 0"><label>Categoría para todos<input id="mzCatTodos" list="mzDlCat" placeholder="Elige o escribe"></label>
@@ -9063,8 +9068,8 @@ const App = (() => {
       ${l.map(f => `<tr data-alta="${esc(f.id)}"><td><b>${esc(f.id)}</b><br><small class="muted">${esc(f.lab)} · fila ${f.fila}</small></td>
         <td><input data-c="nombre" value="${esc(nom(f))}" style="min-width:170px"></td>
         <td><input data-c="lab" list="mzDlLab" value="${esc(mzLabSugerido(f.hoja, f.lab))}" style="min-width:115px"></td>
-        <td><input data-c="categoria" list="mzDlCat" placeholder="Categoría" style="min-width:115px"></td>
-        <td><select data-c="tasa" style="min-width:110px">${opts(tasas, 'T_0')}</select></td><td class="num">${f.nuevo.Precio_Aliado ? $$(f.nuevo.Precio_Aliado) : '—'}</td></tr>`).join('')}
+        <td><input data-c="categoria" list="mzDlCat" placeholder="Categoría" value="${esc(f.categoria || '')}" style="min-width:115px"></td>
+        <td><select data-c="tasa" style="min-width:110px">${opts(tasas, f.tasa || 'T_0')}</select></td><td class="num">${f.nuevo.Precio_Aliado ? $$(f.nuevo.Precio_Aliado) : '—'}</td></tr>`).join('')}
       </tbody></table></div>
       <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.mzAltaGuardar()">➕ Dar de alta ${l.length}</button></div>`);
   }
@@ -9091,14 +9096,14 @@ const App = (() => {
   }
   function mzSinMatriz() {
     const l = S.mz.sinMatriz;
-    modal('Productos activos sin precio en la Matriz (' + l.length + ')', `<p class="muted">Estos productos están dados de alta en la app pero su clave no aparece en ninguna pestaña de la Matriz. Revisa si la clave está escrita igual en los dos lugares.</p>` +
+    modal('Productos activos sin precio en la Matriz (' + l.length + ')', `<p class="muted">Estos productos están dados de alta en la app pero su clave no aparece en la Matriz (ni en «Lista de precios» ni en «Servicios»). Revisa si la clave está escrita igual en los dos lugares.</p>` +
       tabla([{ t: 'Clave', h: x => `<b>${esc(x.id)}</b>` }, { t: 'Producto', k: 'nombre' }, { t: 'Laboratorio', k: 'lab' }], l, { vacio: 'Todos los productos activos están en la Matriz 🎉' }));
   }
   async function verHistPrecios() {
     try {
       const l = await pedir('historialPrecios', {});
       modal('Historial de cambios de precio', tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Clave', h: x => `<b>${esc(x.id)}</b>` }, { t: 'Producto', k: 'producto' }, { t: 'Lista', k: 'lista' },
-        { t: 'Antes', num: 1, h: x => $$(x.antes) }, { t: 'Después', num: 1, h: x => `<b>${$$(x.despues)}</b>` }, { t: '%', num: 1, h: x => x.pct === null ? '—' : (x.pct > 0 ? '+' : '') + x.pct + ' %' },
+        { t: 'Antes', num: 1, h: x => typeof x.antes === 'number' ? $$(x.antes) : esc(x.antes) }, { t: 'Después', num: 1, h: x => `<b>${typeof x.despues === 'number' ? $$(x.despues) : esc(x.despues)}</b>` }, { t: '%', num: 1, h: x => x.pct === null ? '—' : (x.pct > 0 ? '+' : '') + x.pct + ' %' },
         { t: 'Usuario', cls: 'ocultar-movil', k: 'usuario' }, { t: 'Origen', cls: 'ocultar-movil', k: 'origen' }], l, { vacio: 'Todavía no hay cambios registrados' }));
     } catch (e) {}
   }
@@ -12247,7 +12252,9 @@ const App = (() => {
     datos.ID_Producto = nuevo ? f.ID_Producto : S.formIni.ID_Producto; datos.nuevo = nuevo;
     const foto = nuevo && $('#fotoNueva') && $('#fotoNueva').files[0];
     try {
-      await pedirMargen('guardarProducto', datos); toast('✔ Producto guardado');
+      const rg = await pedirMargen('guardarProducto', datos);
+      toast(nuevo && rg && rg.matriz ? '✔ Producto guardado y agregado a la Matriz de precios' : '✔ Producto guardado');
+      if (nuevo && rg && rg.matrizAviso && rg.matrizAviso !== 'ya estaba en la Matriz') setTimeout(() => toast('El producto se guardó, pero no se pudo agregar a la Matriz de precios: ' + rg.matrizAviso, true), 1500);
       if (foto) { try { await pedir('subirFotoProducto', { id: datos.ID_Producto, dataUri: await reducirImagen(foto, 1000) }); toast('✔ Producto y foto guardados'); } catch (e) { toast('El producto se guardó, pero la foto no. Agrégala desde Editar.', true); } }
       cerrarModal(); await refrescarDatos(true); V.productos();
     } catch (e) {}
