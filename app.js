@@ -1130,6 +1130,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 465, f: '08/12/2026', t: [{ x: '🐄 Precio socio ganadero / no socio: en las sucursales que lo tengan activo (Configuración › Sucursales › la sucursal), el cliente marcado como «socio ganadero» compra a la lista Socio ganadero y los demás a la lista No socio. La nota muestra el precio público y el precio especial de cada producto, el total a precio público, el descuento socio, el descuento adicional (si hay) y el total.', p: 'ventas' }, { x: '💲 En Productos: el detalle y la edición del producto ya muestran Costo sin flete, Socio ganadero y No socio, en el orden de la Matriz.', p: 'productos_editar' }] },
     { v: 464, f: '07/12/2026', t: [{ x: '🖨️ Listas para imprimir por sucursal: en Configuración › Sucursales el dueño marca, para cada sucursal, qué listas puede ver e imprimir su gerente en 💲 Lista de precios (desde Costo sin flete y Costo + flete hasta Público, incluidas Socio ganadero y No socio). Cada gerente elige cuál imprime de las que tiene. La venta no cambia.', p: 'listas_precios' }, { x: '📗 La Matriz ahora también pasa a la app «Costo sin flete», «Socio ganadero» y «No socio».', p: 'productos_editar' }] },
     { v: 463, f: '07/12/2026', t: [{ x: '📗 Precios desde tu nuevo archivo «Matriz Listas de precios IV»: «Actualizar desde Matriz» ahora lee las pestañas «Lista de precios» y «Servicios» (ya no el archivo con una pestaña por laboratorio). Además de los precios trae el IVA de cada producto y, si lo marcas, el estado Activo (SI/NO). ➕ Los productos que das de alta en la app se agregan solos a la Matriz.', p: 'productos_editar' }] },
     { v: 462, f: '06/12/2026', t: [{ x: '🎨 Publicaciones con 6 diseños base: al revisar un borrador eliges el estilo (Diagonal audaz, Editorial con paisaje, Oferta explosiva, Premium oscuro, Pergamino / cuaderno o Libro antiguo) y cambias titular, subtítulo, sello, botón y datos destacados. 🖼️ También puedes subir tu propia foto como fondo y reutilizarla después desde «Mis fondos». «🔄 Ver cambios» muestra cómo queda y «💾 Guardar cambios» lo deja así. Nada se publica sin tu aprobación.' }] },
@@ -2296,7 +2297,21 @@ const App = (() => {
     pintarLineasVenta();
   };
   /** Precio de venta de un producto con la lista elegida; en una sucursal nunca abajo de su mínimo (su lista asignada + 10 %). */
-  const precioVta = (p, lista) => { const v = Number(((p || {}).precios || {})[lista]) || 0, m = Number((p || {}).pmin) || 0; return m && v < m ? m : v; };
+  const precioVta = (p, lista) => { const pr = (p || {}).precios || {}; let v = Number(pr[lista]) || 0; if (!v && esListaSocio(lista)) v = Number(pr.Publico) || 0; const m = Number((p || {}).pmin) || 0; return m && v < m ? m : v; };
+  /* ---------- 🐄 PRECIO SOCIO / NO SOCIO (sucursales de asociación ganadera, p. ej. SPB) ---------- */
+  const esListaSocio = l => l === 'Socio ganadero' || l === 'No socio';
+  const sucPSoc = suc => !!(((D().config || {}).precioSocio || {})[suc || sucTrabajo()]);
+  /** En una sucursal con precio socio, la lista de la nota sale del cliente: socio → «Socio ganadero»; si no → «No socio». */
+  const listaSocioCli = (c, suc) => c && sucPSoc(suc) ? (c.socio ? 'Socio ganadero' : 'No socio') : '';
+  /** Resumen para la nota: total a precio público, descuento socio y descuento adicional. null si la nota no es socio / no socio. */
+  function socioNota(d) {
+    if (!esListaSocio(d.lista)) return null;
+    const ls = (d.lineas || []).filter(l => l.cant > 0);
+    const pub = r2(ls.reduce((t, l) => t + l.cant * Math.max(Number(l.pl) || 0, Number(l.precio) || 0), 0)), sub = r2(ls.reduce((t, l) => t + (l.sub !== undefined && l.sub !== null ? Number(l.sub) : l.cant * l.precio), 0));
+    const dSoc = r2(pub - sub); if (dSoc < 0.005) return null;
+    return { pub: pub, dSoc: dSoc, dAd: r2((Number(d.desc) || 0) + (Number(d.descPC) || 0)), socio: d.lista === 'Socio ganadero',
+      tDesc: d.lista === 'Socio ganadero' ? 'Descuento socio ganadero' : 'Descuento precio especial (no socio)', tPrecio: d.lista === 'Socio ganadero' ? 'P. socio' : 'P. especial' };
+  }
   /** Renglones con precio abajo del mínimo de la sucursal (texto para el aviso) o ''. */
   const bajoMinimo = lineas => { const l = lineas.filter(x => { const p = prod(x.id); return p && p.pmin && Number(x.precio) * (1 - (Number(x.desc) || 0) / 100) < p.pmin - 0.005; });
     return l.length ? l.map(x => prod(x.id).nombre.split(',')[0] + ' (mínimo ' + $$(prod(x.id).pmin) + ')').join(', ') : ''; };
@@ -2311,7 +2326,7 @@ const App = (() => {
       return;
     }
     if (forzar === 'corregir') v.cambiarCli = true;
-    v.cli = id; v.lista = c.lista && D().catalogos.listas.indexOf(c.lista) >= 0 ? c.lista : (D().catalogos.listaBase || 'Publico');
+    v.cli = id; v.lista = listaSocioCli(c, v.suc) || (c.lista && D().catalogos.listas.indexOf(c.lista) >= 0 ? c.lista : (D().catalogos.listaBase || 'Publico'));
     v.dias = c.credito || 0; v.metodo = v.dias > 0 ? 'PPD' : 'PUE'; v.usarMon = !!(c.mon && c.mon.saldo > 0);   // 🎁 monedero: se propone usarlo
     v.lineas.forEach(l => { const p = prod(l.id); if (p) l.precio = precioVta(p, v.lista); });
     guardarBorrador(); V.venta();
@@ -2408,14 +2423,16 @@ const App = (() => {
     // 🎁 monedero de cumpleaños (solo ventas nuevas con conexión): baja el total de los productos, no el flete
     const mc = v.cli && v !== S.cot && !v.editId ? (cliente(v.cli) || {}).mon : null, monDisp = mc && mc.saldo > 0 && !(v.cli && (cliente(v.cli).cum || {}).est === 'moroso') ? mc : null;
     const mon = monDisp && v.usarMon && navigator.onLine !== false ? r2(Math.min(monDisp.saldo, Math.max(0, antesMon - asocT))) : 0;   // el monedero no paga productos de la asociación
-    return { asoc: asocT, imps: imps, brutos: brutos, descs: descs, ivas: ivas, cums: cums, cum: r2(cum), cumInfo: cc || null, mon: mon, monInfo: monDisp, sub: r2(sub), desc: r2(desc), descPC: descPC, iva: r2(iva), flete: v.clientePaga === false ? 0 : r2(v.flete), total: r2(antesMon - mon + (v.clientePaga === false ? 0 : Number(v.flete) || 0)) };
+    const pub = esListaSocio(v.lista) ? r2(v.lineas.reduce((t, l) => { const p = prod(l.id) || {}; return t + l.cant * Math.max(Number(l.pl) || Number((p.precios || {}).Publico) || 0, Number(l.precio) || 0); }, 0)) : 0;
+    return { pub: pub, dSoc: pub ? r2(pub - sub) : 0, asoc: asocT, imps: imps, brutos: brutos, descs: descs, ivas: ivas, cums: cums, cum: r2(cum), cumInfo: cc || null, mon: mon, monInfo: monDisp, sub: r2(sub), desc: r2(desc), descPC: descPC, iva: r2(iva), flete: v.clientePaga === false ? 0 : r2(v.flete), total: r2(antesMon - mon + (v.clientePaga === false ? 0 : Number(v.flete) || 0)) };
   }
   function totalesVenta() {
     const v = S.venta, t = calcVenta(v);
     document.querySelectorAll('#vLineas .linea[data-i]').forEach(r => { const i = +r.dataset.i, sp = r.querySelector('[data-iva]');
       r.querySelector('[data-imp]').innerHTML = $$(t.imps[i]) + (t.cums[i] ? ' <small class="cum-lin" title="Regalo de cumpleaños">🎂 −' + $$(t.cums[i]) + '</small>' : ''); if (sp) sp.textContent = $$(t.ivas[i]); });
-    ($('#vTot') || {}).innerHTML = `<div><span>Subtotal</span><span>${$$(t.sub)}</span></div>
-      ${t.desc ? `<div><span>Descuentos</span><span>−${$$(t.desc)}</span></div>` : ''}${t.cum ? `<div class="cum-tot"><span>🎂 Regalo de cumpleaños ${t.cumInfo.pct} % (al ${esc(t.cumInfo.hasta)})</span><span>−${$$(t.cum)}</span></div>` : ''}${t.descPC ? `<div><span>Pronto pago</span><span>−${$$(t.descPC)}</span></div>` : ''}
+    const so = t.dSoc > 0.005 ? (v.lista === 'Socio ganadero' ? 'Descuento socio ganadero' : 'Descuento precio especial (no socio)') : '';
+    ($('#vTot') || {}).innerHTML = `${so ? `<div class="peq"><span>🐄 ${v.lista === 'Socio ganadero' ? 'Cliente SOCIO ganadero' : 'Cliente NO socio'}</span><span></span></div><div><span>Total de la venta (precio público)</span><span>${$$(t.pub)}</span></div><div><span>${so}</span><span>−${$$(t.dSoc)}</span></div>` : `<div><span>Subtotal</span><span>${$$(t.sub)}</span></div>`}
+      ${t.desc ? `<div><span>${so ? 'Descuento adicional' : 'Descuentos'}</span><span>−${$$(t.desc)}</span></div>` : ''}${t.cum ? `<div class="cum-tot"><span>🎂 Regalo de cumpleaños ${t.cumInfo.pct} % (al ${esc(t.cumInfo.hasta)})</span><span>−${$$(t.cum)}</span></div>` : ''}${t.descPC ? `<div><span>Pronto pago</span><span>−${$$(t.descPC)}</span></div>` : ''}
       ${t.cumInfo && t.cumInfo.est === 'franja' ? `<div class="aviso-mal peq" style="display:block">🎂 Cumpleaños vigente al ${esc(t.cumInfo.hasta)}, pero tiene notas con más de ${t.cumInfo.sano} días (${esc(t.cumInfo.notas)} · ${$$(t.cumInfo.tot)}): sus compras no llevan el regalo. Si liquida esas notas completas dentro de su periodo, al cobrarlas se le bonifica el ${t.cumInfo.pct} %.</div>`
         : t.cumInfo && t.cumInfo.est === 'moroso' ? `<div class="aviso-mal peq" style="display:block">🎂 Cumpleaños vigente, pero tiene notas con más de ${t.cumInfo.moroso} días (${esc(t.cumInfo.notas)}): no aplica ningún regalo hasta que se ponga al corriente.</div>`
         : t.cumInfo && t.cumInfo.venc ? `<div class="aviso-mal peq" style="display:block">🎂 Cumpleaños vigente al ${esc(t.cumInfo.hasta)}, pero tiene notas vencidas: el regalo no aplica hasta que las liquide.</div>` : t.cumInfo && !t.cum && v.lineas.length ? `<div class="muted peq" style="display:block">🎂 Cumpleaños vigente al ${esc(t.cumInfo.hasta)}; ningún producto de esta nota aplica (promoción, margen bajo, precio rebajado o descuento propio).</div>` : ''}
@@ -2695,7 +2712,7 @@ const App = (() => {
       sub: t.sub, desc: r2(t.desc + t.cum + (t.mon || 0)), descPC: t.descPC, iva: t.iva, flete: t.flete, total: t.total, cobrado: params.pago ? params.pago.monto : 0,
       saldo: t.total - (params.pago ? params.pago.monto : 0), estatus: params.Estatus, sucursal: { id: v.suc, nombre: sucNom(v.suc) }, vendedor: U().nombre,
       envio: ((D().catalogos.paqueterias || []).find(x => x.id === params.ID_Flete) || { nombre: 'Entrega física' }).nombre, guia: params.No_Guia,
-      lineas: v.lineas.map((l, i) => ({ nombre: (prod(l.id) || {}).nombre, prod: l.id, cant: l.cant, precio: l.precio, sub: t.brutos[i], desc: t.descs[i], iva: t.ivas[i], total: t.imps[i], lote: l.lote ? 'Elegido' : 'Auto', cad: '' })),
+      lineas: v.lineas.map((l, i) => ({ nombre: (prod(l.id) || {}).nombre, prod: l.id, cant: l.cant, precio: l.precio, pl: esListaSocio(v.lista) ? Number(((prod(l.id) || {}).precios || {}).Publico) || 0 : 0, sub: t.brutos[i], desc: t.descs[i], iva: t.ivas[i], total: t.imps[i], lote: l.lote ? 'Elegido' : 'Auto', cad: '' })),
       cobros: [] };
     S.notaOff = d;
     return htmlNota(d, true);
@@ -2727,7 +2744,8 @@ const App = (() => {
     L('Crédito: ' + (d.dias || 0) + ' días' + (d.venc ? ' · Vence ' + d.venc : ''), { p: 1 });
     if (d.vendedor) L('Vendedor: ' + d.vendedor, { p: 1 });
     S_();
-    const tkL = l => { L(l.nombre || l.prod || '', { n: 1 }); D2(nf(l.cant) + ' × ' + $$(l.precio) + (l.desc ? ' − desc. ' + $$(l.desc) : ''), $$((l.sub || l.cant * l.precio) - (l.desc || 0))); };
+    const sn = socioNota(d);
+    const tkL = l => { L(l.nombre || l.prod || '', { n: 1 }); if (sn && l.pl > l.precio + 0.005) L('Público ' + $$(l.pl) + ' · ' + sn.tPrecio + ' ' + $$(l.precio), { p: 1 }); D2(nf(l.cant) + ' × ' + $$(l.precio) + (l.desc ? ' − desc. ' + $$(l.desc) : ''), $$((l.sub || l.cant * l.precio) - (l.desc || 0))); };
     const tkLs = (d.lineas || []).filter(l => l.cant > 0), tkA = tkLs.filter(esAsocL);
     tkLs.filter(l => !esAsocL(l)).forEach(tkL);
     if (tkA.length) {   // 🤝 productos de la asociación en su propio bloque
@@ -2735,7 +2753,8 @@ const App = (() => {
       S_(); L('PRODUCTOS DE ' + String(nA).toUpperCase(), { n: 1 }); L('(no facturables)', { p: 1 }); tkA.forEach(tkL); D2('Subtotal ' + nA, $$(tA), { n: 1 });
     }
     S_();
-    D2('Subtotal', $$(d.sub)); if (d.desc) D2('Descuento', '−' + $$(d.desc)); if (d.descPC) D2('Pronto pago', '−' + $$(d.descPC));
+    if (sn) { D2('Total de la venta (público)', $$(sn.pub)); D2(sn.tDesc, '−' + $$(sn.dSoc)); if (sn.dAd) D2('Descuento adicional', '−' + $$(sn.dAd)); }
+    else { D2('Subtotal', $$(d.sub)); if (d.desc) D2('Descuento', '−' + $$(d.desc)); if (d.descPC) D2('Pronto pago', '−' + $$(d.descPC)); }
     D2('IVA', $$(d.iva)); if (d.flete) D2('Flete', $$(d.flete));
     D2('TOTAL', $$(d.total), { n: 1, g: 1 }); D2('Pagado', $$(d.cobrado || 0)); D2('SALDO', $$(d.saldo || 0), { n: 1, g: 1 });
     if (d.letras) L('(' + d.letras + ')', { p: 1, c: 1 });
@@ -2880,12 +2899,13 @@ const App = (() => {
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
         <div><b>${esc(d.razon || d.cliente)}</b>${d.razon && d.razon !== d.cliente ? '<br>' + esc(d.cliente) : ''}<br>${d.rfc ? 'RFC ' + esc(d.rfc) : ''} ${esc(d.domicilio || '')}${fiscalHtml(d.fiscal)}</div>
         <div style="text-align:right">Crédito: ${d.dias} días ${d.venc ? '· Vence ' + esc(d.venc) : ''}<br>Vendedor: ${esc(d.vendedor || '')}<br>Envío: ${esc(d.envio || 'Entrega física')}${d.guia ? ' · Guía ' + esc(d.guia) : ''}</div></div>
-      ${(() => { const canc = !offline && d.id && !bloq && viva && puede('ventas_cancelar'); return `
-      <div class="tabla-cont"><table><thead><tr><th class="num">Cant.</th><th>Producto</th><th>Lote</th><th>Cad.</th><th class="num">Precio</th><th class="num">Importe</th><th class="num">IVA $</th><th class="num">Total</th>${canc ? '<th class="no-imprimir"></th>' : ''}</tr></thead><tbody>
-      ${ordenAsoc(d.lineas.filter(l => l.cant > 0 || !d.id || d.estatus === 'Cancelado')).map(l => `<tr><td class="num">${l.cant > 0 ? nf(l.cant) : '<small class="error">cancelado</small>'}</td><td>${esc(l.nombre)}${esAsocL(l) ? ` <span class="etq av">🤝 ${esc(d.asoc ? d.asoc.nombre : asocNom(d.sucursal.id || d.suc))}</span>` : ''}</td><td>${esc(l.lote || (d.estatus === 'Pendiente' ? 'Se asigna al entregar' : ''))}</td><td>${esc(l.cad || '')}</td><td class="num">${$$(l.precio)}</td>${(() => { const im = Math.round(((l.sub !== undefined && l.sub !== null ? l.sub : l.cant * l.precio) - (l.desc || 0)) * 100) / 100, iv = l.iva !== undefined && l.iva !== null ? l.iva : Math.max(0, Math.round(((l.total || 0) - im) * 100) / 100); return `<td class="num">${$$(im)}</td><td class="num">${$$(iv)}</td><td class="num"><b>${$$(l.total !== undefined ? l.total : im + iv)}</b></td>`; })()}${canc ? `<td class="no-imprimir">${l.cant > 0 ? `<button class="btn chico peligro" onclick="App.formCancelarLinea('${d.id}','${esc(l.idDet)}')">Cancelar</button>` : ''}</td>` : ''}</tr>`).join('')}`; })()}
+      ${(() => { const canc = !offline && d.id && !bloq && viva && puede('ventas_cancelar'), sn = socioNota(d); return `
+      <div class="tabla-cont"><table><thead><tr><th class="num">Cant.</th><th>Producto</th><th>Lote</th><th>Cad.</th>${sn ? '<th class="num">P. público</th>' : ''}<th class="num">${sn ? sn.tPrecio : 'Precio'}</th><th class="num">Importe</th><th class="num">IVA $</th><th class="num">Total</th>${canc ? '<th class="no-imprimir"></th>' : ''}</tr></thead><tbody>
+      ${ordenAsoc(d.lineas.filter(l => l.cant > 0 || !d.id || d.estatus === 'Cancelado')).map(l => `<tr><td class="num">${l.cant > 0 ? nf(l.cant) : '<small class="error">cancelado</small>'}</td><td>${esc(l.nombre)}${esAsocL(l) ? ` <span class="etq av">🤝 ${esc(d.asoc ? d.asoc.nombre : asocNom(d.sucursal.id || d.suc))}</span>` : ''}</td><td>${esc(l.lote || (d.estatus === 'Pendiente' ? 'Se asigna al entregar' : ''))}</td><td>${esc(l.cad || '')}</td>${sn ? `<td class="num">${$$(Math.max(Number(l.pl) || 0, l.precio))}</td>` : ''}<td class="num">${$$(l.precio)}</td>${(() => { const im = Math.round(((l.sub !== undefined && l.sub !== null ? l.sub : l.cant * l.precio) - (l.desc || 0)) * 100) / 100, iv = l.iva !== undefined && l.iva !== null ? l.iva : Math.max(0, Math.round(((l.total || 0) - im) * 100) / 100); return `<td class="num">${$$(im)}</td><td class="num">${$$(iv)}</td><td class="num"><b>${$$(l.total !== undefined ? l.total : im + iv)}</b></td>`; })()}${canc ? `<td class="no-imprimir">${l.cant > 0 ? `<button class="btn chico peligro" onclick="App.formCancelarLinea('${d.id}','${esc(l.idDet)}')">Cancelar</button>` : ''}</td>` : ''}</tr>`).join('')}`; })()}
       </tbody></table></div>
       <div class="sellos-zona">${pagada || (d.facturadaTotal && d.estatus !== 'Cancelado' && d.estatus !== 'Devuelto') ? `<div class="sellos">${pagada ? '<span class="sello pagado">PAGADO</span>' : ''}${d.facturadaTotal && d.estatus !== 'Cancelado' && d.estatus !== 'Devuelto' ? '<span class="sello facturado">FACTURADO</span>' : ''}</div>` : ''}
-      <div class="totales" style="margin-top:10px"><div><span>Subtotal</span><span>${$$(d.sub)}</span></div>${d.desc ? `<div><span>Descuento</span><span>−${$$(d.desc)}</span></div>` : ''}${d.descPC ? `<div><span>Pronto pago</span><span>−${$$(d.descPC)}</span></div>` : ''}
+      <div class="totales" style="margin-top:10px">${(() => { const sn = socioNota(d); return sn ? `<div><span>Total de la venta (precio público)</span><span>${$$(sn.pub)}</span></div><div><span>${sn.tDesc}</span><span>−${$$(sn.dSoc)}</span></div>${sn.dAd ? `<div><span>Descuento adicional</span><span>−${$$(sn.dAd)}</span></div>` : ''}`
+        : `<div><span>Subtotal</span><span>${$$(d.sub)}</span></div>${d.desc ? `<div><span>Descuento</span><span>−${$$(d.desc)}</span></div>` : ''}${d.descPC ? `<div><span>Pronto pago</span><span>−${$$(d.descPC)}</span></div>` : ''}`; })()}
       <div><span>IVA</span><span>${$$(d.iva)}</span></div>${d.flete ? `<div><span>Flete</span><span>${$$(d.flete)}</span></div>` : ''}<div class="gran"><span>Total</span><span>${$$(d.total)}</span></div>
       ${(() => { const la = d.lineas.filter(l => l.cant > 0 && esAsocL(l)); if (!la.length) return ''; const tA = d.asoc ? d.asoc.total : r2(la.reduce((t, l) => t + (l.total || 0), 0) * (1 - (Number(d.descPCPct) || 0) / 100));
         return `<div class="muted"><span>🤝 Incluye de ${esc(d.asoc ? d.asoc.nombre : asocNom(d.sucursal.id || d.suc))} (no facturable)</span><span>${$$(tA)}</span></div>`; })()}
@@ -3647,7 +3667,7 @@ const App = (() => {
   }
   function elegirClienteCot(id) {
     const v = S.cot, c = cliente(id);
-    v.cli = id; v.lista = c.lista && D().catalogos.listas.indexOf(c.lista) >= 0 ? c.lista : (D().catalogos.listaBase || 'Publico');
+    v.cli = id; v.lista = listaSocioCli(c, v.suc) || (c.lista && D().catalogos.listas.indexOf(c.lista) >= 0 ? c.lista : (D().catalogos.listaBase || 'Publico'));
     v.lineas.forEach(l => { const p = prod(l.id); if (p) l.precio = precioVta(p, v.lista); });
     guardarBorradorCot(); V.cotizaciones('nueva');
   }
@@ -5581,6 +5601,9 @@ const App = (() => {
         <label>Teléfono<input id="sfTel" type="tel" value="${esc(s.tel || '')}"></label><label>Correo<input id="sfMail" type="email" value="${esc(s.email || '')}"></label></div>
       <label>Dirección<input id="sfDir" value="${esc(s.direccion || '')}"></label><label>Observaciones<input id="sfObs" value="${esc(s.obs || '')}"></label>
       <label>🎯 Meta de venta mensual (sin IVA)<input id="sfMeta" type="number" min="0" step="1000" value="${esc(s.meta || '')}" placeholder="vacío = suma de las metas de sus vendedores"></label>
+      <div class="tarjeta" style="margin-top:12px"><h4 style="margin:0 0 6px">🐄 Precio socio ganadero / no socio</h4>
+        <label class="check"><input type="checkbox" id="spSoc" ${r.precioSocio ? 'checked' : ''}> Vender con precio especial según el cliente</label>
+        <p class="muted peq" style="margin:4px 0 0">Si el cliente es <b>socio ganadero</b> (se marca en su ficha) se le cobra la lista «Socio ganadero»; si no, la lista «No socio». En la nota ve el precio público de cada producto, su precio especial, el descuento y el total.</p></div>
       <div class="tarjeta" style="margin-top:12px"><h4 style="margin:0 0 6px">🛡️ Control de compras por volumen</h4>
         <label class="check"><input type="checkbox" id="slAct" ${L.activo ? 'checked' : ''}> Activar en esta sucursal</label>
         <div class="rejilla"><label>Quien no es socio: piezas por producto a la semana<input type="number" id="slNo" min="0" step="1" value="${L.piezasNoSocio}"></label>
@@ -5604,6 +5627,7 @@ const App = (() => {
     const p = { id: id, nombre: $('#sfNom').value, clave: $('#sfClave') ? $('#sfClave').value : '', corto: $('#sfCorto') ? $('#sfCorto').value : '', tipo: $('#sfTipo').value, lista: $('#sfLista').value,
       estado: $('#sfEdo').value, responsable: $('#sfResp').value, pagos: $('#sfPag').value, tel: $('#sfTel').value, email: $('#sfMail').value, direccion: $('#sfDir').value, obs: $('#sfObs').value, meta: $('#sfMeta') ? $('#sfMeta').value : undefined,
       asoc: { activo: $('#saAct').checked, nombre: $('#saNom').value, comision: $('#saCom').value },
+      precioSocio: $('#spSoc') ? $('#spSoc').checked : undefined,
       limites: { activo: $('#slAct').checked, todos: $('#slTodos').value === '1', productos: S.limProd || [], piezasNoSocio: $('#slNo').value, tolerancia: $('#slTol').value, socioInicial: $('#slIni').value } };
     try { const r = await pedir('guardarSucursal', p); cerrarModal(); toast(id ? '✔ Sucursal actualizada' : '✔ Sucursal ' + r.id + ' dada de alta'); if (typeof refrescarDatos === 'function') { await refrescarDatos(true); if (S.vista === 'config') V.config(); } } catch (e) {}
   }
@@ -7673,6 +7697,9 @@ const App = (() => {
         ['ul', ['✨ Proponer borradores nuevos: hasta 6 productos con foto (primero los que están en promoción y los de más existencia), los avisos de temporada del mes y un consejo GRAMSEE. No repite lo que ya está en la bandeja ni lo publicado en los últimos 60 días.', 'Toca un borrador para ver su imagen (formato vertical para Facebook e Instagram) y corregir el texto.', '🎨 Diseño: hay 6 estilos base (1 Diagonal audaz, 2 Editorial con paisaje, 3 Oferta explosiva, 4 Premium oscuro, 5 Pergamino / cuaderno —eliges 📜 Pergamino o 📓 Cuaderno abierto—, 6 Libro antiguo: el titular va escrito en la hoja izquierda y el producto, o los consejos a mano, en la derecha). Elige uno y cambia el titular, el subtítulo, el sello (¡OFERTA!, NUEVO…; vacío = sin sello), el texto del botón y los datos destacados del estilo 3 (uno por renglón: dato|texto). Toca «🔄 Ver cambios» para ver cómo queda y «💾 Guardar cambios» (o aprueba) para que se quede así. «↺ Diseño original» regresa a lo que propuso la app.', '🖼️ Fondo propio: «📤 Subir imagen» pone tu foto como fondo del estilo elegido (se guarda en Drive, carpeta Publicaciones_Fondos). «🗂️ Mis fondos» muestra las que ya subiste para usarlas otra vez (× la quita). «✖ Quitar» regresa al fondo del estilo. Con «Oscurecer el fondo» ajustas qué tanto se tiñe la foto para que el texto se lea.', 'La app sugiere el estilo 3 para promociones, el 1 para productos, el 2 para temporada y el 4 para consejos; tú lo cambias cuando quieras. El titular se achica solo si es largo.', '🗓️ Aprobar y programar: elige fecha y hora. 🗑️ Descartar lo quita de la bandeja (se puede regresar).', 'Mientras no esté conectada tu página: ⬇️ Imagen + 📋 Copiar texto, publícalo en Facebook y toca «✅ Ya la publiqué».', 'Nada se publica sin tu aprobación.']]] },
       { h: '🖼️ Ficha con diseño (para clientes)', p: ['inventario', 'listas_precios'], b: [['p', 'En 🔎 Ficha rápida o en el producto (📄 Ficha para compartir) toca «🖼️ Ficha con diseño». La app arma la hoja con tu logo, la foto del producto tal como está guardada (sin foto: queda en blanco), el logo del laboratorio que tengas en Proveedores (si no hay, su nombre), categoría, presentación, No. de registro, especies con su ícono y las secciones Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias (las vacías no salen).'],
         ['ul', ['📤 WhatsApp: en el celular la comparte como imagen; en la computadora la copia para pegarla en el chat.', '⬇️ Imagen (PNG) o 📄 PDF para imprimir o mandar por correo.', 'Las especies salen de lo que dice el campo Especies del producto (Bovinos, Bovinos de carne / leche, Ovinos, Caprinos, Equinos, Porcinos, Caninos, Felinos, Aves, Abejas; «Todas las especies» muestra las principales). Si un ícono no aparece, revisa cómo está escrito.', 'Para corregir un dato de la ficha, edita el producto: la ficha siempre sale con lo más reciente.', '📦 Todas las fichas con diseño (ZIP): en la Ficha rápida, una por producto (las presentaciones juntas). Deja la pantalla abierta mientras termina.']]] },
+      { h: '🐄 Precio socio ganadero / no socio', p: 'ventas', b: [['p', 'En las sucursales con esta opción activa (p. ej. SPB), al dar de alta al cliente se marca «¿Es socio ganadero?». En la venta, el socio compra a la lista «Socio ganadero» y quien no es socio a la lista «No socio»; si un producto aún no tiene ese precio, se cobra a precio público.'],
+        ['p', 'La nota (pantalla, PDF y ticket) muestra por producto el precio público y el precio especial, y al final: Total de la venta (precio público), Descuento socio, Descuento adicional (si se dio un descuento o pronto pago) y el Total.'],
+        ['p', 'Dueño: se activa en ⚙️ Configuración › Sucursales › toca la sucursal › «🐄 Precio socio ganadero / no socio».', 'dueno']] },
       { h: '🖨️ Lista de precios para imprimir', p: 'listas_precios', b: [['p', 'Productos › 💲 Lista de precios: elige la lista (o «Todas las listas a la vez»), filtra por categoría o laboratorio, marca productos y toca 🖨️ Imprimir / PDF.'],
         ['p', 'En una sucursal solo aparecen las listas que el dueño le dio a esa sucursal; de esas, cada quien imprime la que quiera.', () => !U().todasSucursales],
         ['p', 'Dueño: en ⚙️ Configuración › Sucursales, debajo de la lista de sucursales, marca para cada una qué listas puede imprimir (💰 Costo sin flete y Costo + flete muestran tu costo; Socio ganadero y No socio son las de la sucursal SPB). Si no marcas nada, cada sucursal ve las de siempre (su lista y las más caras). La venta no cambia.', 'dueno']] },
@@ -11284,9 +11311,9 @@ const App = (() => {
     y += hC + 12;
     // --- tablas de productos
     const tabla = (ls) => {
-      const conLote = ls.some(l => l.lote || l.cad), conDesc = ls.some(l => l.desc);
+      const conLote = ls.some(l => l.lote || l.cad), conDesc = ls.some(l => l.desc), snP = socioNota(d);
       const cols = [{ t: 'Cant.', w: 0.55, al: 'center' }, { t: 'Producto', w: conLote ? 2.7 : 3.6 }].concat(conLote ? [{ t: 'Lote', w: 0.85, al: 'center' }, { t: 'Caducidad', w: 0.9, al: 'center' }] : [])
-        .concat([{ t: 'Precio unit.', w: 0.95, al: 'right' }]).concat(conDesc ? [{ t: 'Descuento', w: 0.9, al: 'right' }] : []).concat([{ t: 'Importe', w: 0.95, al: 'right' }, { t: 'IVA', w: 0.75, al: 'right' }, { t: 'Total', w: 0.95, al: 'right' }]);
+        .concat(snP ? [{ t: 'P. público', w: 0.95, al: 'right' }] : []).concat([{ t: snP ? snP.tPrecio : 'Precio unit.', w: 0.95, al: 'right' }]).concat(conDesc ? [{ t: 'Descuento', w: 0.9, al: 'right' }] : []).concat([{ t: 'Importe', w: 0.95, al: 'right' }, { t: 'IVA', w: 0.75, al: 'right' }, { t: 'Total', w: 0.95, al: 'right' }]);
       const tf = cols.reduce((a, c) => a + c.w, 0), an = cols.map(c => AN * c.w / tf), xs = an.map((w, i) => M + an.slice(0, i).reduce((a, b) => a + b, 0));
       const tx = (t, i, yy) => { const c = cols[i]; pdf.text(t, c.al === 'right' ? xs[i] + an[i] - 5 : c.al === 'center' ? xs[i] + an[i] / 2 : xs[i] + 5, yy, { align: c.al || 'left' }); };
       const encab = () => { relleno(V); pdf.rect(M, y, AN, 19, 'F'); fuente('bold', 8); color([255, 255, 255]); cols.forEach((c, i) => tx(txtPdf(c.t), i, y + 12.5)); y += 19; };
@@ -11298,17 +11325,18 @@ const App = (() => {
         relleno(V3); pdf.rect(xs[cols.length - 1], y, an[cols.length - 1], h, 'F');
         color(TX); fuente('normal', 8.5); tx(nf(l.cant), 0, y + 12); fuente('bold', 8.5); nom.forEach((t, k) => pdf.text(t, xs[1] + 5, y + 12 + k * 10)); fuente('normal', 8.5);
         let i = 2; if (conLote) { tx(txtPdf(l.lote || ''), i++, y + 12); tx(txtPdf(l.cad || ''), i++, y + 12); }
+        if (snP) tx($$(Math.max(Number(l.pl) || 0, l.precio)), i++, y + 12);
         tx($$(l.precio), i++, y + 12); if (conDesc) tx(l.desc ? '-' + $$(l.desc) : '-', i++, y + 12);
         tx($$(l.importe), i++, y + 12); tx($$(l.iva), i++, y + 12); fuente('bold', 8.5); tx($$(r2c(l.importe + l.iva)), i, y + 12);
         y += h; pdf.setDrawColor(223, 232, 220); pdf.setLineWidth(0.6); pdf.line(M, y, W - M, y); });
       if (y + 20 > limite) { pdf.addPage(); y = M; }
       relleno(V2); pdf.rect(M, y, AN, 20, 'F'); fuente('bold', 8.5); color(TX);
-      let k = 2 + (conLote ? 2 : 0); pdf.text('Suma de los productos', xs[k] + an[k] - 5, y + 13, { align: 'right' }); k++;
+      let k = 2 + (conLote ? 2 : 0) + (snP ? 1 : 0); pdf.text('Suma de los productos', xs[k] + an[k] - 5, y + 13, { align: 'right' }); k++;
       if (conDesc) tx(sD ? '-' + $$(sD) : '-', k++, y + 13); tx($$(sI), k++, y + 13); tx($$(sV), k++, y + 13); tx($$(r2c(sI + sV)), k, y + 13);
       y += 20;
     };
     const lin = l => { const imp = r2c((l.sub !== undefined && l.sub !== null ? l.sub : l.cant * l.precio) - (l.desc || 0)); const iva = l.iva !== undefined && l.iva !== null ? l.iva : Math.max(0, r2c((l.total || 0) - imp));
-      return { cant: l.cant, nombre: l.nombre, lote: l.lote || (d.estatus === 'Pendiente' ? 'Se asigna al entregar' : ''), cad: l.cad, precio: l.precio, desc: l.desc || 0, importe: imp, iva: iva }; };
+      return { cant: l.cant, nombre: l.nombre, lote: l.lote || (d.estatus === 'Pendiente' ? 'Se asigna al entregar' : ''), cad: l.cad, precio: l.precio, pl: l.pl || 0, desc: l.desc || 0, importe: imp, iva: iva }; };
     const propias = (d.lineas || []).filter(l => l.cant > 0 && !l.asoc), deAsoc = (d.lineas || []).filter(l => l.cant > 0 && l.asoc);
     if (propias.length || !deAsoc.length) tabla(propias.map(lin));
     if (deAsoc.length) {
@@ -11327,7 +11355,10 @@ const App = (() => {
     if (pagado && ico.selloPagado) { const w = 150, h = w * ico.selloPagado.h / ico.selloPagado.w; pdf.addImage(ico.selloPagado.data, 'PNG', M + 20, yl + 2, w, h); yl += h + 6; }
     if (facturado && ico.selloFacturado) { const w = 178, h = w * ico.selloFacturado.h / ico.selloFacturado.w; pdf.addImage(ico.selloFacturado.data, 'PNG', M + 20, yl + 2, w, h); yl += h + 6; }
     let yt = y; const tfila = (a, b, bold) => { pdf.setDrawColor(227, 232, 227); pdf.setLineWidth(0.6); fuente(bold ? 'bold' : 'normal', 9); color(TX); fuente('bold', 9); pdf.text(txtPdf(a), xT + 10, yt + 13); fuente('normal', 9); pdf.text(txtPdf(b), W - M - 10, yt + 13, { align: 'right' }); yt += 19; pdf.line(xT, yt, W - M, yt); };
-    tfila('Subtotal', $$(d.sub)); if (d.desc) tfila('Descuento', '-' + $$(d.desc)); if (d.descPC) tfila('Pronto pago', '-' + $$(d.descPC)); tfila('IVA (suma de los productos)', $$(d.iva)); if (d.flete) tfila('Flete', $$(d.flete));
+    const snT = socioNota(d);
+    if (snT) { tfila('Total de la venta (público)', $$(snT.pub)); tfila(snT.socio ? 'Descuento socio ganadero' : 'Descuento precio especial', '-' + $$(snT.dSoc)); if (snT.dAd) tfila('Descuento adicional', '-' + $$(snT.dAd)); }
+    else { tfila('Subtotal', $$(d.sub)); if (d.desc) tfila('Descuento', '-' + $$(d.desc)); if (d.descPC) tfila('Pronto pago', '-' + $$(d.descPC)); }
+    tfila('IVA (suma de los productos)', $$(d.iva)); if (d.flete) tfila('Flete', $$(d.flete));
     relleno(V2); pdf.rect(xT, yt, 230, 26, 'F'); relleno(V); pdf.roundedRect(xT + 100, yt, 130, 26, 7, 7, 'F'); pdf.rect(xT + 220, yt, 10, 26, 'F');
     fuente('bold', 13); color(TX); pdf.text('Total', xT + 10, yt + 17.5); fuente('bold', 13.5); color([255, 255, 255]); pdf.text($$(d.total), W - M - 10, yt + 18, { align: 'right' }); yt += 26;
     tfila('Pagado', $$(d.cobrado || 0));
@@ -12242,7 +12273,7 @@ const App = (() => {
       modal(p.nombre, `${bloqueFoto(p)}<p><b>${esc(p.id)}</b> · ${esc(p.unidad)} · ${esc(p.categoria)} · ${esc(p.lab)} · Reg. ${esc(full.No_Registro || '')}</p>
         ${['Descripcion', 'Indicaciones', 'Especies', 'Dosis', 'Tiempo_retiro', 'Advertencias'].filter(k => full[k]).map(k => `<h4 style="margin-top:12px">${k.replace('_', ' ')}</h4><p style="white-space:pre-wrap">${esc(full[k])}</p>`).join('')}
         ${bloqueFichaCompartir(p.id)}
-        <h4 style="margin-top:12px">Precios</h4>${tabla([{ t: 'Lista', k: 'l' }, { t: 'Precio', num: 1, h: x => $$(x.v) }], Object.keys(p.precios).map(k => ({ l: k, v: p.precios[k] })))}${bloqueArch('prodFicha', p.id)}`);
+        <h4 style="margin-top:12px">Precios</h4>${tabla([{ t: 'Lista', k: 'l' }, { t: 'Precio', num: 1, h: x => $$(x.v) }], (() => { const o = listasLP(), ks = Object.keys(p.precios).sort((a, b) => (o.indexOf(a) < 0 ? 99 : o.indexOf(a)) - (o.indexOf(b) < 0 ? 99 : o.indexOf(b))); return ks.map(k => ({ l: k === 'Publico' ? 'Público' : k, v: p.precios[k] })); })())}${bloqueArch('prodFicha', p.id)}`);
       cargarFotoGrande(p.id);
       return;
     }
@@ -12252,7 +12283,8 @@ const App = (() => {
       { k: 'Piezas_por_Unidad', t: 'Piezas por unidad', tipo: 'number' }, { k: 'TASA_IVA', t: 'IVA', tipo: 'select', ops: cat.tasasIva },
       { k: 'Categoria', t: 'Categoría', tipo: 'lista', ops: cats, ph: 'Elige o escribe una nueva' }, { k: 'Laboratorio', t: 'Laboratorio', tipo: 'lista', ops: labs, ph: 'Elige o escribe uno nuevo' },
       { k: 'No_Registro', t: 'No. registro' }, { k: 'Stock_Minimo', t: 'Stock mínimo', tipo: 'number' }, { k: 'Codigo_Barras', t: 'Código(s) de barras (varios separados por coma)', ancho: 1 },
-      { k: 'Precio_Costo', t: 'Costo $', tipo: 'number' }, { k: 'Precio_Publico', t: 'Público $', tipo: 'number' }, { k: 'Precio_Subdistribuidor', t: 'Subdistribuidor $', tipo: 'number' },
+      { k: 'Precio_Costo_Real', t: 'Costo sin flete $', tipo: 'number' }, { k: 'Precio_Costo', t: 'Costo + flete $', tipo: 'number' }, { k: 'Precio_Publico', t: 'Público $', tipo: 'number' }, { k: 'Precio_Subdistribuidor', t: 'Subdistribuidor $', tipo: 'number' },
+      { k: 'Precio_Socio_Ganadero', t: 'Socio ganadero $', tipo: 'number' }, { k: 'Precio_No_Socio', t: 'No socio $', tipo: 'number' },
       { k: 'Precio_Socio', t: 'Socio $', tipo: 'number' }, { k: 'Precio_Aliado', t: 'Aliado $', tipo: 'number' }, { k: 'AGL', t: 'AGL $', tipo: 'number' },
       { k: 'Precio_Farmacia', t: 'Farmacia $', tipo: 'number' }, { k: 'Precio_Ganadero', t: 'Ganadero $', tipo: 'number' }, { k: 'Comisionista', t: 'Comisionista $', tipo: 'number' },
       { k: 'Activo', t: 'Estado', tipo: 'select', ops: [['SI', 'Activo'], ['NO', 'Inactivo (baja)']] }, { k: 'Usa_Lote', t: 'Controla lote', tipo: 'check' }, { k: 'Usa_Caducidad', t: 'Controla caducidad', tipo: 'check' },
@@ -12266,7 +12298,7 @@ const App = (() => {
       : `<div class="foto-editar"><div class="foto-prod" id="fotoEdit"><span class="muted">Sin foto</span></div>
       <label class="btn">📷 Agregar foto<input type="file" id="fotoNueva" accept="image/&#42;" style="display:none" onchange="App.fotoNuevaPrev(this)"></label></div>`}<div id="fProd">${formulario(campos, ini, [['📦 Datos del producto', 1, ['ID_Producto', 'Prod_Nombre', 'Unidad_Venta', 'Piezas_por_Unidad', 'Categoria', 'Laboratorio', 'No_Registro', 'Codigo_Barras', 'Activo']],
       ['🔢 Inventario e impuestos', 3, ['Stock_Minimo', 'TASA_IVA', 'Usa_Lote', 'Usa_Caducidad', 'En_Promocion']],
-      ['💲 Costo y listas de precios', 4, ['Precio_Costo', 'Precio_Publico', 'Precio_Subdistribuidor', 'Precio_Socio', 'Precio_Aliado', 'AGL', 'Precio_Farmacia', 'Precio_Ganadero', 'Comisionista']],
+      ['💲 Costo y listas de precios', 4, ['Precio_Costo_Real', 'Precio_Costo', 'Precio_Subdistribuidor', 'Precio_Socio', 'Precio_Aliado', 'AGL', 'Comisionista', 'Precio_Farmacia', 'Precio_Socio_Ganadero', 'Precio_No_Socio', 'Precio_Ganadero', 'Precio_Publico']],
       ['📋 Ficha técnica', 2, ['Especies', 'Descripcion', 'Indicaciones', 'Dosis', 'Tiempo_retiro', 'Advertencias']]])}</div>${p ? bloqueFichaCompartir(p.id) : ''}${p ? bloqueArch('prodFicha', p.id) : ''}
       <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cancelar</button>${p && puede('productos_editar') ? `<button class="btn" onclick="App.cgDesdeProducto('${esc(p.id)}')">🐄 Dosis para la calculadora</button>` : ''}<button class="btn primario" onclick="App.guardarProducto(${p ? 'false' : 'true'})">Guardar</button></div>`);
     if (p && p.foto) cargarFotoGrande(p.id);
@@ -12328,7 +12360,7 @@ const App = (() => {
       { k: 'Enc_Pagos', t: 'Encargado de pagos' }, { k: 'Tel_Enc_Pagos', t: 'Tel. pagos' }, { k: 'Potencial', t: 'Potencial' }, { k: 'Origen', t: '¿Cómo nos conoció? (origen)', tipo: 'select', ops: CRM_ORIGENES.map(x => [x, x]), vacio: '' },
       { k: 'ID_Sucursal', t: 'Sucursal', tipo: 'select', ops: D().sucursales, dis: !U().todasSucursales }, { k: 'Vendedor', t: 'Vendedor', tipo: 'select', ops: D().vendedores, vacio: '', dis: !comercial },
       { k: 'Status', t: 'Estado', tipo: 'select', ops: [['Activo', 'Activo'], ['Inactivo', 'Inactivo (baja)'], ['Prospecto', 'Prospecto']] },
-      { k: 'Socio_Asociacion', t: 'Socio de la asociación (control de compras)', tipo: 'select', ops: [['NO', 'No'], ['SI', 'Sí, es socio']] },
+      { k: 'Socio_Asociacion', t: sucPSoc((c && c.suc) || sucTrabajo()) ? '🐄 ¿Es socio ganadero? (precio socio; si no, precio no socio)' : 'Socio de la asociación (control de compras)', tipo: 'select', ops: [['NO', 'No'], ['SI', 'Sí, es socio']] },
       { k: 'Avisos_Cobranza', t: 'Avisos automáticos de cobranza por correo', tipo: 'select', ops: [['SI', 'Sí'], ['NO', 'No mandarle avisos']] },
       { k: 'Limite_Semanal', t: 'Límite por semana si no es socio (piezas por producto)', tipo: 'number' }, { k: 'Limite_Mensual', t: 'Límite inicial al mes si es socio nuevo', tipo: 'number' },
       { k: 'Comentarios', t: 'Comentarios', tipo: 'textarea', ancho: 1 }];
@@ -12346,8 +12378,8 @@ const App = (() => {
     modal(c ? (c.razon || c.nombre) : 'Nuevo cliente', `${bloqueado ? `<div class="aviso-cand">🔒 <b>Solo el administrador puede modificar este cliente.</b> Si necesitas cambiar algún dato, <b>solicita autorización</b> al administrador.</div>` : gerSuyo ? `<div class="aviso-cand">✏️ Puedes <b>completar los datos</b> de este cliente de tu sucursal. Lista de precios, crédito, límites, estado y vendedor los cambia el administrador.</div>` : ''}<div id="fCli">${formulario(campos, formVals, [['👤 Datos del cliente', 1, ['Nombre_cliente', 'Razon_social', 'Nombre_Rancho', 'Fecha_cumpleaños', 'Tipo', 'Clasificacion', 'Nicho Mercado'], { arriba: `<div class="fsec-arch">${c ? bloqueArch('cliFoto', c.id) : bloqueArchNuevo('cliFoto', 'cliFotoN')}</div>` }],
       ['🧾 Datos fiscales', 2, ['RFC', 'Regimen_Fiscal', 'Uso_CFDI', 'C.P.'], { abajo: `<div class="fsec-arch" style="margin-top:12px">${c ? bloqueArch('cliCsf', c.id) : bloqueArchNuevo('cliCsf', 'cliCsfN')}</div>` }], ['📞 Contacto', 3, ['Celular', 'e-mail', 'Tel_Fijo', 'Enc_Compras', 'Tel_Enc_Compras', 'Enc_Pagos', 'Tel_Enc_Pagos']],
       ['📍 Dirección y ubicación', 5, ['Calle', 'Colonia', 'Municipio/Delegación', 'Localidad', 'Estado', 'Ruta', 'Ubicacion_trabajo/rancho']],
-      ['💳 Precios, crédito y sucursal', 4, ['Lista_de_Precios', 'D_Credito', 'Limite_Credito', 'ID_Sucursal', 'Vendedor', 'Status', 'Avisos_Cobranza']], ['📈 Seguimiento comercial', 6, ['Potencial', 'Origen']],
-      ['🤝 Asociación', 2, ['Socio_Asociacion', 'Limite_Semanal', 'Limite_Mensual']], ['📝 Comentarios', 1, ['Comentarios']]])}</div>
+      ['💳 Precios, crédito y sucursal', 4, (sucPSoc((c && c.suc) || sucTrabajo()) ? ['Socio_Asociacion'] : []).concat(['Lista_de_Precios', 'D_Credito', 'Limite_Credito', 'ID_Sucursal', 'Vendedor', 'Status', 'Avisos_Cobranza'])], ['📈 Seguimiento comercial', 6, ['Potencial', 'Origen']],
+      ['🤝 Asociación', 2, (sucPSoc((c && c.suc) || sucTrabajo()) ? [] : ['Socio_Asociacion']).concat(['Limite_Semanal', 'Limite_Mensual'])], ['📝 Comentarios', 1, ['Comentarios']]])}</div>
       <div class="acciones">${c && puede('ventas') ? `<button class="btn" onclick="App.ventasDeCliente('${esc(c.id)}','${esc(String(c.razon || c.nombre || '').replace(/'/g, ''))}')">🧾 Ver sus ventas</button>` : ''}
       ${c && puede('ventas') ? `<button class="btn" onclick="App.venderA('${c.id}')">🛒 Venderle</button>` : ''}
       ${c && puede('bancos') ? `<button class="btn" onclick="App.bnCtaCli('${esc(c.id)}', true)">🏦 Cuentas con las que paga</button>` : ''}
@@ -13962,7 +13994,7 @@ const App = (() => {
   }
   function posNueva() {
     const v = ventaNueva(); v.pos = 1; v.estatus = 'Entregado'; v.pago = 'efectivo'; v.recibido = '';
-    const c = clientePOS(v.suc); if (c) { const cl = cliente(c); v.cli = c; v.lista = cl.lista && (D().catalogos.listas || []).indexOf(cl.lista) >= 0 ? cl.lista : 'Publico'; v.dias = 0; }
+    const c = clientePOS(v.suc); if (c) { const cl = cliente(c); v.cli = c; v.lista = listaSocioCli(cl, v.suc) || (cl.lista && (D().catalogos.listas || []).indexOf(cl.lista) >= 0 ? cl.lista : 'Publico'); v.dias = 0; }
     return v;
   }
   const posGuardar = () => LS.set('borrador_pos', S.pos);
@@ -13991,7 +14023,7 @@ const App = (() => {
   };
   function posCliente(id) {
     const v = S.pos, c = cliente(id); if (!c) return;
-    v.cli = id; v.lista = c.lista && (D().catalogos.listas || []).indexOf(c.lista) >= 0 ? c.lista : 'Publico'; v.dias = c.credito || 0; v.metodo = v.dias > 0 ? 'PPD' : 'PUE';
+    v.cli = id; v.lista = listaSocioCli(c, v.suc) || (c.lista && (D().catalogos.listas || []).indexOf(c.lista) >= 0 ? c.lista : 'Publico'); v.dias = c.credito || 0; v.metodo = v.dias > 0 ? 'PPD' : 'PUE';
     v.lineas.forEach(l => { const p = prod(l.id); if (p && !l.manual) l.precio = precioVta(p, v.lista); });
     posGuardar(); if (S.vista === 'pos' && !S.lector) V.pos(); else pintarPos();
     toast('👤 ' + (c.razon || c.nombre) + ' · lista ' + v.lista);
