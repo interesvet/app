@@ -1130,6 +1130,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 464, f: '07/12/2026', t: [{ x: '🖨️ Listas para imprimir por sucursal: en Configuración › Sucursales el dueño marca, para cada sucursal, qué listas puede ver e imprimir su gerente en 💲 Lista de precios (desde Costo sin flete y Costo + flete hasta Público, incluidas Socio ganadero y No socio). Cada gerente elige cuál imprime de las que tiene. La venta no cambia.', p: 'listas_precios' }, { x: '📗 La Matriz ahora también pasa a la app «Costo sin flete», «Socio ganadero» y «No socio».', p: 'productos_editar' }] },
     { v: 463, f: '07/12/2026', t: [{ x: '📗 Precios desde tu nuevo archivo «Matriz Listas de precios IV»: «Actualizar desde Matriz» ahora lee las pestañas «Lista de precios» y «Servicios» (ya no el archivo con una pestaña por laboratorio). Además de los precios trae el IVA de cada producto y, si lo marcas, el estado Activo (SI/NO). ➕ Los productos que das de alta en la app se agregan solos a la Matriz.', p: 'productos_editar' }] },
     { v: 462, f: '06/12/2026', t: [{ x: '🎨 Publicaciones con 6 diseños base: al revisar un borrador eliges el estilo (Diagonal audaz, Editorial con paisaje, Oferta explosiva, Premium oscuro, Pergamino / cuaderno o Libro antiguo) y cambias titular, subtítulo, sello, botón y datos destacados. 🖼️ También puedes subir tu propia foto como fondo y reutilizarla después desde «Mis fondos». «🔄 Ver cambios» muestra cómo queda y «💾 Guardar cambios» lo deja así. Nada se publica sin tu aprobación.' }] },
     { v: 461, f: '06/12/2026', t: [{ x: '📣 Publicaciones (solo el dueño, menú Clientes): la app te propone borradores para Facebook con su imagen y su texto: productos (primero los de promoción y los de más existencia), avisos de temporada y consejos GRAMSEE. Tú revisas, corriges, apruebas con fecha o descartas; nada se publica sin tu aprobación. Por ahora: ⬇️ descarga la imagen, 📋 copia el texto, publícalo en Facebook y toca «✅ Ya la publiqué». Después conectaremos tu página para que salgan solas.' }] },
@@ -3240,9 +3241,35 @@ const App = (() => {
     const l = U().rol === 'Administrador' ? (D().sucursales || []) : sucsPermitidas();
     S.sucsCfg = l;
     el.innerHTML = tabla([{ t: 'Sucursal', h: x => `<div class="con-avatar">${avatarSuc(x.id)}<div><b>${esc(x.nombre)}</b>${x.cerrada ? ' <span class="etq mal">🔚 Cerrada</span>' : ''}<br><small class="muted">${esc(x.tipo || '')}</small>${puede('dueno') && !esMatriz(x.id) && !x.cerrada ? ` <span data-conv="${esc(x.id)}">${convEtq((S.convEst || {})[x.id])}</span>` : ''}</div></div>` },
-      { t: 'Dirección', cls: 'ocultar-movil', h: x => esc(x.direccion) }, { t: 'Teléfono', h: x => esc(x.tel) }], l, { clic: 'App.verSucCfg', vacio: 'Sin sucursales' });
+      { t: 'Dirección', cls: 'ocultar-movil', h: x => esc(x.direccion) }, { t: 'Teléfono', h: x => esc(x.tel) }], l, { clic: 'App.verSucCfg', vacio: 'Sin sucursales' }) + (puede('dueno') ? '<div id="cfLImp"></div>' : '');
+    if (puede('dueno')) cargarListasImp();
     cargarAvatares(el).then(() => { if (U().rol === 'Administrador') repararMinisSuc(l); });
     convEstados();
+  }
+  /* ---------- 🖨️ LISTAS QUE PUEDE IMPRIMIR CADA SUCURSAL (solo el dueño) ---------- */
+  const lpNom = l => l === 'Publico' ? 'Público' : l;
+  async function cargarListasImp() {
+    const el = $('#cfLImp'); if (!el) return;
+    el.innerHTML = '<div class="vacio">Cargando listas para imprimir…</div>';
+    try { S.lImp = await pedir('listasImprimir', {}, true); } catch (e) { if ($('#cfLImp')) $('#cfLImp').innerHTML = '<div class="vacio">Las listas para imprimir requieren conexión.</div>'; return; }
+    pintarListasImp();
+  }
+  function pintarListasImp() {
+    const el = $('#cfLImp'), r = S.lImp; if (!el || !r) return;
+    const costo = l => r.costo.indexOf(l) >= 0;
+    el.innerHTML = `<h4 style="margin:18px 0 4px">🖨️ Listas que puede imprimir cada sucursal</h4>
+      <p class="muted peq" style="margin:0 0 8px">Marca qué listas ve el gerente de cada sucursal en 💲 Lista de precios; ahí él elige cuál imprime de las que le des. Solo es para imprimir: la venta no cambia. Las de 💰 muestran tu costo. «Sin configurar» = ve las mismas que hoy (su lista y las más caras).</p>
+      <div class="tabla-cont"><table class="limp"><thead><tr><th>Sucursal</th>${r.listas.map(l => `<th class="num" style="font-size:11.5px;white-space:normal;min-width:62px">${costo(l) ? '💰 ' : ''}${esc(lpNom(l))}</th>`).join('')}</tr></thead><tbody>
+      ${r.sucursales.map((s, i) => `<tr><td style="min-width:130px"><b>${esc(s.nombre)}</b>${s.cerrada ? ' <span class="etq mal">Cerrada</span>' : ''}<br><small class="muted">su lista: ${esc(lpNom(s.base) || '—')}${s.propio ? '' : ' · sin configurar'}</small></td>${r.listas.map(l => `<td class="num" style="text-align:center"><input type="checkbox" data-limp="${i}" value="${esc(l)}" ${s.sel.indexOf(l) >= 0 ? 'checked' : ''} title="${esc(s.nombre + ' · ' + lpNom(l))}${s.base === l ? ' (su lista)' : ''}"></td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>
+      <div class="acciones" style="justify-content:flex-start"><button class="btn primario" onclick="App.guardarListasImp()">💾 Guardar listas para imprimir</button></div>`;
+  }
+  async function guardarListasImp() {
+    const r = S.lImp; if (!r) return;
+    const config = {}; r.sucursales.forEach((s, i) => config[s.id] = [...document.querySelectorAll(`[data-limp="${i}"]`)].filter(x => x.checked).map(x => x.value));
+    const conCosto = r.sucursales.filter(s => config[s.id].some(l => r.costo.indexOf(l) >= 0)).map(s => s.nombre);
+    if (conCosto.length && !confirm('💰 Estas sucursales podrán ver e imprimir tu COSTO: ' + conCosto.join(', ') + '.\n\n¿Continuar?')) return;
+    try { const x = await pedir('guardarListasImprimir', { config: config }); toast('✔ Listas para imprimir guardadas' + (x.cambios ? ' · ' + x.cambios + ' sucursal(es) con cambios' : '')); cargarListasImp(); } catch (e) {}
   }
   /** Al abrir la app (administrador): revisa qué sucursales con foto aún no tienen miniatura y la crea. */
   async function revisarMinisSuc() {
@@ -7646,6 +7673,9 @@ const App = (() => {
         ['ul', ['✨ Proponer borradores nuevos: hasta 6 productos con foto (primero los que están en promoción y los de más existencia), los avisos de temporada del mes y un consejo GRAMSEE. No repite lo que ya está en la bandeja ni lo publicado en los últimos 60 días.', 'Toca un borrador para ver su imagen (formato vertical para Facebook e Instagram) y corregir el texto.', '🎨 Diseño: hay 6 estilos base (1 Diagonal audaz, 2 Editorial con paisaje, 3 Oferta explosiva, 4 Premium oscuro, 5 Pergamino / cuaderno —eliges 📜 Pergamino o 📓 Cuaderno abierto—, 6 Libro antiguo: el titular va escrito en la hoja izquierda y el producto, o los consejos a mano, en la derecha). Elige uno y cambia el titular, el subtítulo, el sello (¡OFERTA!, NUEVO…; vacío = sin sello), el texto del botón y los datos destacados del estilo 3 (uno por renglón: dato|texto). Toca «🔄 Ver cambios» para ver cómo queda y «💾 Guardar cambios» (o aprueba) para que se quede así. «↺ Diseño original» regresa a lo que propuso la app.', '🖼️ Fondo propio: «📤 Subir imagen» pone tu foto como fondo del estilo elegido (se guarda en Drive, carpeta Publicaciones_Fondos). «🗂️ Mis fondos» muestra las que ya subiste para usarlas otra vez (× la quita). «✖ Quitar» regresa al fondo del estilo. Con «Oscurecer el fondo» ajustas qué tanto se tiñe la foto para que el texto se lea.', 'La app sugiere el estilo 3 para promociones, el 1 para productos, el 2 para temporada y el 4 para consejos; tú lo cambias cuando quieras. El titular se achica solo si es largo.', '🗓️ Aprobar y programar: elige fecha y hora. 🗑️ Descartar lo quita de la bandeja (se puede regresar).', 'Mientras no esté conectada tu página: ⬇️ Imagen + 📋 Copiar texto, publícalo en Facebook y toca «✅ Ya la publiqué».', 'Nada se publica sin tu aprobación.']]] },
       { h: '🖼️ Ficha con diseño (para clientes)', p: ['inventario', 'listas_precios'], b: [['p', 'En 🔎 Ficha rápida o en el producto (📄 Ficha para compartir) toca «🖼️ Ficha con diseño». La app arma la hoja con tu logo, la foto del producto tal como está guardada (sin foto: queda en blanco), el logo del laboratorio que tengas en Proveedores (si no hay, su nombre), categoría, presentación, No. de registro, especies con su ícono y las secciones Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias (las vacías no salen).'],
         ['ul', ['📤 WhatsApp: en el celular la comparte como imagen; en la computadora la copia para pegarla en el chat.', '⬇️ Imagen (PNG) o 📄 PDF para imprimir o mandar por correo.', 'Las especies salen de lo que dice el campo Especies del producto (Bovinos, Bovinos de carne / leche, Ovinos, Caprinos, Equinos, Porcinos, Caninos, Felinos, Aves, Abejas; «Todas las especies» muestra las principales). Si un ícono no aparece, revisa cómo está escrito.', 'Para corregir un dato de la ficha, edita el producto: la ficha siempre sale con lo más reciente.', '📦 Todas las fichas con diseño (ZIP): en la Ficha rápida, una por producto (las presentaciones juntas). Deja la pantalla abierta mientras termina.']]] },
+      { h: '🖨️ Lista de precios para imprimir', p: 'listas_precios', b: [['p', 'Productos › 💲 Lista de precios: elige la lista (o «Todas las listas a la vez»), filtra por categoría o laboratorio, marca productos y toca 🖨️ Imprimir / PDF.'],
+        ['p', 'En una sucursal solo aparecen las listas que el dueño le dio a esa sucursal; de esas, cada quien imprime la que quiera.', () => !U().todasSucursales],
+        ['p', 'Dueño: en ⚙️ Configuración › Sucursales, debajo de la lista de sucursales, marca para cada una qué listas puede imprimir (💰 Costo sin flete y Costo + flete muestran tu costo; Socio ganadero y No socio son las de la sucursal SPB). Si no marcas nada, cada sucursal ve las de siempre (su lista y las más caras). La venta no cambia.', 'dueno']] },
       { h: '📄 Portafolio de productos en PDF', p: 'listas_precios', b: [['p', 'Productos › 📄 Portafolio: elige laboratorios, categorías o productos y genera el PDF (hoja carta).'],
         ['ul', ['Portada con tu logotipo y el del laboratorio, número de productos y mes, foto de animales y las líneas de producto con su ícono; abajo, los datos de Matriz.', 'Presentación del laboratorio (si su proveedor tiene «Acerca de…»): su texto, productos, líneas, sitio web y origen. El «Acerca de…» y el sitio web se capturan en Proveedores → el proveedor → 📖 Presentación en el portafolio; el proveedor debe llamarse igual que el laboratorio (p. ej. «Bimeda de Mexico» para Bimeda). Si eliges varios laboratorios, sale una hoja por cada uno, en orden alfabético y solo de los seleccionados, con sus propios productos y líneas.', 'Índice con cada línea, su ícono, número de productos y página.', 'Productos: dos por hoja (el de arriba con la foto a la izquierda y el de abajo a la derecha). Si los dos traen mucha información se usa una versión compacta (letra un poco más chica) para que sigan cabiendo dos; solo el que trae muchísima información va solo en su hoja. Cada línea empieza en hoja nueva, así que una línea con un solo producto (o el último de una línea impar) también va solo. Cada uno con su barra de nombre y claves, Laboratorio, Registro y Especies, Presentación, y Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias completas.', 'Encabezado verde con los dos logotipos y pie con el número de página en cada hoja.', 'Tu logotipo sale en alta calidad (hasta 1400 px). Si se ve borroso, vuelve a subirlo en Configuración → 🏷️ Logotipo de la empresa usando el archivo original más grande que tengas (1000 px o más).', 'La foto de la portada es el archivo portafolio_portada.jpg de la carpeta «App Ventas Interes Veterinario» en Drive; para cambiarla, reemplaza ese archivo.', 'En Mis portafolios, 🗑️ lo elimina (a la papelera de Drive). Los que hizo la cuenta anterior de Google no se pueden mandar a la papelera: quedan apartados en «Archivos quitados» y ya no salen en la lista.']]] },
       { h: 'Compras', p: 'compras', b: [['ul', ['Órdenes de compra: proveedor, productos, cantidades y costos; al recibir, captura lote y caducidad y la mercancía entra al inventario.', 'Pagos a proveedores: registra pagos y saldos por pagar.', 'Facturas de proveedores: los CFDI que llegan por correo o se suben se ligan a la compra.', 'Pedido sugerido: qué comprar según venta, existencia y tiempo de entrega.']]] },
@@ -8604,10 +8634,11 @@ const App = (() => {
 
   /* ---------- LISTA DE PRECIOS (por perfil, por cliente, comparativo) ---------- */
   V.precios = () => {
-    const ps = D().productos || [], cat = D().catalogos || {};
+    const ps = D().productos || [], cat = Object.assign({}, D().catalogos || {}, { listas: listasLP() });
     const cats = [...new Set(ps.map(p => p.categoria).filter(Boolean))].sort(), labs = [...new Set(ps.map(p => p.lab).filter(Boolean))].sort();
     const f = S.fPrecios || (S.fPrecios = { modo: U().todasSucursales ? 'lista' : 'todas', lista: 'Publico', cli: null, cat: '', lab: '', labs: [], txt: '', grupo: 'categoria', exist: false, iva: false, marc: {}, solo: false, selNom: '', titulo: '', subtitulo: '', sucDatos: '' });
     f.labs = f.labs || []; f.marc = f.marc || {}; f.sucDatos = f.sucDatos || sucTrabajo();
+    if (cat.listas.length && cat.listas.indexOf(f.lista) < 0) f.lista = cat.listas.indexOf('Publico') >= 0 ? 'Publico' : cat.listas[cat.listas.length - 1];
     const nMarc = Object.keys(f.marc).filter(k => f.marc[k]).length, sels = S.selsLP || [];
     f.sel = (f.sel || LS.get('listasSel', null) || cat.listas.slice()).filter(x => cat.listas.indexOf(x) >= 0);
     if (!f.sel.length) f.sel = cat.listas.slice();
@@ -8666,10 +8697,10 @@ const App = (() => {
     pintarPrecios();
   };
   function pintarPrecios() {
-    const f = S.fPrecios, listas = D().catalogos.listas, suc = sucFiltro();
+    const f = S.fPrecios, listas = listasLP(), suc = sucFiltro();
     const c = f.modo === 'cliente' && f.cli ? cliente(f.cli) : null;
     if (f.modo === 'cliente' && !c) { ($('#lpRes') || {}).innerHTML = '<div class="vacio">Busca un cliente para ver sus precios</div>'; return; }
-    const lista = f.modo === 'cliente' ? (listas.indexOf(c.lista) >= 0 ? c.lista : 'Publico') : f.lista;
+    const lista = f.modo === 'cliente' ? (c.lista && (D().productos || []).some(p => p.precios[c.lista] !== undefined) ? c.lista : 'Publico') : f.lista;
     const cols = f.modo === 'todas' ? listas.filter(x => (f.sel || listas).indexOf(x) >= 0) : [lista];
     if (!cols.length) { ($('#lpRes') || {}).innerHTML = '<div class="vacio">Marca al menos una lista para ver e imprimir</div>'; return; }
     const precio = (p, x) => f.iva ? p.precios[x] * (1 + (p.iva || 0)) : p.precios[x];
@@ -8713,6 +8744,8 @@ const App = (() => {
     return (D().productos || []).filter(p => p.activo && (!f.cat || p.categoria === f.cat) && (!labs.length || labs.indexOf(p.lab) >= 0) &&
       (!f.txt || coincide(p.id + ' ' + p.nombre, f.txt)) && (!f.exist || existencia(p.id, suc) > 0));
   }
+  /** 🖨️ Listas que el usuario puede ver e imprimir en 💲 Lista de precios (las elige el dueño por sucursal). */
+  const listasLP = () => { const c = D().catalogos || {}; return (c.listasImp && c.listasImp.length ? c.listasImp : c.listas) || []; };
   /* Lista de precios: arma hojas tamaño carta ya separadas, cada una con encabezado, renglón de columnas y pie
      (Safari no repite el encabezado/pie de las tablas al imprimir, así que no dependemos de eso). */
   function lpPaginar(src) {
@@ -8757,7 +8790,7 @@ const App = (() => {
   }
   const fechaLarga = () => new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
   function lpTituloAuto() {
-    const f = S.fPrecios, listas = (D().catalogos || {}).listas || [], c = f.modo === 'cliente' && f.cli ? cliente(f.cli) : null;
+    const f = S.fPrecios, listas = listasLP(), c = f.modo === 'cliente' && f.cli ? cliente(f.cli) : null;
     if (f.modo === 'cliente') return c ? 'Lista de precios para ' + (c.razon || c.nombre) : 'Lista de precios';
     if (f.modo === 'todas') { const cols = listas.filter(x => (f.sel || listas).indexOf(x) >= 0); return cols.length === 1 ? 'Lista de precios ' + cols[0] : 'Lista de precios'; }
     return 'Lista de precios ' + f.lista;
@@ -20688,7 +20721,7 @@ const App = (() => {
     vistaAjustes: t => V.ajustes(t), buscarAjustes, abrirAjuste: verAjuste, formCerrarConteo, cerrarConteo, cancelarConteo, eliminarConteo, ajustarConteo, pdfConteo, salirConteo, vistaInventario: t => V.inventario(t), abrirExistencia: verLotes, invVerPL, invVerCad, invUsarReal, invMarcarCostos, invUsarRealMarcados,
     actualizarStock: async () => { await refrescarStock(); pintarExist(); toast('Existencias actualizadas'); },
     kardexDe: id => { cerrarModal(); S.tabInv = 'kardex'; V.inventario('kardex'); invKardex(id); },
-    vistaProductos: t => V.productos(t), leerMatriz, mzFiltro, mzCampo, mzSel, mzSelTodo, mzAltaSel, mzAltaTodo, mzAltaForm, mzAltaTodos, mzAltaGuardar, mzAplicar, mzSinMatriz, verHistPrecios, subirFoto, fotoNuevaPrev, abrirProducto: i => formProducto(i), formProducto, verFicha, pdfCatalogo, compartirPdfLocal, firmaArch, guardarProducto,
+    vistaProductos: t => V.productos(t), leerMatriz, guardarListasImp, mzFiltro, mzCampo, mzSel, mzSelTodo, mzAltaSel, mzAltaTodo, mzAltaForm, mzAltaTodos, mzAltaGuardar, mzAplicar, mzSinMatriz, verHistPrecios, subirFoto, fotoNuevaPrev, abrirProducto: i => formProducto(i), formProducto, verFicha, pdfCatalogo, compartirPdfLocal, firmaArch, guardarProducto,
     calcularPedido, pedTab, pedidoAOrden, pedidoATraspaso, riesgoATraspaso, riesgoAMerma,
     quitarFiltroCliente, quitarFiltroProv, ventasDeSucursal, comprasDeProveedor, traspasosDeSucursal,
     cargarRadar, pedidoHabitual, mapaCapa, mapaIr, mapaCerca, formUbicar, ubicarGps, ubicarEnMapa, guardarUbicacion, tbAnio, cargarTablero, tbTab, tbReset, tbQuitarCli, tbOrden, tbFiltro, tbDetalle, tbCsv, ctEstado, ctOrden, ctRecargar, ctCliente, ctCsv, rtEstado, rtOrden, rtRecargar, rtCsv, compProductos, compCsv, cargarMetas, formMeta, guardarMeta, comTab, formComi, comiTipo, comiProdAdd, comiProdQuitar, comAtajo, cargarNotasCom, ntMarca, ntTodas, ntAsignar, ntMonto, ntMontoOk, guardarComi, comiClientes, comiCliPintar, comiCliMarca, comiCliGuardar, comiCliente, comiClienteOk, comiNota, comiNotaOk, comiLiquidar, comiCalcular, comiGuardarLiq, verLiq, comiHist, comiPagar, comiCancelarLiq, comiPdf, comiRecibo, liqAccion, lqMarca, lqTodas, lqPagar, lqAjustar, lqAjustarOk, lpBuscarNC, lpSumaNC, comiPeriodo, comiPrecioAdd, comiPrecioQuitar, motCotElegir, motCotGuardar, reabrirCotOk, abrirCliente: i => verCliente(i), verCliente, eliminarCliente, formCliente, guardarCliente, ventasDeCliente, venderA,
