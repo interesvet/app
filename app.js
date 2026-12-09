@@ -1130,6 +1130,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 467, f: '09/12/2026', t: [{ x: '🏪 Lista de precios por sucursal: el dueño tiene un nuevo filtro «Sucursal» en 💲 Lista de precios. Al elegir una sucursal solo aparecen las listas que le habilitaste en Configuración › Sucursales, el PDF sale con el logo y los datos de esa sucursal, y la columna de existencias (y «Solo con existencia») usa solo esa sucursal.', p: 'listas_precios' }] },
     { v: 466, f: '08/12/2026', t: [{ x: '📅 Compras: nueva «Fecha de factura» en cada orden de compra. Se llena sola con la fecha del XML al leer el correo o subir la factura, y se puede corregir en «Factura y nota del proveedor». En la lista de compras se ve junto a la fecha de la orden y puedes buscar y ordenar por fecha de la orden o por fecha de factura.', p: 'compras' }] },
     { v: 465, f: '08/12/2026', t: [{ x: '🐄 Precio socio ganadero / no socio: en las sucursales que lo tengan activo (Configuración › Sucursales › la sucursal), el cliente marcado como «socio ganadero» compra a la lista Socio ganadero y los demás a la lista No socio. La nota muestra el precio público y el precio especial de cada producto, el total a precio público, el descuento socio, el descuento adicional (si hay) y el total.', p: 'ventas' }, { x: '💲 En Productos: el detalle y la edición del producto ya muestran Costo sin flete, Socio ganadero y No socio, en el orden de la Matriz.', p: 'productos_editar' }] },
     { v: 464, f: '07/12/2026', t: [{ x: '🖨️ Listas para imprimir por sucursal: en Configuración › Sucursales el dueño marca, para cada sucursal, qué listas puede ver e imprimir su gerente en 💲 Lista de precios (desde Costo sin flete y Costo + flete hasta Público, incluidas Socio ganadero y No socio). Cada gerente elige cuál imprime de las que tiene. La venta no cambia.', p: 'listas_precios' }, { x: '📗 La Matriz ahora también pasa a la app «Costo sin flete», «Socio ganadero» y «No socio».', p: 'productos_editar' }] },
@@ -7706,7 +7707,8 @@ const App = (() => {
         ['p', 'Dueño: se activa en ⚙️ Configuración › Sucursales › toca la sucursal › «🐄 Precio socio ganadero / no socio».', 'dueno']] },
       { h: '🖨️ Lista de precios para imprimir', p: 'listas_precios', b: [['p', 'Productos › 💲 Lista de precios: elige la lista (o «Todas las listas a la vez»), filtra por categoría o laboratorio, marca productos y toca 🖨️ Imprimir / PDF.'],
         ['p', 'En una sucursal solo aparecen las listas que el dueño le dio a esa sucursal; de esas, cada quien imprime la que quiera.', () => !U().todasSucursales],
-        ['p', 'Dueño: en ⚙️ Configuración › Sucursales, debajo de la lista de sucursales, marca para cada una qué listas puede imprimir (💰 Costo sin flete y Costo + flete muestran tu costo; Socio ganadero y No socio son las de la sucursal SPB). Si no marcas nada, cada sucursal ve las de siempre (su lista y las más caras). La venta no cambia.', 'dueno']] },
+        ['p', 'Dueño: en ⚙️ Configuración › Sucursales, debajo de la lista de sucursales, marca para cada una qué listas puede imprimir (💰 Costo sin flete y Costo + flete muestran tu costo; Socio ganadero y No socio son las de la sucursal SPB). Si no marcas nada, cada sucursal ve las de siempre (su lista y las más caras). La venta no cambia.', 'dueno'],
+        ['p', '🏪 Dueño: para imprimir la lista de una sucursal, elige la sucursal en el filtro «Sucursal». Solo aparecen las listas que esa sucursal tiene habilitadas, el encabezado y el pie salen con su logo y sus datos, y las existencias son las de esa sucursal. «Todas (sin filtro)» regresa a ver todo.', 'dueno']] },
       { h: '📄 Portafolio de productos en PDF', p: 'listas_precios', b: [['p', 'Productos › 📄 Portafolio: elige laboratorios, categorías o productos y genera el PDF (hoja carta).'],
         ['ul', ['Portada con tu logotipo y el del laboratorio, número de productos y mes, foto de animales y las líneas de producto con su ícono; abajo, los datos de Matriz.', 'Presentación del laboratorio (si su proveedor tiene «Acerca de…»): su texto, productos, líneas, sitio web y origen. El «Acerca de…» y el sitio web se capturan en Proveedores → el proveedor → 📖 Presentación en el portafolio; el proveedor debe llamarse igual que el laboratorio (p. ej. «Bimeda de Mexico» para Bimeda). Si eliges varios laboratorios, sale una hoja por cada uno, en orden alfabético y solo de los seleccionados, con sus propios productos y líneas.', 'Índice con cada línea, su ícono, número de productos y página.', 'Productos: dos por hoja (el de arriba con la foto a la izquierda y el de abajo a la derecha). Si los dos traen mucha información se usa una versión compacta (letra un poco más chica) para que sigan cabiendo dos; solo el que trae muchísima información va solo en su hoja. Cada línea empieza en hoja nueva, así que una línea con un solo producto (o el último de una línea impar) también va solo. Cada uno con su barra de nombre y claves, Laboratorio, Registro y Especies, Presentación, y Descripción, Indicaciones, Dosis, Tiempo de retiro y Advertencias completas.', 'Encabezado verde con los dos logotipos y pie con el número de página en cada hoja.', 'Tu logotipo sale en alta calidad (hasta 1400 px). Si se ve borroso, vuelve a subirlo en Configuración → 🏷️ Logotipo de la empresa usando el archivo original más grande que tengas (1000 px o más).', 'La foto de la portada es el archivo portafolio_portada.jpg de la carpeta «App Ventas Interes Veterinario» en Drive; para cambiarla, reemplaza ese archivo.', 'En Mis portafolios, 🗑️ lo elimina (a la papelera de Drive). Los que hizo la cuenta anterior de Google no se pueden mandar a la papelera: quedan apartados en «Archivos quitados» y ya no salen en la lista.']]] },
       { h: 'Compras', p: 'compras', b: [['ul', ['Órdenes de compra: proveedor, productos, cantidades y costos; al recibir, captura lote y caducidad y la mercancía entra al inventario.', '📅 Fecha de factura: se llena sola con la fecha del XML al leer el correo o subir la factura; se corrige en «Factura y nota del proveedor». En la lista, «Fechas por» permite buscar y ordenar por fecha de la orden o de factura.', 'Pagos a proveedores: registra pagos y saldos por pagar.', 'Facturas de proveedores: los CFDI que llegan por correo o se suben se ligan a la compra.', 'Pedido sugerido: qué comprar según venta, existencia y tiempo de entrega.']]] },
@@ -8665,10 +8667,11 @@ const App = (() => {
 
   /* ---------- LISTA DE PRECIOS (por perfil, por cliente, comparativo) ---------- */
   V.precios = () => {
-    const ps = D().productos || [], cat = Object.assign({}, D().catalogos || {}, { listas: listasLP() });
+    if (puede('dueno') && !S.lImp && !S.lImpCargando) { S.lImpCargando = 1; pedir('listasImprimir', {}, true).then(r => { S.lImp = r; S.lImpCargando = 0; if (S.fPrecios && S.fPrecios.suc && $('#lpRes')) V.precios(); }).catch(() => { S.lImpCargando = 0; }); }
+    const ps = D().productos || [], cat = Object.assign({}, D().catalogos || {}, { listas: lpListas() });
     const cats = [...new Set(ps.map(p => p.categoria).filter(Boolean))].sort(), labs = [...new Set(ps.map(p => p.lab).filter(Boolean))].sort();
     const f = S.fPrecios || (S.fPrecios = { modo: U().todasSucursales ? 'lista' : 'todas', lista: 'Publico', cli: null, cat: '', lab: '', labs: [], txt: '', grupo: 'categoria', exist: false, iva: false, marc: {}, solo: false, selNom: '', titulo: '', subtitulo: '', sucDatos: '' });
-    f.labs = f.labs || []; f.marc = f.marc || {}; f.sucDatos = f.sucDatos || sucTrabajo();
+    f.labs = f.labs || []; f.marc = f.marc || {}; f.sucDatos = f.sucDatos || sucTrabajo(); f.suc = puede('dueno') ? (f.suc || '') : '';
     if (cat.listas.length && cat.listas.indexOf(f.lista) < 0) f.lista = cat.listas.indexOf('Publico') >= 0 ? 'Publico' : cat.listas[cat.listas.length - 1];
     const nMarc = Object.keys(f.marc).filter(k => f.marc[k]).length, sels = S.selsLP || [];
     f.sel = (f.sel || LS.get('listasSel', null) || cat.listas.slice()).filter(x => cat.listas.indexOf(x) >= 0);
@@ -8680,6 +8683,7 @@ const App = (() => {
       <div class="fila">
         ${f.modo === 'lista' ? `<label>Perfil / lista de precios<select id="lpLista">${opts(cat.listas.map(x => [x, x]).concat([['__todas', '📊 Ver todas las listas a la vez']]), f.lista)}</select></label>` : ''}
         ${f.modo === 'cliente' ? `<label style="flex:2 1 260px">Cliente<div class="buscador"><input id="lpCli" placeholder="Buscar por nombre, razón social, RFC…" autocomplete="off" value="${c ? esc(c.razon || c.nombre) : ''}"></div></label>` : ''}
+        ${puede('dueno') ? `<label>Sucursal<select id="lpSuc">${opts((D().sucursales || []).filter(x => !x.cerrada).map(x => [x.id, x.nombre]), f.suc, 'Todas (sin filtro)')}</select></label>` : ''}
         <label>Categoría<select id="lpCat">${opts(cats.map(x => [x, x]), f.cat, 'Todas')}</select></label>
         <label>Laboratorio<select id="lpLab">${opts([['', 'Todos']].concat(labs.map(x => [x, x])).concat([['__varios', 'Varios laboratorios…']]), f.lab)}</select></label>
         <label>Producto<input id="lpTxt" value="${esc(f.txt)}" placeholder="Clave o nombre"></label>
@@ -8704,7 +8708,7 @@ const App = (() => {
       </div>
       <div class="fila" style="margin-top:10px">
         <label class="check fijo"><input type="checkbox" id="lpIva" ${f.iva ? 'checked' : ''}> Mostrar precio con IVA</label>
-        <label class="check fijo"><input type="checkbox" id="lpExist" ${f.exist ? 'checked' : ''}> Solo con existencia en ${sucFiltro() ? esc(sucNom(sucFiltro())) : 'alguna sucursal'}</label>
+        <label class="check fijo"><input type="checkbox" id="lpExist" ${f.exist ? 'checked' : ''}> Solo con existencia en ${lpSuc() ? esc(sucNom(lpSuc())) : 'alguna sucursal'}</label>
         <button class="btn fijo" onclick="App.imprimir()">🖨️ Imprimir / PDF</button>
       </div></div><div class="espacio"></div><div id="lpRes" class="imprimible"></div>`;
     document.querySelectorAll('[data-modo]').forEach(x => x.onclick = () => { f.modo = x.dataset.modo; V.precios(); });
@@ -8715,6 +8719,7 @@ const App = (() => {
     $('#lpTitulo').oninput = () => { f.titulo = $('#lpTitulo').value; document.querySelectorAll('#lpRes .lp-tit').forEach(t => t.textContent = f.titulo.trim() || lpTituloAuto()); };
     $('#lpSubtitulo').oninput = () => { f.subtitulo = $('#lpSubtitulo').value; document.querySelectorAll('#lpRes .lp-subtit').forEach(t => { t.textContent = f.subtitulo.trim(); t.style.display = f.subtitulo.trim() ? '' : 'none'; }); };
     $('#lpSucDatos').onchange = () => { f.sucDatos = $('#lpSucDatos').value; pintarPrecios(); };
+    if ($('#lpSuc')) $('#lpSuc').onchange = () => { f.suc = $('#lpSuc').value; if (f.suc) f.sucDatos = f.suc; f.sel = lpListas().slice(); V.precios(); };
     document.querySelectorAll('[data-lab]').forEach(x => x.onchange = () => { const n = x.dataset.lab; f.labs = f.labs.filter(l => l !== n).concat(x.checked ? [n] : []); pintarPrecios(); });
     document.querySelectorAll('[data-marcar]').forEach(x => x.onclick = () => { if (x.dataset.marcar === '1') lpFiltrados().forEach(p => f.marc[p.id] = 1); else { f.marc = {}; f.solo = false; $('#lpSolo').checked = false; } pintarPrecios(); });
     $('#lpSelNom').onchange = () => lpCargarSel($('#lpSelNom').value);
@@ -8728,9 +8733,10 @@ const App = (() => {
     pintarPrecios();
   };
   function pintarPrecios() {
-    const f = S.fPrecios, listas = listasLP(), suc = sucFiltro();
+    const f = S.fPrecios, listas = lpListas(), suc = lpSuc();
     const c = f.modo === 'cliente' && f.cli ? cliente(f.cli) : null;
     if (f.modo === 'cliente' && !c) { ($('#lpRes') || {}).innerHTML = '<div class="vacio">Busca un cliente para ver sus precios</div>'; return; }
+    if (f.suc && !listas.length) { ($('#lpRes') || {}).innerHTML = '<div class="vacio">' + esc(sucNom(f.suc)) + ' no tiene listas habilitadas para imprimir (Configuración › Sucursales)</div>'; return; }
     const lista = f.modo === 'cliente' ? (c.lista && (D().productos || []).some(p => p.precios[c.lista] !== undefined) ? c.lista : 'Publico') : f.lista;
     const cols = f.modo === 'todas' ? listas.filter(x => (f.sel || listas).indexOf(x) >= 0) : [lista];
     if (!cols.length) { ($('#lpRes') || {}).innerHTML = '<div class="vacio">Marca al menos una lista para ver e imprimir</div>'; return; }
@@ -8771,12 +8777,20 @@ const App = (() => {
     activarMinis($('#lpRes'));
   }
   function lpFiltrados() {
-    const f = S.fPrecios, suc = sucFiltro(), labs = f.lab === '__varios' ? f.labs : f.lab ? [f.lab] : [];
+    const f = S.fPrecios, suc = lpSuc(), labs = f.lab === '__varios' ? f.labs : f.lab ? [f.lab] : [];
     return (D().productos || []).filter(p => p.activo && (!f.cat || p.categoria === f.cat) && (!labs.length || labs.indexOf(p.lab) >= 0) &&
       (!f.txt || coincide(p.id + ' ' + p.nombre, f.txt)) && (!f.exist || existencia(p.id, suc) > 0));
   }
   /** 🖨️ Listas que el usuario puede ver e imprimir en 💲 Lista de precios (las elige el dueño por sucursal). */
   const listasLP = () => { const c = D().catalogos || {}; return (c.listasImp && c.listasImp.length ? c.listasImp : c.listas) || []; };
+  /** 🏪 Filtro «Sucursal» del administrador en 💲 Lista de precios: existencias, logo/datos y solo las listas habilitadas a esa sucursal. */
+  const lpSuc = () => (S.fPrecios && S.fPrecios.suc) || sucFiltro();
+  const lpListas = () => {
+    const all = listasLP(), f = S.fPrecios || {};
+    if (!f.suc || !S.lImp) return all;
+    const s = (S.lImp.sucursales || []).find(x => x.id === f.suc);
+    return s ? all.filter(l => s.sel.indexOf(l) >= 0) : all;
+  };
   /* Lista de precios: arma hojas tamaño carta ya separadas, cada una con encabezado, renglón de columnas y pie
      (Safari no repite el encabezado/pie de las tablas al imprimir, así que no dependemos de eso). */
   function lpPaginar(src) {
@@ -8821,7 +8835,7 @@ const App = (() => {
   }
   const fechaLarga = () => new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
   function lpTituloAuto() {
-    const f = S.fPrecios, listas = listasLP(), c = f.modo === 'cliente' && f.cli ? cliente(f.cli) : null;
+    const f = S.fPrecios, listas = lpListas(), c = f.modo === 'cliente' && f.cli ? cliente(f.cli) : null;
     if (f.modo === 'cliente') return c ? 'Lista de precios para ' + (c.razon || c.nombre) : 'Lista de precios';
     if (f.modo === 'todas') { const cols = listas.filter(x => (f.sel || listas).indexOf(x) >= 0); return cols.length === 1 ? 'Lista de precios ' + cols[0] : 'Lista de precios'; }
     return 'Lista de precios ' + f.lista;
