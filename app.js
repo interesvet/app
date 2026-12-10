@@ -789,14 +789,14 @@ const App = (() => {
   const MENU = [
     { id: 'inicio', t: 'Inicio', i: '🏠' },
     { id: 'tablero', t: 'Dashboard', i: '📊', p: 'dashboard' },
-    { id: 'resumen', t: 'Resumen del día', i: '📋', p: 'dueno' },
+    { id: 'resumen', t: 'Resumen del día', i: '📋', p: 'dueno', oculto: 1 },
     { id: 'autorizar', t: 'Por autorizar', i: '🔐', p: ['dueno', 'ventas', 'ajustes', 'mermas', 'inventario_fisico', 'facturacion'] },
-    { id: 'midia', t: 'Actividades del día', i: '📅', p: ['ventas', 'seguimiento', 'cobranza'] },
-    { id: 'venta', t: 'Nueva venta', i: '🛒', p: 'ventas' },
-    { id: 'pos', t: 'Venta rápida', i: '⚡', p: 'ventas' },
-    { id: 'nutri', t: 'Formulación de dietas', i: '🌾', p: 'dueno' },
-    { id: 'calc', t: 'Calculadora clínica', i: '🐄', p: ['ventas', 'cotizaciones', 'inventario', 'listas_precios'] },
-    { id: 'ventas', t: 'Ventas', i: '🧾', p: ['ventas', 'cobranza'] },
+    { id: 'midia', t: 'Actividades del día', i: '📅', p: ['ventas', 'seguimiento', 'cobranza'], oculto: 1 },
+    { id: 'venta', t: 'Vender', i: '🛒', p: 'ventas' },
+    { id: 'pos', t: 'Venta rápida', i: '⚡', p: 'ventas', oculto: 1 },
+    { id: 'nutri', t: 'Formulación de dietas', i: '🌾', p: 'dueno', oculto: 1 },
+    { id: 'calc', t: 'Calculadora clínica', i: '🐄', p: ['ventas', 'cotizaciones', 'inventario', 'listas_precios'], oculto: 1 },
+    { id: 'ventas', t: 'Ventas', i: '🧾', p: ['ventas', 'cobranza', 'compras', 'inventario'] },
     { id: 'cotizaciones', t: 'Cotizaciones', i: '📝', p: 'cotizaciones' },
     { id: 'seguimiento', t: 'Seguimiento', i: '🤝', p: ['seguimiento', 'recetas'] },
     { id: 'prospectos', t: 'Prospectos y embudo', i: '🧲', p: 'seguimiento', oculto: 1 },
@@ -808,21 +808,21 @@ const App = (() => {
     { id: 'radar', t: 'Radar comercial', i: '🎯', p: 'seguimiento', oculto: 1 },
     { id: 'metas', t: 'Metas y comisiones', i: '🏆', p: 'seguimiento', oculto: 1 },
     { id: 'recetas', t: 'Recetas', i: '💊', p: 'recetas', oculto: 1 },
-    { id: 'compras', t: 'Compras', i: '📦', p: ['compras', 'traspasos'] },
-    { id: 'reclamaciones', t: 'Reclamaciones', i: '📣', p: ['ventas', 'compras', 'inventario'] },
-    { id: 'gastos', t: 'Gastos', i: '🔒', p: ['dueno', 'clasificar_gastos', 'ver_gastos', 'capturar_gastos'] },
-    { id: 'equipo', t: 'Equipo', i: '🧑‍💼', p: 'equipo' },
+    { id: 'compras', t: 'Compras', i: '📦', p: ['compras', 'traspasos', 'proveedores'] },
+    { id: 'reclamaciones', t: 'Reclamaciones', i: '📣', p: ['ventas', 'compras', 'inventario'], oculto: 1 },
+    { id: 'gastos', t: 'Gastos', i: '🔒', p: ['dueno', 'clasificar_gastos', 'ver_gastos', 'capturar_gastos'], oculto: 1 },
+    { id: 'equipo', t: 'Equipo', i: '🧑‍💼', p: ['equipo', 'dueno'] },
     { id: 'sociedad', t: 'Mi sociedad', i: '🤝', oculto: 1 },
-    { id: 'comisiones', t: 'Comisiones', i: '💼', p: 'dueno' },
+    { id: 'comisiones', t: 'Comisiones', i: '💼', p: 'dueno', oculto: 1 },
     { id: 'valuacion', t: 'Valuación y socios', i: '💎', p: 'dueno' },
-    { id: 'publicaciones', t: 'Publicaciones (Facebook)', i: '📣', p: 'dueno' },
-    { id: 'visitasweb', t: 'Visitas de la página web', i: '📈', p: 'dueno' },
-    { id: 'acuerdos', t: 'Acuerdos de reunión', i: '🤝', p: 'dashboard' },
-    { id: 'manual', t: 'Manual de usuario', i: '📘' },
+    { id: 'publicaciones', t: 'Mercadotecnia', i: '📣', p: 'dueno' },
+    { id: 'visitasweb', t: 'Visitas de la página web', i: '📈', p: 'dueno', oculto: 1 },
+    { id: 'acuerdos', t: 'Acuerdos de reunión', i: '🤝', p: 'dashboard', oculto: 1 },
+    { id: 'manual', t: 'Herramientas', i: '🧰' },
     { id: 'caja', t: 'Corte de caja', i: '💰', p: 'cobranza' },
-    { id: 'contable', t: 'Contabilidad del mes', i: '🧮', p: 'bancos' },
-    { id: 'anotaciones', t: 'Anotaciones de la contadora', i: '📝', p: 'bancos' },
-    { id: 'bancos', t: 'Bancos', i: '🏦', p: 'bancos' },
+    { id: 'contable', t: 'Contabilidad', i: '🧮', p: ['bancos', 'dueno', 'clasificar_gastos', 'ver_gastos', 'capturar_gastos'] },
+    { id: 'anotaciones', t: 'Anotaciones de la contadora', i: '📝', p: 'bancos', oculto: 1 },
+    { id: 'bancos', t: 'Bancos', i: '🏦', p: 'bancos', oculto: 1 },
     { id: 'asociacion', t: 'Asociación', i: '🤝', p: 'asociacion' },
     { id: 'sucursales', t: 'Sucursales', i: '🏬', p: ['dueno', 'inventario', 'traspasos', 'requisiciones', 'ajustes', 'mermas', 'inventario_fisico'] },
     { id: 'traspasos', t: 'Traspasos', i: '🚚', p: 'traspasos', oculto: 1 },
@@ -837,18 +837,18 @@ const App = (() => {
     { id: 'ficha', t: 'Ficha rápida de producto', i: '🔎', p: ['inventario', 'listas_precios'], oculto: 1 },
     { id: 'productos', t: 'Productos', i: '💊', p: 'listas_precios' },
     { id: 'matriz', t: 'Actualizar desde Matriz', i: '🔄', p: 'productos_editar', oculto: 1 },
-    { id: 'clientes', t: 'Clientes', i: '👥', p: 'clientes' },
-    { id: 'mapa', t: 'Mapa', i: '🗺️', p: ['clientes', 'ventas', 'cobranza', 'seguimiento'] },
-    { id: 'proveedores', t: 'Proveedores', i: '🏭', p: 'proveedores' },
+    { id: 'clientes', t: 'Clientes', i: '👥', p: ['clientes', 'ventas', 'cobranza', 'seguimiento'] },
+    { id: 'mapa', t: 'Mapa', i: '🗺️', p: ['clientes', 'ventas', 'cobranza', 'seguimiento'], oculto: 1 },
+    { id: 'proveedores', t: 'Proveedores', i: '🏭', p: 'proveedores', oculto: 1 },
     { id: 'config', t: 'Configuración', i: '⚙️', oculto: 1 }   // engrane arriba a la derecha (dueño); los demás: “Mi cuenta” al pie del menú
   ];
   // Orden del menú lateral por bloques (de lo más operativo a lo administrativo); lo que no esté aquí va al final
   const MENU_BLOQUES = [
-    ['Venta y cobro', ['inicio', 'midia', 'venta', 'pos', 'calc', 'ventas', 'caja', 'autorizar']],
-    ['Clientes', ['clientes', 'cotizaciones', 'seguimiento', 'nutri', 'publicaciones']],
-    ['Inventario y abasto', ['sucursales', 'asociacion', 'productos', 'compras', 'proveedores', 'reclamaciones']],
-    ['Revisión y análisis', ['resumen', 'tablero', 'mapa', 'visitasweb']],
-    ['Administración', ['gastos', 'bancos', 'contable', 'anotaciones', 'comisiones', 'equipo', 'valuacion', 'acuerdos', 'manual']]
+    ['Venta y cobro', ['inicio', 'venta', 'ventas', 'caja', 'autorizar']],
+    ['Clientes', ['clientes', 'cotizaciones', 'seguimiento', 'publicaciones']],
+    ['Inventario y abasto', ['productos', 'sucursales', 'compras', 'asociacion']],
+    ['Dirección', ['tablero', 'contable', 'equipo', 'valuacion']],
+    ['Ayuda', ['manual']]
   ];
   function menuOrdenado() {
     const vis = MENU.filter(m => !m.oculto && puedeVer(m.id, m.p)), usados = {}, out = [];
@@ -876,6 +876,18 @@ const App = (() => {
   function menu(v) { document.body.classList.toggle('menu-abierto', v); }
   /* Secciones con pestañas: cada pestaña es una pantalla (v) y opcionalmente una sub-pestaña (a). */
   const GRUPOS = {
+    inicio: { t: 'Inicio', tabs: [
+      { v: 'inicio', t: '🏠 Inicio' }, { v: 'resumen', t: '📋 Resumen del día', p: 'dueno' }, { v: 'midia', t: '📅 Actividades', p: ['ventas', 'seguimiento', 'cobranza'] }, { v: 'acuerdos', t: '🤝 Acuerdos', p: 'dashboard' }] },
+    venta: { t: 'Vender', tabs: [{ v: 'venta', t: '🛒 Nueva venta', p: 'ventas' }, { v: 'pos', t: '⚡ Venta rápida', p: 'ventas' }] },
+    ventas: { t: 'Ventas', tabs: [{ v: 'ventas', t: '🧾 Ventas', p: ['ventas', 'cobranza'] }, { v: 'reclamaciones', t: '📣 Reclamaciones', p: ['ventas', 'compras', 'inventario'] }] },
+    clientes: { t: 'Clientes', tabs: [{ v: 'clientes', t: '👥 Clientes', p: 'clientes' }, { v: 'mapa', t: '🗺️ Mapa', p: ['clientes', 'ventas', 'cobranza', 'seguimiento'] }] },
+    publicaciones: { t: 'Mercadotecnia', tabs: [{ v: 'publicaciones', t: '📣 Publicaciones', p: 'dueno' }, { v: 'visitasweb', t: '📈 Visitas de la página web', p: 'dueno' }] },
+    contable: { t: 'Contabilidad', tabs: [
+      { v: 'contable', t: '🧮 Contabilidad del mes', p: 'bancos' }, { v: 'anotaciones', t: '📝 Anotaciones', p: 'bancos' }, { v: 'bancos', t: '🏦 Bancos', p: 'bancos' },
+      { v: 'gastos', t: '🔒 Gastos', p: ['dueno', 'clasificar_gastos', 'ver_gastos', 'capturar_gastos'] }] },
+    equipo: { t: 'Equipo', tabs: [{ v: 'equipo', t: '🧑‍💼 Equipo', p: 'equipo' }, { v: 'comisiones', t: '💼 Comisiones', p: 'dueno' }] },
+    manual: { t: 'Herramientas', tabs: [
+      { v: 'calc', t: '🐄 Calculadora clínica', p: ['ventas', 'cotizaciones', 'inventario', 'listas_precios'] }, { v: 'nutri', t: '🌾 Formulación de dietas', p: 'dueno' }, { v: 'manual', t: '📘 Manual de usuario' }] },
     sucursales: { t: 'Sucursales', tabs: [
       { v: 'sucursales', t: '🔒 Resumen', p: 'dueno' }, { v: 'inventario', t: '🏷️ Inventario', p: 'inventario' },
       { v: 'traspasos', t: '🚚 Traspasos', p: 'traspasos' }, { v: 'requisiciones', t: '📑 Requisición de traspaso', p: 'requisiciones' }, { v: 'ajustes', t: '⚖️ Ajustes y mermas', p: ['ajustes', 'mermas'] },
@@ -883,7 +895,7 @@ const App = (() => {
     seguimiento: { t: 'Seguimiento de clientes', tabs: [
       { v: 'radar', t: '🎯 Radar', p: 'seguimiento' }, { v: 'prospectos', t: '🧲 Prospectos y embudo', p: 'seguimiento' }, { v: 'metas', t: '🏆 Metas', p: 'seguimiento' }, { v: 'seguimiento', t: '🔔 Por atender', p: 'seguimiento' }, { v: 'revacunas', t: '💉 Revacunaciones', p: 'seguimiento' }, { v: 'visitas', t: '📅 Visitas', p: 'seguimiento' }, { v: 'reuniones', t: '🤝 Reuniones', p: 'reuniones' }, { v: 'mensajes', t: '📲 Mensajes del día', p: 'seguimiento' }, { v: 'recetas', t: '💊 Recetas', p: 'recetas' }] },
     compras: { t: 'Compras', tabs: [
-      { v: 'compras', t: '📦 Órdenes de compra', p: 'compras' }, { v: 'pedido', t: '🛒 Pedido sugerido', p: 'dueno' }, { v: 'anCompras', t: '📊 Análisis de compras', p: 'compras' }] },
+      { v: 'compras', t: '📦 Órdenes de compra', p: 'compras' }, { v: 'pedido', t: '🛒 Pedido sugerido', p: 'dueno' }, { v: 'anCompras', t: '📊 Análisis de compras', p: 'compras' }, { v: 'proveedores', t: '🏭 Proveedores', p: 'proveedores' }] },
     productos: { t: 'Productos', tabs: [
       { v: 'ficha', t: '🔎 Ficha rápida', p: ['inventario', 'listas_precios'] }, { v: 'productos', a: 'cat', t: '💊 Catálogo', p: 'listas_precios' }, { v: 'productos', a: 'port', t: '📚 Portafolio de productos', p: 'listas_precios' }, { v: 'precios', t: '💲 Lista de precios', p: 'listas_precios' },
       { v: 'productos', a: 'margen', t: '📊 Análisis de precios', p: 'analisis_precios' },
@@ -1130,6 +1142,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 469, f: '10/12/2026', t: [{ x: '🧭 Menú más sencillo: de 32 apartados a 18. Nada se borró ni cambió de permisos: lo que estaba suelto ahora es una pestaña. Inicio junta Resumen del día, Actividades y Acuerdos · Vender junta Nueva venta y Venta rápida · Ventas incluye Reclamaciones · Clientes incluye el Mapa · Mercadotecnia junta Publicaciones y Visitas de la página web · Compras incluye Proveedores · Contabilidad junta Contabilidad del mes, Anotaciones, Bancos y Gastos · Equipo incluye Comisiones · Herramientas junta Calculadora clínica, Dietas y el Manual.' }] },
     { v: 468, f: '10/12/2026', t: [{ x: '📑 Productos › Portafolio: el botón «Ficha técnica» ya abre el PDF técnico del producto (antes abría la ficha rápida).', p: 'listas_precios' }] },
     { v: 467, f: '09/12/2026', t: [{ x: '🏪 Lista de precios por sucursal: el dueño tiene un nuevo filtro «Sucursal» en 💲 Lista de precios. Al elegir una sucursal solo aparecen las listas que le habilitaste en Configuración › Sucursales, el PDF sale con el logo y los datos de esa sucursal, y la columna de existencias (y «Solo con existencia») usa solo esa sucursal.', p: 'listas_precios' }] },
     { v: 466, f: '08/12/2026', t: [{ x: '📅 Compras: nueva «Fecha de factura» en cada orden de compra. Se llena sola con la fecha del XML al leer el correo o subir la factura, y se puede corregir en «Factura y nota del proveedor». En la lista de compras se ve junto a la fecha de la orden y puedes buscar y ordenar por fecha de la orden o por fecha de factura.', p: 'compras' }] },
@@ -7637,6 +7650,7 @@ const App = (() => {
   const esGerM = () => esJefeM() || U().rol === 'Gerente';
   const MANUAL = [
     { t: '1. Primeros pasos', g: [
+      { h: '🧭 Dónde está cada cosa (menú agrupado)', b: [['p', 'Desde la versión 469 el menú está agrupado: al entrar a un apartado, arriba aparecen sus pestañas. Inicio: Resumen del día, Actividades y Acuerdos. Vender: Nueva venta y Venta rápida. Ventas: notas y Reclamaciones. Clientes: lista y Mapa. Mercadotecnia: Publicaciones y Visitas de la página web. Compras: órdenes, Pedido sugerido, Análisis y Proveedores. Contabilidad: Contabilidad del mes, Anotaciones, Bancos y Gastos. Equipo: desempeño y Comisiones. Herramientas: Calculadora clínica, Dietas y este Manual.']] },
       { h: 'Entrar', b: [['ol', ['Abre app.interesveterinario.com en Safari (iPhone, iPad, Mac) o Chrome.', 'Escribe tu usuario (o correo) y tu contraseña. La sesión dura 7 días en ese equipo.', 'Cambia tu contraseña en ⚙️ Mi cuenta → Cambiar mi contraseña.']]] },
       { h: 'Cómo leer los formatos de captura', b: [['p', 'Cada campo lleva un ícono que dice qué se escribe ahí: 👤 nombre, 🐄 rancho o negocio, 🧾 RFC, 📮 código postal, 📱 teléfono, ✉️ correo, 📍 dirección, 🏪 sucursal, 📦 producto, 🔢 cantidad, 🔖 lote, 💲 importes y precios, 💳 forma de pago, 🏦 banco o cuenta, 🚛 envío y flete, 📝 notas y comentarios.'], ['p', 'Los formatos largos (cliente, producto y proveedor) agrupan sus campos en secciones de color: Datos, Fiscales, Contacto, Dirección, Precios y crédito, etc.'], ['p', 'En la ficha del cliente, la foto se adjunta arriba de «Datos del cliente» y la constancia de situación fiscal (imagen o PDF) al final de «Datos fiscales», justo después del C.P.']] },
       { h: 'Documentos en PDF (notas, cotizaciones, estados de cuenta)', b: [['ul', ['Salen en hoja carta, con el pie de página de ondas y el logotipo de fondo (marca de agua) en CADA hoja.', 'Si el contenido se pasa poco de una hoja, todo se compacta un poco para que quepa en una sola.', 'Si es largo, sigue en la siguiente hoja: arriba a la derecha dice «Página 1 de 2», «Página 2 de 2»…, los encabezados de la tabla se repiten y el cierre (condiciones, datos bancarios o firma) nunca se parte.']]] },
