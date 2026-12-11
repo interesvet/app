@@ -1165,6 +1165,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 471, f: '10/12/2026', t: [{ x: '🔁 Más guardados a prueba de duplicados: traspasos, ajustes de inventario, mermas y altas de clientes. Si se pierde la respuesta del servidor y vuelves a tocar Guardar, no se registra dos veces; la app avisa «ya se había registrado».' }] },
     { v: 470, f: '10/12/2026', t: [{ x: '⏳ Guardar sin duplicados: si el servidor tarda, la pantalla de espera ya no se quita antes de tiempo, Enter no vuelve a apretar el botón y, a los 10 segundos, avisa «Sigue trabajando… no cierres la app ni vuelvas a tocar Guardar». En órdenes de compra, pagos a proveedor y notas de crédito, si se pierde la respuesta y vuelves a tocar Guardar, ya no se duplica: la app avisa «ya se había guardado».' }] },
     { v: 469, f: '10/12/2026', t: [{ x: '🧭 Menú más sencillo: de 32 apartados a 18. Nada se borró ni cambió de permisos: lo que estaba suelto ahora es una pestaña. Inicio junta Resumen del día, Actividades y Acuerdos · Vender junta Nueva venta y Venta rápida · Ventas incluye Reclamaciones · Clientes incluye el Mapa · Mercadotecnia junta Publicaciones y Visitas de la página web · Compras incluye Proveedores · Contabilidad junta Contabilidad del mes, Anotaciones, Bancos y Gastos · Equipo incluye Comisiones · Herramientas junta Calculadora clínica, Dietas y el Manual.' }] },
     { v: 468, f: '10/12/2026', t: [{ x: '📑 Productos › Portafolio: el botón «Ficha técnica» ya abre el PDF técnico del producto (antes abría la ficha rápida).', p: 'listas_precios' }] },
@@ -7465,8 +7466,9 @@ const App = (() => {
     if (!t.lineas.length) return toast('Agrega productos', true);
     if (!t.paq) { toast('Indica el método de envío (o "Entrega física")', true); const s = $('#trPaq'); if (s) s.focus(); return; }
     try {
-      const r = await pedir('guardarTraspaso', { Sucursal_Origen: t.ori, Sucursal_Destino: t.des, Recibio: t.recibio, Comentarios: t.com,
+      const r = await pedir('guardarTraspaso', { opId: t.opId || (t.opId = uid()), Sucursal_Origen: t.ori, Sucursal_Destino: t.des, Recibio: t.recibio, Comentarios: t.com,
         ID_Flete: t.paq, No_Guia: t.guia, Costo_flete: t.flete, Sucursal_Paga_Flete: t.pagaFlete === false ? 'NO' : 'SI', Entregado: !!t.entregado, ID_Requisicion: t.req ? t.req.id : '', lineas: t.lineas.map(l => ({ ID_Producto: l.id, Cantidad: l.cant, lote: l.lote, Precio: l.precio !== undefined && l.precio !== '' ? l.precio : '' })) });
+      if (r.duplicado) { toast('✔ El traspaso ' + (r.folio || '') + ' ya se había registrado (no se duplicó)'); S.tr = null; refrescarStock(); S.tabTr = 'lista'; V.traspasos('lista'); return; }
       toast('✔ Traspaso ' + r.folio + (r.estatus === 'En tránsito' ? ' registrado en tránsito (márcalo Entregado al recibirlo)' : ' registrado y entregado') + (r.requisicion ? ' · requisición ' + r.requisicion.folio + ': ' + r.requisicion.estado.toLowerCase() + (r.requisicion.nueva ? '; lo pendiente (' + nf(r.requisicion.nueva.piezas) + ' pzs) pasó a la ' + r.requisicion.nueva.folio : '') : '') + (r.tope ? (r.tope.autorizado ? ' · nuevo tope del convenio: ' + $$(r.tope.tope) : ' · ⚠️ la sucursal ya usa el ' + r.tope.pct + '% del tope de su convenio (' + $$(r.tope.total) + ' de ' + $$(r.tope.tope) + ')') : '')); S.tr = null; refrescarStock(); S.tabTr = 'lista'; V.traspasos('lista');
     } catch (e) {}
   }
@@ -7681,7 +7683,7 @@ const App = (() => {
   const esGerM = () => esJefeM() || U().rol === 'Gerente';
   const MANUAL = [
     { t: '1. Primeros pasos', g: [
-      { h: '⏳ Cuando la app tarda en guardar', b: [['p', 'Mientras el servidor responde aparece una ruedita que cubre la pantalla: espera, no hace falta volver a tocar nada. Si tarda más de 10 segundos verás «Sigue trabajando…». Si al final dice que no hubo conexión, puedes volver a tocar Guardar: las ventas y cobros se guardan en el dispositivo y se envían solos al regresar la señal, y las órdenes de compra, pagos a proveedor y notas de crédito no se duplican (si ya se habían guardado, la app te avisa «ya se había guardado»).']] },
+      { h: '⏳ Cuando la app tarda en guardar', b: [['p', 'Mientras el servidor responde aparece una ruedita que cubre la pantalla: espera, no hace falta volver a tocar nada. Si tarda más de 10 segundos verás «Sigue trabajando…». Si al final dice que no hubo conexión, puedes volver a tocar Guardar: las ventas y cobros se guardan en el dispositivo y se envían solos al regresar la señal, y las órdenes de compra, pagos a proveedor, notas de crédito, traspasos, ajustes, mermas y altas de clientes no se duplican (si ya se habían guardado, la app te avisa «ya se había guardado»).']] },
       { h: '🧭 Dónde está cada cosa (menú agrupado)', b: [['p', 'Desde la versión 469 el menú está agrupado: al entrar a un apartado, arriba aparecen sus pestañas. Inicio: Resumen del día, Actividades y Acuerdos. Vender: Nueva venta y Venta rápida. Ventas: notas y Reclamaciones. Clientes: lista y Mapa. Mercadotecnia: Publicaciones y Visitas de la página web. Compras: órdenes, Pedido sugerido, Análisis y Proveedores. Contabilidad: Contabilidad del mes, Anotaciones, Bancos y Gastos. Equipo: desempeño y Comisiones. Herramientas: Calculadora clínica, Dietas y este Manual.']] },
       { h: 'Entrar', b: [['ol', ['Abre app.interesveterinario.com en Safari (iPhone, iPad, Mac) o Chrome.', 'Escribe tu usuario (o correo) y tu contraseña. La sesión dura 7 días en ese equipo.', 'Cambia tu contraseña en ⚙️ Mi cuenta → Cambiar mi contraseña.']]] },
       { h: 'Cómo leer los formatos de captura', b: [['p', 'Cada campo lleva un ícono que dice qué se escribe ahí: 👤 nombre, 🐄 rancho o negocio, 🧾 RFC, 📮 código postal, 📱 teléfono, ✉️ correo, 📍 dirección, 🏪 sucursal, 📦 producto, 🔢 cantidad, 🔖 lote, 💲 importes y precios, 💳 forma de pago, 🏦 banco o cuenta, 🚛 envío y flete, 📝 notas y comentarios.'], ['p', 'Los formatos largos (cliente, producto y proveedor) agrupan sus campos en secciones de color: Datos, Fiscales, Contacto, Dirección, Precios y crédito, etc.'], ['p', 'En la ficha del cliente, la foto se adjunta arriba de «Datos del cliente» y la constancia de situación fiscal (imagen o PDF) al final de «Datos fiscales», justo después del C.P.']] },
@@ -8320,12 +8322,12 @@ const App = (() => {
     const lineas = a.lineas.map(l => ({ ID_Producto: l.id, Cantidad: l.cant, lote: l.lote, Lote: l.nlote, F_Caducidad: l.cad }));
     try {
       if (a.tipo === 'Merma') {
-        const p = { ID_Sucursal: a.suc, Motivo: a.motivo, lineas: lineas };
-        try { const r = await pedir('guardarMerma', p); toast(r.pendiente ? '📨 Merma enviada al dueño para autorizar (el inventario no cambia todavía)' : '✔ Merma registrada: ' + r.folios.join(', ')); }
+        const p = { opId: a.opId || (a.opId = uid()), ID_Sucursal: a.suc, Motivo: a.motivo, lineas: lineas };
+        try { const r = await pedir('guardarMerma', p); toast(r.duplicado && !r.pendiente ? '✔ Esta merma ya se había registrado (no se duplicó)' : r.pendiente ? '📨 Merma enviada al dueño para autorizar (el inventario no cambia todavía)' : '✔ Merma registrada: ' + r.folios.join(', ')); }
         catch (e) { if (!e.red) throw e; if (!U().permisos.dueno) return toast('Necesitas señal para solicitar la autorización de la merma', true); encolar('guardarMerma', p, 'Merma (' + a.motivo + ')'); toast('📴 Merma guardada en el dispositivo'); }
       } else {
-        const r = await pedir('guardarAjuste', { ID_Sucursal: a.suc, Tipo_Ajuste: a.tipo, Motivo: a.motivo, lineas: lineas });
-        toast(r.pendiente ? '📨 Ajuste enviado al dueño para autorizar (el inventario no cambia todavía)' : '✔ Ajuste ' + r.folio + ' registrado');
+        const r = await pedir('guardarAjuste', { opId: a.opId || (a.opId = uid()), ID_Sucursal: a.suc, Tipo_Ajuste: a.tipo, Motivo: a.motivo, lineas: lineas });
+        toast(r.duplicado && !r.pendiente ? '✔ Este ajuste ya se había registrado (no se duplicó)' + (r.folio ? ': ' + r.folio : '') : r.pendiente ? '📨 Ajuste enviado al dueño para autorizar (el inventario no cambia todavía)' : '✔ Ajuste ' + r.folio + ' registrado');
       }
       S.aj = null; refrescarStock(); S.tabAj = 'hist'; V.ajustes('hist');
     } catch (e) {}
@@ -12535,7 +12537,7 @@ const App = (() => {
       const k = (S.lista || []).findIndex(z => z.id === ini.ID_Cliente); return S.vista === 'clientes' && k >= 0 ? verCliente(k) : cerrarModal();
     }
     if (!nuevo && !Object.keys(datos).length) { const k = (S.lista || []).findIndex(z => z.id === ini.ID_Cliente); return S.vista === "clientes" && k >= 0 ? verCliente(k) : cerrarModal(); }
-    datos.ID_Cliente = ini.ID_Cliente || uid();
+    datos.ID_Cliente = ini.ID_Cliente || ini.__idNuevo || (ini.__idNuevo = uid());   // 🔁 alta nueva: el mismo código si se reintenta (no duplica al cliente)
     const local = { id: datos.ID_Cliente, nombre: f.Nombre_cliente, razon: f.Razon_social || f.Nombre_cliente, rancho: f.Nombre_Rancho || '', nicho: f['Nicho Mercado'] || '', rfc: f.RFC, lista: f.Lista_de_Precios || 'Publico', credito: Number(f.D_Credito) || 0,
       cel: f.Celular, localidad: f.Localidad, municipio: f['Municipio/Delegación'], estado: f.Estado, calle: f.Calle, colonia: f.Colonia, status: f.Status || 'Activo', suc: f.ID_Sucursal };
     if (limNuevo !== null) local.limite = limNuevo;
