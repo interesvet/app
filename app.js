@@ -217,7 +217,30 @@ const App = (() => {
     const t = $('#toast'); t.textContent = msg; t.className = 'toast ver' + (mal ? ' mal' : '');
     clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', mal ? 5000 : 2800);
   }
-  const cargando = v => $('#cargando').classList.toggle('oculto', !v);
+  /**
+   * ⏳ Pantalla de espera. Lleva la cuenta de lo que falta: si se piden dos cosas a la vez, no se quita hasta que
+   * terminan las dos. Mientras se ve, quita el foco del botón (para que Enter no lo vuelva a apretar) y, si tarda más
+   * de 10 s, avisa que sigue trabajando. Si algo se quedara colgado, se quita sola a los 150 s (el servidor corta a los 90 s).
+   */
+  const ESPERA = { n: 0, aviso: null, tope: null };
+  function cargando(v) {
+    const el = $('#cargando'); if (!el) return;
+    ESPERA.n = Math.max(0, ESPERA.n + (v ? 1 : -1));
+    const ver = ESPERA.n > 0;
+    el.classList.toggle('oculto', !ver);
+    let txt = el.querySelector('.cargando-txt');
+    if (!txt) { txt = document.createElement('div'); txt.className = 'cargando-txt oculto'; txt.textContent = '⏳ Sigue trabajando… no cierres la app ni vuelvas a tocar Guardar'; el.appendChild(txt); }
+    if (ver && v && ESPERA.n === 1) {
+      const a = document.activeElement; if (a && a !== document.body && typeof a.blur === 'function') a.blur();
+      clearTimeout(ESPERA.aviso); clearTimeout(ESPERA.tope); txt.classList.add('oculto');
+      ESPERA.aviso = setTimeout(() => txt.classList.remove('oculto'), 10000);
+      ESPERA.tope = setTimeout(() => { ESPERA.n = 0; el.classList.add('oculto'); txt.classList.add('oculto'); }, 150000);
+    }
+    if (!ver) { clearTimeout(ESPERA.aviso); clearTimeout(ESPERA.tope); txt.classList.add('oculto'); }
+  }
+  /** 🔁 Mismo código mientras no se confirme el guardado: si se pierde la respuesta y se reintenta, el servidor no lo duplica. */
+  function idIntento(clave) { S.idInt = S.idInt || {}; return S.idInt[clave] || (S.idInt[clave] = uid()); }
+  function idIntentoListo(clave) { if (S.idInt) delete S.idInt[clave]; }
   function modal(titulo, html) { $('#modalTit').textContent = titulo; ($('#modalCuerpo') || {}).innerHTML = html; accionesArriba($('#modalCuerpo')); $('#modal').classList.remove('oculto'); if (html.indexOf('data-arch=') >= 0) setTimeout(() => cargarArchs($('#modalCuerpo')), 0); }
   /** En las fichas y detalles (ventanas sin campos para capturar), los botones de acción que van al final se muestran arriba, siempre a la vista. */
   function accionesArriba(c) {
@@ -1142,6 +1165,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 470, f: '10/12/2026', t: [{ x: '⏳ Guardar sin duplicados: si el servidor tarda, la pantalla de espera ya no se quita antes de tiempo, Enter no vuelve a apretar el botón y, a los 10 segundos, avisa «Sigue trabajando… no cierres la app ni vuelvas a tocar Guardar». En órdenes de compra, pagos a proveedor y notas de crédito, si se pierde la respuesta y vuelves a tocar Guardar, ya no se duplica: la app avisa «ya se había guardado».' }] },
     { v: 469, f: '10/12/2026', t: [{ x: '🧭 Menú más sencillo: de 32 apartados a 18. Nada se borró ni cambió de permisos: lo que estaba suelto ahora es una pestaña. Inicio junta Resumen del día, Actividades y Acuerdos · Vender junta Nueva venta y Venta rápida · Ventas incluye Reclamaciones · Clientes incluye el Mapa · Mercadotecnia junta Publicaciones y Visitas de la página web · Compras incluye Proveedores · Contabilidad junta Contabilidad del mes, Anotaciones, Bancos y Gastos · Equipo incluye Comisiones · Herramientas junta Calculadora clínica, Dietas y el Manual.' }] },
     { v: 468, f: '10/12/2026', t: [{ x: '📑 Productos › Portafolio: el botón «Ficha técnica» ya abre el PDF técnico del producto (antes abría la ficha rápida).', p: 'listas_precios' }] },
     { v: 467, f: '09/12/2026', t: [{ x: '🏪 Lista de precios por sucursal: el dueño tiene un nuevo filtro «Sucursal» en 💲 Lista de precios. Al elegir una sucursal solo aparecen las listas que le habilitaste en Configuración › Sucursales, el PDF sale con el logo y los datos de esa sucursal, y la columna de existencias (y «Solo con existencia») usa solo esa sucursal.', p: 'listas_precios' }] },
@@ -6996,6 +7020,7 @@ const App = (() => {
   }
   const MOTIVOS_NC = ['Pronto pago', 'Devolución', 'Bonificación', 'Descuento comercial', 'Producto dañado o caducado', 'Otro'];
   function formNotaCredito(id, saldo) {
+    idIntentoListo('nc|' + id);   // ventana nueva = registro nuevo (el código solo se conserva entre reintentos)
     const d = S.ultimaCompra || {};
     S.ncArch = {};
     modal('🧾 Nota de crédito · Orden ' + (d.folio || ''), `<p class="muted" style="margin-top:0">${esc(d.proveedor || '')} · saldo de la orden <b>${$$(saldo)}</b>. La nota de crédito reduce el saldo como un pago.</p>
@@ -7039,9 +7064,11 @@ const App = (() => {
     if (monto > saldo + 0.01) return toast('El monto excede el saldo de la orden (' + $$(saldo) + ')', true);
     let pdf = ''; const fp = $('#ncPdf') && $('#ncPdf').files[0];
     if (fp) { try { pdf = await leerComprobante(fp); if (!/^data:application\/pdf/.test(pdf)) throw new Error('El archivo de la N/C debe ser PDF'); } catch (e) { return toast(e.message, true); } }
-    const xml = (S.ncArch || {}).xml || '', idP = uid();
+    const xml = (S.ncArch || {}).xml || '', idP = idIntento('nc|' + id);
     try {
       const r = await pedir('guardarNotaCreditoProv', { ID_Pago_Proveedor: idP, ID_O_Compra: id, folio: folio, motivo: motivo, monto: monto, uuid: $('#ncUuid').value.trim() });
+      idIntentoListo('nc|' + id);
+      if (r && r.duplicado) { toast('✔ Esta nota de crédito ya se había registrado (no se duplicó).'); S.cacheTot = {}; verCompra(id); if ($('#lOC')) buscarCompras(); if ($('#lPP')) buscarPagosProv(); return; }
       S.cacheTot = {}; let msg = '✔ Nota de crédito registrada. Saldo ' + $$(r.saldo), mal = 0;
       for (const u of [pdf, xml]) { if (!u) continue; try { await pedir('subirAdjuntoPago', { id: r.id || idP, dataUri: u, nc: true }); } catch (e) { mal++; } }
       if (pdf || xml) msg += mal ? ' · ' + mal + ' archivo(s) no se pudieron subir: agrégalos desde la nota de crédito' : ' · archivos adjuntos';
@@ -7072,6 +7099,7 @@ const App = (() => {
       verCompra(id); } catch (e) {}
   }
   function formPagoProv(id, saldo) {
+    idIntentoListo('pago|' + id);   // ventana nueva = registro nuevo (el código solo se conserva entre reintentos)
     const cat = D().catalogos;
     modal('Pago a proveedor', `<div class="rejilla"><label>Monto $<input type="number" id="ppMonto" value="${saldo}"></label>
       <label>Forma de pago<select id="ppForma">${opts(cat.formasPago, '3')}</select></label><label>Cuenta<select id="ppBanco">${opts(cat.bancos, '')}</select></label>
@@ -7082,8 +7110,10 @@ const App = (() => {
   async function guardarPagoProv(id) {
     let adjs;
     try { adjs = await leerComprobantes($('#ppArch')); } catch (e) { return toast(e.message || 'No se pudo leer el comprobante', true); }
-    const idPago = uid();
+    const idPago = idIntento('pago|' + id);
     try { const r = await pedir('guardarPagoProv', { ID_O_Compra: id, ID_Pago_Proveedor: idPago, monto: Number($('#ppMonto').value), forma: $('#ppForma').value, banco: $('#ppBanco').value, comentarios: $('#ppCom').value });
+      idIntentoListo('pago|' + id);
+      if (r && r.duplicado) { toast('✔ Este pago ya se había registrado (no se duplicó). Revísalo en la orden.'); S.cacheTot = {}; cerrarModal(); if ($('#lOC')) buscarCompras(); if ($('#lPP')) buscarPagosProv(); return; }
       S.cacheTot = {}; let msg = '✔ Pago registrado. Saldo ' + $$(r.saldo);
       if (adjs.length) { try { for (const u of adjs) await pedir('subirAdjuntoPago', { id: r.id || idPago, dataUri: u }); msg += adjs.length > 1 ? ' · foto y PDF adjuntos' : ' · comprobante adjunto'; } catch (e) { msg += ' · un comprobante no se pudo subir: agrégalo desde Pagos a proveedores'; } }
       toast(msg); cerrarModal(); if ($('#lOC')) buscarCompras(); if ($('#lPP')) buscarPagosProv(); } catch (e) {}
@@ -7172,10 +7202,11 @@ const App = (() => {
       return;
     }
     try {
-      const r = await pedir('guardarCompra', { ID_O_Compra: uid(), ID_Proveedor: o.prov, Suc_Destino: o.suc, No_Factura: o.factura, No_Nota: o.nota || '', Fecha: o.fecha, D_credito: o.dias,
+      const r = await pedir('guardarCompra', { ID_O_Compra: o.idNuevo || (o.idNuevo = uid()), ID_Proveedor: o.prov, Suc_Destino: o.suc, No_Factura: o.factura, No_Nota: o.nota || '', Fecha: o.fecha, D_credito: o.dias,
         descEspecial: o.descEsp, descPP: o.descPP, Flete: o.flete, Recibido: o.recibido, actualizarCosto: o.actCosto, Observaciones: o.obs, Entregar_en: o.entregar || '',
         lineas: o.lineas.map(l => ({ ID_Producto: l.id, Cantidad: l.cant, Precio: l.precio, Desc_pct: l.desc, Lote: l.lote || '', F_Caducidad: l.cad || '' })), cfdiUuid: o.cfdi ? o.cfdi.uuid : '',
         pago: o.pago > 0 ? { monto: o.pago, forma: $('#ocForma').value, banco: $('#ocBanco').value } : null, ID_Requisicion: o.req ? o.req.id : '' });
+      if (r && r.duplicado) { toast('✔ Esta orden ya se había guardado (no se duplicó). Revísala en Compras.'); S.oc = null; S.cacheTot = {}; refrescarStock(); ir('compras', true); return; }
       toast('✔ Orden ' + r.folio + ' guardada' + (o.req ? ' · ligada a la requisición ' + o.req.folio : '')); S.oc = null; S.cacheTot = {}; refrescarStock(); if (o.actCosto) refrescarDatos(true).catch(() => {}); ir('compras', true); if (r && r.ID_O_Compra) verCompra(r.ID_O_Compra);   // al guardar: a la lista de órdenes y su detalle
     } catch (e) {}
   }
@@ -7650,6 +7681,7 @@ const App = (() => {
   const esGerM = () => esJefeM() || U().rol === 'Gerente';
   const MANUAL = [
     { t: '1. Primeros pasos', g: [
+      { h: '⏳ Cuando la app tarda en guardar', b: [['p', 'Mientras el servidor responde aparece una ruedita que cubre la pantalla: espera, no hace falta volver a tocar nada. Si tarda más de 10 segundos verás «Sigue trabajando…». Si al final dice que no hubo conexión, puedes volver a tocar Guardar: las ventas y cobros se guardan en el dispositivo y se envían solos al regresar la señal, y las órdenes de compra, pagos a proveedor y notas de crédito no se duplican (si ya se habían guardado, la app te avisa «ya se había guardado»).']] },
       { h: '🧭 Dónde está cada cosa (menú agrupado)', b: [['p', 'Desde la versión 469 el menú está agrupado: al entrar a un apartado, arriba aparecen sus pestañas. Inicio: Resumen del día, Actividades y Acuerdos. Vender: Nueva venta y Venta rápida. Ventas: notas y Reclamaciones. Clientes: lista y Mapa. Mercadotecnia: Publicaciones y Visitas de la página web. Compras: órdenes, Pedido sugerido, Análisis y Proveedores. Contabilidad: Contabilidad del mes, Anotaciones, Bancos y Gastos. Equipo: desempeño y Comisiones. Herramientas: Calculadora clínica, Dietas y este Manual.']] },
       { h: 'Entrar', b: [['ol', ['Abre app.interesveterinario.com en Safari (iPhone, iPad, Mac) o Chrome.', 'Escribe tu usuario (o correo) y tu contraseña. La sesión dura 7 días en ese equipo.', 'Cambia tu contraseña en ⚙️ Mi cuenta → Cambiar mi contraseña.']]] },
       { h: 'Cómo leer los formatos de captura', b: [['p', 'Cada campo lleva un ícono que dice qué se escribe ahí: 👤 nombre, 🐄 rancho o negocio, 🧾 RFC, 📮 código postal, 📱 teléfono, ✉️ correo, 📍 dirección, 🏪 sucursal, 📦 producto, 🔢 cantidad, 🔖 lote, 💲 importes y precios, 💳 forma de pago, 🏦 banco o cuenta, 🚛 envío y flete, 📝 notas y comentarios.'], ['p', 'Los formatos largos (cliente, producto y proveedor) agrupan sus campos en secciones de color: Datos, Fiscales, Contacto, Dirección, Precios y crédito, etc.'], ['p', 'En la ficha del cliente, la foto se adjunta arriba de «Datos del cliente» y la constancia de situación fiscal (imagen o PDF) al final de «Datos fiscales», justo después del C.P.']] },
