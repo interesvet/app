@@ -681,9 +681,12 @@ const App = (() => {
   /** Antes de salir a ruta: catálogos, clientes, existencias y consultas principales al día en el equipo. */
   async function prepararRuta() {
     if (navigator.onLine === false) return toast('Necesitas señal para actualizar la información', true);
+    if (S.prepRuta) return toast('📥 Ya se está actualizando para ruta… espera a que termine');
+    S.prepRuta = true; pintarBienvEstado();   // el botón cambia enseguida a «⏳ Actualizando…»
     cargando(true);
     try {
       if (S.cola.length) await sincronizar(true);
+      if (S.precargando) toast('📥 Terminando la actualización automática y sigo con la de ruta…');
       for (let i = 0; S.precargando && i < 240; i++) await new Promise(r => setTimeout(r, 500));   // si ya corría la precarga automática, se espera y se hace completa
       // que el navegador no borre lo guardado cuando le falte espacio (Safari/iPad lo respeta si la app está instalada)
       try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
@@ -695,19 +698,37 @@ const App = (() => {
       try { const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (est && est.usage) mb = ' · ' + (est.usage / 1048576).toFixed(0) + ' MB en el equipo'; } catch (e) {}
       toast('✔ Listo para ruta: ' + nf((rt.listas || 0) + (rt.detalles || 0)) + ' consultas guardadas (' + nf(rt.detalles || 0) + ' notas, cotizaciones, compras y clientes)' + mb);
     } catch (e) { toast('No se pudo completar con esta señal; intenta de nuevo', true); }
-    finally { cargando(false); pintarBienvEstado(); }
+    finally { S.prepRuta = false; cargando(false); pintarBienvEstado(); }
   }
   function haceTxt(t) { if (!t) return 'sin datos'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'hace un momento' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' días'; }
   function pintarBienvEstado() {
     const el = $('#bienvEstado'); if (!el) return;
     const d = S.datos || {}, n = S.cola.length;
     const rt = LS.get('ruta_' + (U().id || ''), null);
-    el.innerHTML = `<span>📦 Información en este equipo: <b>${haceTxt(d._t)}</b> · ${(d.clientes || []).length} clientes · ${(d.productos || []).length} productos</span>
+    const html = `<span>📦 Información en este equipo: <b>${haceTxt(d._t)}</b> · ${(d.clientes || []).length} clientes · ${(d.productos || []).length} productos</span>
       ${rt ? `<span>🧭 Preparado para ruta <b>${haceTxt(rt.t)}</b> · ${nf((rt.listas || 0) + (rt.detalles || 0))} consultas guardadas</span>` : ''}
       ${n ? `<span>⟳ <b>${n}</b> por sincronizar${S.sincronizando ? ' (enviando…)' : ' · se envían solas con buena señal'}</span>` : '<span>✔ Todo sincronizado</span>'}
-      <button onclick="App.prepararRuta()">📥 Actualizar para ruta</button>
+      <span data-lugar-ruta></span>
       ${S.vacRes && S.vacRes.semana ? `<button class="bienv-vac" onclick="App.bienvIr('revacunas')">💉 Revacunaciones: <b>${S.vacRes.semana}</b> ganadero${S.vacRes.semana === 1 ? '' : 's'} por avisar esta semana ›</button>` : ''}${convAvisoTxt()}${cmAvisoTxt()}${evAvisoTxt()}`;
+    bienvBotonRuta(el, html);
     resumenVacunas(); resumenConvenios(); resumenCierreMes(); resumenEventos();
+  }
+  /**
+   * El botón «📥 Actualizar para ruta» es siempre el mismo (no se borra y se vuelve a poner): si la pantalla de inicio
+   * se redibuja justo cuando lo tocas (llegan avisos al abrir la app), el toque ya no se pierde. Y solo se redibuja si algo cambió.
+   */
+  function bienvBotonRuta(el, html) {
+    let b = el.querySelector('#bienvRutaBtn') || document.getElementById('bienvRutaBtn');
+    if (!b) { b = document.createElement('button'); b.id = 'bienvRutaBtn'; b.type = 'button'; b.addEventListener('click', () => prepararRuta()); }
+    b.textContent = S.prepRuta ? '⏳ Actualizando para ruta…' : '📥 Actualizar para ruta';
+    b.disabled = !!S.prepRuta;
+    if (el._html !== html) {
+      if (b.parentNode) b.parentNode.removeChild(b);
+      el.innerHTML = html; el._html = html;
+    }
+    const lugar = el.querySelector('[data-lugar-ruta]');
+    if (lugar && b.parentNode !== el) lugar.replaceWith(b);
+    else if (lugar) lugar.remove();
   }
   /** 💉 Aviso semanal de revacunaciones (dueño, Administrador y gerentes): se consulta una vez al día. */
   async function resumenVacunas() {
@@ -1165,6 +1186,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 473, f: '12/12/2026', t: [{ x: '📥 El botón «Actualizar para ruta» de la pantalla de inicio ya responde al primer toque: antes, si llegaba un aviso justo cuando lo tocabas, el toque se perdía y había que pulsarlo varias veces. Ahora cambia enseguida a «⏳ Actualizando para ruta…» y, si lo vuelves a tocar mientras trabaja, solo te avisa que ya se está actualizando (no empieza otra vez).' }] },
     { v: 472, f: '11/12/2026', t: [{ x: '🎉 Fechas especiales en la página web (solo el dueño): en Configuración › 🌍 Página web › 🎉 Fechas especiales enciendes un adorno encima de la portada con tu título y tu mensaje (por ejemplo «¡Feliz Navidad!» y «Próspero Año Nuevo»). En Navidad, un trineo con renos dorados da vueltas alrededor del logo, siempre por detrás para no taparlo, y cae nieve. Con la casilla «Con música navideña y risa de Santa», la música de fondo de la página cambia a «We Wish You a Merry Christmas» y Santa se ríe una vez (y cada vez que alguien toca el trineo). Pones desde y hasta qué día se ve, y con «Vista previa» lo revisas antes de encenderlo.', p: 'dueno' }] },
     { v: 471, f: '10/12/2026', t: [{ x: '🔁 Más guardados a prueba de duplicados: traspasos, ajustes de inventario, mermas y altas de clientes. Si se pierde la respuesta del servidor y vuelves a tocar Guardar, no se registra dos veces; la app avisa «ya se había registrado».' }] },
     { v: 470, f: '10/12/2026', t: [{ x: '⏳ Guardar sin duplicados: si el servidor tarda, la pantalla de espera ya no se quita antes de tiempo, Enter no vuelve a apretar el botón y, a los 10 segundos, avisa «Sigue trabajando… no cierres la app ni vuelvas a tocar Guardar». En órdenes de compra, pagos a proveedor y notas de crédito, si se pierde la respuesta y vuelves a tocar Guardar, ya no se duplica: la app avisa «ya se había guardado».' }] },
@@ -7690,7 +7712,7 @@ const App = (() => {
       { h: 'Cómo leer los formatos de captura', b: [['p', 'Cada campo lleva un ícono que dice qué se escribe ahí: 👤 nombre, 🐄 rancho o negocio, 🧾 RFC, 📮 código postal, 📱 teléfono, ✉️ correo, 📍 dirección, 🏪 sucursal, 📦 producto, 🔢 cantidad, 🔖 lote, 💲 importes y precios, 💳 forma de pago, 🏦 banco o cuenta, 🚛 envío y flete, 📝 notas y comentarios.'], ['p', 'Los formatos largos (cliente, producto y proveedor) agrupan sus campos en secciones de color: Datos, Fiscales, Contacto, Dirección, Precios y crédito, etc.'], ['p', 'En la ficha del cliente, la foto se adjunta arriba de «Datos del cliente» y la constancia de situación fiscal (imagen o PDF) al final de «Datos fiscales», justo después del C.P.']] },
       { h: 'Documentos en PDF (notas, cotizaciones, estados de cuenta)', b: [['ul', ['Salen en hoja carta, con el pie de página de ondas y el logotipo de fondo (marca de agua) en CADA hoja.', 'Si el contenido se pasa poco de una hoja, todo se compacta un poco para que quepa en una sola.', 'Si es largo, sigue en la siguiente hoja: arriba a la derecha dice «Página 1 de 2», «Página 2 de 2»…, los encabezados de la tabla se repiten y el cierre (condiciones, datos bancarios o firma) nunca se parte.']]] },
       { h: 'Instalarla como app', b: [['ul', ['iPhone / iPad: en Safari toca Compartir → Agregar a pantalla de inicio.', 'Mac: en Safari, Archivo → Agregar al Dock.', 'Las versiones nuevas se instalan solas al reabrir; arriba ves el número (p. ej. v351). Toca 🔄 para forzar la actualización.', 'Cada versión trae una nota de Novedades con lo que cambió.']]] },
-      { h: 'Trabajar sin señal', b: [['ul', ['Puedes vender, cobrar y cotizar sin internet. El indicador de arriba cambia de En línea a Sin conexión y lo capturado queda en el equipo.', 'Al volver la señal todo se envía solo, en orden y sin duplicar.', 'Requieren conexión: editar notas, facturar, reportes, cortes quincenales y cobros de servicios.', 'Si una pantalla dice «Sin respuesta del servidor», revisa antes de volver a guardar: puede que sí se haya guardado.']]] },
+      { h: 'Trabajar sin señal', b: [['ul', ['Puedes vender, cobrar y cotizar sin internet. El indicador de arriba cambia de En línea a Sin conexión y lo capturado queda en el equipo.', 'Al volver la señal todo se envía solo, en orden y sin duplicar.', 'Requieren conexión: editar notas, facturar, reportes, cortes quincenales y cobros de servicios.', 'Si una pantalla dice «Sin respuesta del servidor», revisa antes de volver a guardar: puede que sí se haya guardado.', 'Antes de salir a ruta, con buena señal, toca 📥 Actualizar para ruta en la pantalla de inicio (un solo toque): el botón cambia a «⏳ Actualizando para ruta…» y al terminar avisa cuántas consultas quedaron guardadas en el equipo.']]] },
       { h: 'Face ID / huella', b: [['ol', ['⚙️ Mi cuenta → Activar Face ID / huella en este equipo.', 'Desde entonces se pide al abrir la app, al volver después de 5 minutos, al solicitar factura, al editar notas y al editar clientes.', 'Se activa por persona y por equipo; para quitarlo, el mismo botón dice «Quitar».']]] },
       { h: 'Dictar con la voz', b: [['ul', ['En cualquier campo de descripción (comentarios, hechos, notas) aparece un 🎤. Tócalo, habla y tócalo otra vez para terminar.', 'Necesita internet. Si no aparece, usa el 🎤 del teclado del teléfono.']]] }] },
     { t: '2. Venta y cobro', g: [
