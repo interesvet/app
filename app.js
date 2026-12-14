@@ -275,7 +275,7 @@ const App = (() => {
   const CQ = (() => {
     const LECT = ('kardex listarVentas aniosRegistros pedidoSugerido seguimiento listarVisitas detalleVisita configReceta listarRecetas detalleReceta ' +
       'detalleVenta listarCobros cuentasPorCobrar adjuntosCobro estadosCuenta estadoCuentaCliente listarPagosProv detallePagoProv listarCompras ' +
-      'detalleCompra listarTraspasos detalleTraspaso reporteTraspasos listarConteos detalleConteo investigarDiferencia historialAjustes selListaPrecios historialPrecios ' +
+      'detalleCompra listarTraspasos detalleTraspaso reporteTraspasos listarConteos detalleConteo investigarDiferencia existenciasRed historialAjustes selListaPrecios historialPrecios ' +
       'listarMovimientos listarProveedores detalleCobro dashboard costosReales listarCotizaciones detalleCotizacion facturas detalleFactura facturasNota ' +
       'listarRequisiciones detalleRequisicion detalleDevolucion porFacturar listarVendedores utilidadVentas utilidadNota gastosDetalle gastos sucursalesResumen gruposGasto ' +
       'radar metas historialCliente registro comparativo analisis mapaClientes').split(' ');
@@ -1191,6 +1191,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 482, f: '14/12/2026', t: [{ x: '🏬 Existencias de otras sucursales: los gerentes ya pueden ver cuántas piezas hay en las demás sucursales, con lote y caducidad (sin precios). En Inventario › 🏬 Otras sucursales y en la Consulta rápida («Otras sucursales» y «Ver todas las sucursales» en los lotes). El dueño puede quitarlo o darlo a otro perfil con el permiso «existencias_red».', p: 'inventario' }] },
     { v: 481, f: '14/12/2026', t: [{ x: '📱 Arreglado: en el celular, el botón «Consulta rápida» de la pantalla de bienvenida no respondía (la consulta se abría detrás). Ahora se abre al instante.', p: 'inventario' }] },
     { v: 480, f: '14/12/2026', t: [{ x: '📱 Consulta rápida en el celular: si el catálogo todavía está cargando, ahora avisa «Cargando el catálogo…» y se abre sola en cuanto termina (antes no hacía nada). Si algo falla, lo dice en pantalla.', p: 'inventario' }] },
     { v: 479, f: '14/12/2026', t: [{ x: '📦 Consulta rápida con lotes: la tarjeta del producto ahora muestra cada lote con existencia, su caducidad y cuánto falta para que venza (amarillo si está por caducar, rojo si ya caducó) y marca el que sale primero. El botón «Ver todas las sucursales» muestra los lotes de las demás.', p: 'inventario' }] },
@@ -7788,6 +7789,7 @@ const App = (() => {
     { t: '4. Inventario y abasto', p: ['inventario', 'traspasos', 'compras', 'inventario_fisico', 'reclamaciones'], g: [
       { h: 'Cómo se calcula la existencia', p: 'inventario', b: [['p', 'La existencia sale de los movimientos (ventas, devoluciones, compras, traspasos, ajustes y mermas) por sucursal, lote y caducidad. Nunca cambies cantidades a mano en la hoja: usa ajustes o conteo físico.'], ['p', 'El valor del inventario (en Inventario y en Sucursales → Resumen) se calcula al precio de la lista asignada a cada sucursal, que es lo que le paga a Matriz; Matriz se valúa a Subdistribuidor.', 'ver_importes']] },
       { h: 'Inventario', p: 'inventario', b: [['p', 'Sucursales → Inventario: existencias por producto y lote, caducidades, productos sin rotación y riesgo de caducidad.']] },
+      { h: '🏬 Existencias de otras sucursales', p: 'inventario', b: [['p', 'Para saber si otra sucursal tiene un producto antes de pedírselo o de mandar al cliente.'], ['ul', ['Inventario › 🏬 Otras sucursales: busca el producto y ve sus piezas por sucursal, lote y caducidad (y las apartadas por notas pendientes). «Solo por caducar o caducados» ayuda a mover lo que está por vencer.', 'En la Consulta rápida: la columna «Otras sucursales» y, en los lotes, «Ver todas las sucursales».', 'Solo piezas: no se ven precios ni costos de otras sucursales.', 'Para pedir producto, haz una 📝 Requisición de traspaso.', 'Lo tienen los perfiles con el permiso «existencias_red» (Gerente por omisión); el dueño lo cambia en Configuración › Permisos.']]] },
       { h: '🔎 Encontrar por qué no cuadra el inventario', p: 'inventario_fisico', b: [['p', 'Cuando el anaquel no coincide con la app, la pregunta es: ¿desde cuándo? La respuesta está en los conteos.'], ['ul', ['Kardex (Sucursales › Inventario › Kardex): los conteos aparecen como marcas «📋 Conteo físico ✔ cuadró» o con su diferencia. Lo que pasó está entre el último conteo que cuadró y hoy.', 'En un conteo cerrado, cada producto con diferencia tiene «🔎 Investigar»: sus movimientos desde el último conteo que cuadró y pistas de lo que pudo pasar (error de lote, nota pendiente sin marcar como entregada, traspaso en tránsito, ventas capturadas con días de atraso, venta con otra presentación).', 'Elige el motivo y escribe lo que encontraste. Antes de «Aplicar ajustes» todas las diferencias deben tener motivo.', '«📊 Diferencias por motivo» (en Conteo físico) junta los motivos, las sucursales y los productos que más fallan.']], ['p', 'Consejo: captura las ventas el mismo día (la app funciona sin señal) y haz conteos cortos cada semana de los productos de más valor; así una diferencia se encuentra en días, no en meses.']] },
       { h: '📌 Piezas apartadas (notas pendientes de entregar)', p: 'inventario', b: [['p', 'Cuando una nota de venta se guarda como «Pendiente» (se entrega después), sus piezas quedan apartadas: siguen en el anaquel y cuentan en la existencia y en el conteo físico, pero ninguna otra venta ni traspaso se las puede llevar.'], ['ul', ['En Inventario aparecen las columnas «📌 Apartado» y «Disponible» (existencia menos lo apartado).', 'En la venta y en el traspaso, junto a la existencia, ves cuántas piezas están apartadas.', 'Al marcar la nota como Entregada, las piezas se descuentan del inventario.', 'Si cancelas la nota o un renglón, las piezas se liberan solas.', 'Si guardas una nota pendiente y no alcanza lo disponible, la app te avisa: la nota no se podrá entregar completa hasta que llegue mercancía.']], ['p', 'Los traspasos «En tránsito» funcionan aparte: la mercancía sale de la sucursal de origen al registrarlos, entra al destino al marcarlos Entregados y regresa al origen si se cancelan.']] },
       { h: '📄 Convenios con sucursales', p: 'dueno', b: [['ol', ['Configuración › Sucursales › 📄 Convenios: toca la sucursal.', 'Captura los datos obligatorios del consignatario: nombre o razón social, RFC, identificación oficial y domicilio para notificaciones (y correo para avisos). Si es empresa, su representante legal y los datos del poder. Pon el lugar de firma.', 'Revisa vigencia, monto máximo y pagaré; ajusta cláusulas solo si esa sucursal lo necesita (la plantilla base no se toca).', '📄 Generar convenio: sale con declaraciones de ambas partes y 29 cláusulas. Fírmenlo en «✍️ Firmas digitales» y vuelve a generarlo para que las firmas queden en el PDF.']], ['ul', ['El pagaré se imprime y se firma con tinta (firma autógrafa) y tiene espacio para aval: una firma digital no lo hace válido.', 'Recomendado: que tu abogado revise el convenio y ratificar las firmas ante notario, sobre todo si hay pagaré.', 'La forma de facturar la ganancia de cada sucursal se define con la contadora.']]] },
@@ -8625,14 +8627,66 @@ const App = (() => {
       <h4>Por motivo</h4>${tabla(cols('Motivo'), r.motivos)}${r.sucursales.length > 1 ? '<h4>Por sucursal</h4>' + tabla(cols('Sucursal'), r.sucursales) : ''}<h4>Productos que más fallan</h4>${tabla(cols('Producto'), r.productos)}`;
   }
 
+  /* ---------- 🏬 EXISTENCIAS DE LA RED: otras sucursales, solo piezas, lotes y caducidad (sin precios) ---------- */
+  const diasCadCfg = () => (D().config || {}).diasCaducidad || 120;
+  /** Caducidad «dd/mm/aaaa» o «mm/aaaa» (= último día del mes); «SIN CAD» u otro texto = sin fecha. */
+  const cadFecha = c => { const s = String(c || '').trim(), m = s.match(/^(\d{1,2})\/(\d{4})$/); return m ? new Date(+m[2], +m[1], 0) : fechaDe(s); };
+  const cadDias = c => { const f = cadFecha(c); return f ? Math.floor((f - new Date(hoyISO() + 'T00:00:00')) / 86400000) : null; };
+  const venceHtml = c => { const d = cadDias(c); if (d === null) return '<span class="muted">—</span>';
+    if (d < 0) return `<span class="etq mal">Caducado (${nf(-d)} d)</span>`;
+    const txt = d < 60 ? nf(d) + ' días' : d < 730 ? nf(Math.round(d / 30.4)) + ' meses' : nf(r2(d / 365)) + ' años';
+    return d <= diasCadCfg() ? `<span class="etq av">${txt}</span>` : `<span class="muted">${txt}</span>`; };
+  /** ¿Ve las demás sucursales? (quien ve todas ya las tiene; el gerente con el permiso «existencias_red» las pide al servidor). */
+  const veRed = () => !!U().todasSucursales || puede('existencias_red');
+  async function cargarRed(forzar) {
+    if (U().todasSucursales || !puede('existencias_red')) return null;
+    if (!forzar && S.red && Date.now() - S.red.t < 5 * 60000) return S.red;
+    try { const r = await pedir('existenciasRed', {}, true); S.red = { t: Date.now(), stock: r.stock || [], apartados: r.apartados || [], hora: r.hora || '' }; } catch (e) { /* sin señal: se queda la última */ }
+    return S.red || null;
+  }
+  /** Lotes que puede ver: los de su sucursal (al día) + los de las demás cuando ya llegaron del servidor. */
+  const stockVista = () => { const mio = D().stock || []; if (U().todasSucursales || !S.red) return mio; const p = D().permitidas || []; return mio.concat(S.red.stock.filter(x => p.indexOf(x.s) < 0)); };
+  const apartadosVista = () => { const mio = D().apartados || []; if (U().todasSucursales || !S.red) return mio; const p = D().permitidas || []; return mio.concat(S.red.apartados.filter(x => p.indexOf(x.s) < 0)); };
+  /** "Otras sucursales: Champotón 4 · Escárcega 2" con lo que puede ver. */
+  const otrasVista = (idProd, suc) => { const m = {}; stockVista().forEach(s => { if (s.p === idProd && s.s !== suc && s.q > 0) m[s.s] = (m[s.s] || 0) + s.q; });
+    const l = Object.keys(m).map(k => sucNom(k) + ' ' + nf(r2(m[k]))); return l.length ? 'Otras sucursales: ' + l.join(' · ') : ''; };
+  async function invRed() {
+    const mias = U().todasSucursales ? [] : (D().permitidas || []), sucs = (D().sucursales || []).filter(s => mias.indexOf(s.id) < 0 && !s.cerrada);
+    ($('#iCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label>Buscar<input id="irTxt" placeholder="Producto, clave, laboratorio o lote" value="${esc(S.irTxt || '')}"></label>
+      <label class="f-clave">🏬 Sucursal<select id="irSuc">${opts(sucs.map(s => [s.id, s.nombre]), S.irSuc || '', U().todasSucursales ? 'Todas' : 'Todas las demás')}</select></label>
+      <label class="check fijo"><input type="checkbox" id="irCad"> Solo por caducar o caducados</label><button class="btn fijo" onclick="App.invRedAct()">⟳ Actualizar</button></div>
+      <p class="muted peq" id="irHora" style="margin:6px 0 0">Piezas, lotes y caducidad de las otras sucursales (sin precios). Para pedir producto usa 📝 Requisición de traspaso.</p></div><div class="espacio"></div><div id="irRes"><div class="vacio">Cargando…</div></div>`;
+    ['#irTxt', '#irSuc', '#irCad'].forEach(s => enlazarFiltro(s, pintarRed));
+    await cargarRed(); pintarRed();
+  }
+  async function invRedAct() { ($('#irRes') || {}).innerHTML = '<div class="vacio">Actualizando…</div>'; try { if (U().todasSucursales) await refrescarStock(); else await cargarRed(true); } catch (e) {} pintarRed(); }
+  function pintarRed() {
+    const el = $('#irRes'); if (!el || !$('#irTxt')) return;
+    if (!U().todasSucursales && !S.red) { el.innerHTML = '<div class="vacio">Se necesita conexión para ver las otras sucursales. Toca ⟳ Actualizar cuando tengas señal.</div>'; return; }
+    const mias = U().todasSucursales ? [] : (D().permitidas || []), q = S.irTxt = $('#irTxt').value, sf = S.irSuc = $('#irSuc').value, soloCad = $('#irCad').checked, dias = diasCadCfg();
+    const ap = {}; apartadosVista().forEach(a => { const k = a.p + '|' + a.s; ap[k] = r2((ap[k] || 0) + a.q); });
+    let l = stockVista().filter(x => x.q > 0 && mias.indexOf(x.s) < 0 && (!sf || x.s === sf));
+    if (soloCad) l = l.filter(x => { const d = cadDias(x.c); return d !== null && d <= dias; });
+    if (q.trim()) l = l.filter(x => { const p = prod(x.p) || {}; return coincide([p.nombre, x.p, p.lab, x.l].join(' '), q); });
+    const nom = x => String((prod(x.p) || {}).nombre || x.p);
+    l.sort((a, b) => nom(a).localeCompare(nom(b), 'es') || String(sucNom(a.s)).localeCompare(String(sucNom(b.s))) || ((cadFecha(a.c) || new Date(9e15)) - (cadFecha(b.c) || new Date(9e15))));
+    const tot = l.length, MAX = 400;
+    if ($('#irHora') && S.red && S.red.hora) $('#irHora').textContent = 'Piezas, lotes y caducidad de las otras sucursales (sin precios) · al ' + S.red.hora + '. Para pedir producto usa 📝 Requisición de traspaso.';
+    el.innerHTML = tabla([{ t: 'Producto', h: x => `<b>${esc(nom(x))}</b><br><small class="muted">${esc(x.p)}</small>` },
+      { t: 'Sucursal', h: x => esc(sucNom(x.s)) + (ap[x.p + '|' + x.s] ? `<br><small class="muted">📌 ${nf(ap[x.p + '|' + x.s])} apartadas</small>` : '') },
+      { t: 'Lote', h: x => `<b>${esc(x.l)}</b>` }, { t: 'Caducidad', h: x => cadFecha(x.c) ? esc(x.c) : '<span class="muted">Sin caducidad</span>' },
+      { t: 'Vence en', h: x => venceHtml(x.c) }, { t: 'Piezas', num: 1, h: x => `<b>${nf(x.q)}</b>` }], l.slice(0, MAX), { vacio: 'Sin existencias con ese filtro' }) +
+      (tot > MAX ? `<p class="muted peq">Se muestran ${MAX} de ${nf(tot)} lotes: escribe el producto para ver menos.</p>` : '');
+  }
+
   /* ---------- INVENTARIO ---------- */
   V.inventario = (tab) => {
     tab = tab || S.tabInv || 'exist'; S.tabInv = tab;
     const t = (id, n) => `<button class="${tab === id ? 'activo' : ''}" onclick="App.vistaInventario('${id}')">${n}</button>`;
     const rev = puede('ver_utilidades') && !U().costoLista;
     if (tab === 'costos' && !rev) tab = 'exist';
-    ($('#vista') || {}).innerHTML = `<div class="pestanas">${t('exist', 'Existencias')}${t('cad', 'Caducidades')}${t('mov', 'Movimientos')}${t('kardex', 'Kardex')}${rev ? t('costos', '🔎 Revisar costos') : ''}</div><div id="iCont"></div>`;
-    ({ exist: invExist, cad: invCad, mov: invMov, kardex: invKardex, costos: invCostos })[tab]();
+    ($('#vista') || {}).innerHTML = `<div class="pestanas">${t('exist', 'Existencias')}${t('cad', 'Caducidades')}${t('mov', 'Movimientos')}${t('kardex', 'Kardex')}${veRed() ? t('red', '🏬 Otras sucursales') : ''}${rev ? t('costos', '🔎 Revisar costos') : ''}</div><div id="iCont"></div>`;
+    ({ exist: invExist, cad: invCad, mov: invMov, kardex: invKardex, red: veRed() ? invRed : invExist, costos: invCostos })[tab]();
   };
   function invExist() {
     if (S.invVal === undefined) { S.invVal = 'lista'; try { localStorage.removeItem('invVal'); } catch (e) {} }   // siempre abre al precio asignado de cada sucursal
@@ -14549,9 +14603,11 @@ const App = (() => {
     if (S.cq.id) cqVer(S.cq.id); else if ($('#cqTxt')) $('#cqTxt').focus(); }
   async function cqVer(id) { try { await cqVerX(id); } catch (e) { cqFallo(e); const el = $('#cqCard'); if (el) el.innerHTML = '<p class="error">No se pudo mostrar este producto. Ya quedó anotado para revisarlo.</p>'; } }
   async function cqVerX(id) {
-    S.cq = S.cq || { cli: '', id: '' }; S.cq.id = id; const el = $('#cqCard'); if (!el) return; if ($('#cqRes')) $('#cqRes').innerHTML = '';
+    S.cq = S.cq || { cli: '', id: '' }; S.cq.id = id; let el = $('#cqCard'); if (!el) return; if ($('#cqRes')) $('#cqRes').innerHTML = '';
+    // 🏬 el gerente con permiso ve también las otras sucursales (piezas y lotes, sin precios)
+    if (!U().todasSucursales && puede('existencias_red') && (!S.red || Date.now() - S.red.t > 5 * 60000)) { el.innerHTML = '<p class="muted">Cargando…</p>'; await cargarRed(); el = $('#cqCard'); if (!el || S.cq.id !== id) return; }
     const g = cqGrupo(id), p0 = prod(id) || {}, suc = sucTrabajo(), lista = cqLista(), c = S.cq.cli ? cliente(S.cq.cli) : null;
-    const filas = g.map(p => { const pr = precioVta(p, lista), ex = existencia(p.id, suc), ap = apartado(p.id, suc), disp = r2(ex - ap), otras = existOtras(p.id, suc);
+    const filas = g.map(p => { const pr = precioVta(p, lista), ex = existencia(p.id, suc), ap = apartado(p.id, suc), disp = r2(ex - ap), otras = otrasVista(p.id, suc);
       return `<tr><td><b>${esc(cqPres(p))}</b><br><small class="muted">${esc(p.id)}</small></td>
         <td class="num">${pr ? `<b>${$$(r2(pr * (1 + (p.iva || 0))))}</b>${p.iva ? `<br><small class="muted">${$$(pr)} + IVA</small>` : '<br><small class="muted">IVA 0 %</small>'}` : '<span class="muted">Sin precio</span>'}</td>
         <td class="num"><b class="${disp > 0 ? '' : 'error'}">${nf(disp)}</b>${ap > 0 ? `<br><small class="muted">📌 ${nf(ap)} apartadas</small>` : ''}</td>
@@ -14578,12 +14634,9 @@ const App = (() => {
   }
   /** 📦 Lotes con existencia y su caducidad (primero el que caduca antes); en tu sucursal o en todas. */
   function cqLotesHtml(g, suc) {
-    const dias = (D().config || {}).diasCaducidad || 120, ids = g.map(p => p.id);
-    const hayOtras = (D().stock || []).some(s => ids.indexOf(s.p) >= 0 && s.q > 0 && s.s !== suc), todas = !!S.cq.lotesTodas && hayOtras;
-    // caducidad «dd/mm/aaaa» o «mm/aaaa» (= último día del mes); «SIN CAD» u otro texto = sin fecha
-    const fc = c => { const s = String(c || '').trim(), m = s.match(/^(\d{1,2})\/(\d{4})$/); return m ? new Date(+m[2], +m[1], 0) : fechaDe(s); };
-    const dA = c => { const f = fc(c); return f ? Math.floor((f - new Date(hoyISO() + 'T00:00:00')) / 86400000) : null; };
-    const ls = (D().stock || []).filter(s => ids.indexOf(s.p) >= 0 && s.q > 0 && (todas || s.s === suc))
+    const dias = diasCadCfg(), ids = g.map(p => p.id), fc = cadFecha, dA = cadDias;
+    const hayOtras = stockVista().some(s => ids.indexOf(s.p) >= 0 && s.q > 0 && s.s !== suc), todas = !!S.cq.lotesTodas && hayOtras;
+    const ls = stockVista().filter(s => ids.indexOf(s.p) >= 0 && s.q > 0 && (todas || s.s === suc))
       .sort((a, b) => ids.indexOf(a.p) - ids.indexOf(b.p) || (a.s === suc ? 0 : 1) - (b.s === suc ? 0 : 1) || String(sucNom(a.s)).localeCompare(String(sucNom(b.s))) || ((fc(a.c) || new Date(9e15)) - (fc(b.c) || new Date(9e15))));
     const vence = x => { const d = dA(x.c); if (d === null) return '<span class="muted">—</span>';
       if (d < 0) return `<span class="etq mal">Caducado (${nf(-d)} d)</span>`;
@@ -21155,7 +21208,7 @@ const App = (() => {
     vistaReq: t => V.requisiciones(t), cargarReq, exportReq, excelTraspasos, excelCobros, excelPiezas, cuadrarPiezas, confirmarEquiv, formCancelarFactura, guardarCancelarFactura, formSustituir, guardarSustituir, abrirPiezaNota: i => verVenta(S.lista[i].idVenta), abrirPiezaFactura: i => verFactura(S.piezasRep.sobran[i].idFactura), formGlobal, glSuma, glMarcar, glGuardar, abrirReq: i => verReq(S.lista[i].id), verReq, pdfReq, editarReq, reqATraspaso, reqAOrden, cancelarReq, reabrirReq, limpiarReq, guardarReq, quitarReqTr: () => { if (S.tr) { delete S.tr.req; V.traspasos('nuevo'); } }, quitarReqOc: () => { if (S.oc) { delete S.oc.req; V.compras('nueva'); } }, quitarCfdiOc: () => { if (S.oc) { delete S.oc.cfdi; V.compras('nueva'); } }, cargarAnCompras, tabAnCompras, ordenAnCompras, anProducto, anProveedor, excelAnCompras, ligarCfdi, sumaCfdi, aplicarRep, cambiarOrdenesCfdi, sumaCfdiCambio, guardarCambioCfdi, descartarCfdi, verPdfCfdi, ocDesdeCfdi,
     vistaTraspasos: t => V.traspasos(t), abrirTraspaso: i => verTraspaso(S.lista[i].folio), verTraspaso, entregarTraspaso, cancelarTraspaso, trSoloTransito, pdfTraspaso, formEditarTraspaso, guardarEdicionTraspaso, cargarTraspasos, pdfReporteTraspasos, limpiarTraspaso, guardarTraspaso,
     limpiarAjuste, guardarAjuste, crearConteo, abrirConteoI: i => abrirConteo(S.lista[i].id), guardarConteo: () => guardarConteo(false), formEncontrado, agregarEncontrado,
-    vistaAjustes: t => V.ajustes(t), buscarAjustes, abrirAjuste: verAjuste, formCerrarConteo, cerrarConteo, cancelarConteo, eliminarConteo, ajustarConteo, investigarDif, guardarMotivoDif, reporteDif, reporteDifCargar, pdfConteo, salirConteo, vistaInventario: t => V.inventario(t), abrirExistencia: verLotes, invVerPL, invVerCad, invUsarReal, invMarcarCostos, invUsarRealMarcados,
+    vistaAjustes: t => V.ajustes(t), buscarAjustes, abrirAjuste: verAjuste, invRedAct, formCerrarConteo, cerrarConteo, cancelarConteo, eliminarConteo, ajustarConteo, investigarDif, guardarMotivoDif, reporteDif, reporteDifCargar, pdfConteo, salirConteo, vistaInventario: t => V.inventario(t), abrirExistencia: verLotes, invVerPL, invVerCad, invUsarReal, invMarcarCostos, invUsarRealMarcados,
     actualizarStock: async () => { await refrescarStock(); pintarExist(); toast('Existencias actualizadas'); },
     kardexDe: id => { cerrarModal(); S.tabInv = 'kardex'; V.inventario('kardex'); invKardex(id); },
     vistaProductos: t => V.productos(t), verFichaTecnica, leerMatriz, guardarListasImp, mzFiltro, mzCampo, mzSel, mzSelTodo, mzAltaSel, mzAltaTodo, mzAltaForm, mzAltaTodos, mzAltaGuardar, mzAplicar, mzSinMatriz, verHistPrecios, subirFoto, fotoNuevaPrev, abrirProducto: i => formProducto(i), formProducto, verFicha, pdfCatalogo, compartirPdfLocal, firmaArch, guardarProducto,
