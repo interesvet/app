@@ -1031,6 +1031,7 @@ const App = (() => {
         ${puede('ventas') ? `<button class="bienv-cta" onclick="App.bienvIr('venta')"><span>🛒</span><div><b>Nueva venta</b><small>Captura una nota en segundos</small></div><em>›</em></button>
           <button class="bienv-cta bienv-cta2" onclick="App.escanearTarjeta()"><span>📷</span><div><b>Escanear tarjeta</b><small>QR del cliente → venta con sus datos</small></div><em>›</em></button>` : ''}
         ${puedeVer('calc', MENU.find(m => m.id === 'calc').p) ? `<button class="bienv-cta bienv-cta3" onclick="App.bienvIr('calc')"><span>${ICO_CALC}</span><div><b>Calculadora clínica</b><small>Dosis por peso, envases y precio al momento</small></div><em>›</em></button>` : ''}
+        ${puedeConsulta() ? `<button class="bienv-cta bienv-cta4" onclick="App.consulta()"><span>🔎</span><div><b>Consulta rápida</b><small>Precio, existencia, dosis y ficha · cotiza o mándalo por WhatsApp</small></div><em>›</em></button>` : ''}
         <div class="bienv-grid">${items.map(x => `<button class="bienv-item" onclick="App.bienvIr('${x.id}')"><span class="bienv-ico">${x.e.i}</span><b>${esc(x.e.t)}</b><small>${esc(SUB_MENU[x.id] || '')}</small></button>`).join('')}</div>
         <div class="bienv-pie">Interés Veterinario® · ${new Date().getFullYear()}${S.cola && S.cola.length ? ` · <b>${S.cola.length} por sincronizar</b>` : ''}<div class="ver-app"></div></div>
         <button class="bienv-salir" onclick="App.salirBienv()" aria-label="Cerrar sesión">⏻ Cerrar sesión</button>
@@ -1190,6 +1191,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 477, f: '14/12/2026', t: [{ x: '🔎 Consulta rápida: toca la lupa de arriba (en cualquier pantalla), el botón «Consulta rápida» de Inicio o la tecla / en la computadora. Escribe el producto y ves en una sola tarjeta todas sus presentaciones con precio (IVA incluido), lo disponible en tu sucursal y en las demás, y la ficha (dosis, indicaciones, retiro). Si escribes el cliente, sale el precio de su lista. Botones: 📲 Enviar por WhatsApp (mensaje ya armado con precios y dosis), 📝 Cotizar, 📋 Copiar texto y las fichas.' }] },
     { v: 476, f: '14/12/2026', t: [{ x: '📌 Las notas pendientes de entregar ahora APARTAN sus piezas: siguen en el anaquel (cuentan en la existencia y en el conteo físico), pero ninguna otra venta ni traspaso se las puede llevar. Al entregar la nota se descuentan del inventario; si se cancela la nota o el renglón, se liberan solas. En Inventario verás las columnas «📌 Apartado» y «Disponible», y en la venta y el traspaso cuántas hay apartadas.', p: 'ventas' }, { x: '🚚 Órdenes de compra: ahora tienen paquetería y número de guía. Se capturan al hacer la orden o después con «🚚 Capturar paquetería / guía» en la orden (aunque ya esté recibida), salen en la orden impresa y en la lista, y se puede buscar por guía. La guía también liga sola la factura de la fletera.', p: 'compras' }] },
     { v: 475, f: '13/12/2026', t: [{ x: '🧴 Precio libre para los gerentes también en DESINFECTANTES y ANTISÉPTICOS (como ya estaban las vacunas): el gerente de sucursal pone el precio que considere, sin el mínimo de su lista + 10 % y sin que la nota vaya a Por autorizar. Los vendedores y los demás productos siguen igual.', p: 'ventas' }] },
     { v: 474, f: '13/12/2026', t: [{ x: '💎 Mi utilidad real (solo para ti, en Productos): el costo real de cada producto con su parte del flete (repartido por el valor de cada producto de la orden) y las bonificaciones incluidas, y la utilidad en pesos y en % de cada lista de precios contra ese costo y contra tu «Costo + flete». Marca los productos cuya última compra no tiene flete registrado (para que ligues la factura de flete si la pagaste). Se descarga en Excel.', p: 'dueno' }] },
@@ -7746,6 +7748,7 @@ const App = (() => {
       { h: 'Editar una nota', p: 'ventas_editar', b: [['p', 'En la nota toca ✏️ Editar. La pantalla muestra «Editando la nota X de CLIENTE · NO es venta nueva» y al guardar pide confirmar folio y total. Si eliges a otro cliente, la app te propone hacer una venta nueva y la nota original no se toca. Para salir sin cambios usa Salir sin guardar.']] },
       { h: 'Venta rápida', p: 'ventas', b: [['p', 'Pantalla de mostrador para vender en segundos a público en general: escanea o busca, cobra y entrega el ticket.']] },
     { h: 'Formulación de dietas', p: 'dueno', b: [['p', 'Solo el dueño. Menú › Clientes › 🌾 Formulación de dietas. Cuatro pestañas:'], ['ul', ['🧪 Formular: elige especie y etapa, captura los datos del animal (peso inicial y final de la etapa, ganancia, leche, raza, pastoreo, calor; se calcula con el peso promedio). La app calcula los requerimientos (puedes corregirlos en «📋 Requerimientos»). Marca los ingredientes que tiene el productor con su precio por kg y las premezclas del catálogo. «⚙️ Formular» da hasta 3 opciones: la más económica y alternativas sin el insumo comprado que más pesa en el costo. Cada opción trae % y kg por animal al día (o kg por tonelada en cerdos y aves), costo por animal al día y por kg ganado o litro, el suplemento para mezclar sin el forraje y el balance de nutrientes con semáforo.', '✔ Elegir y guardar: guarda la dieta (con el cliente si lo elegiste). 🖨️ Imprimir / PDF. 📝 Cotizar lo del catálogo: arma la cotización con las premezclas de la dieta para los animales y días que indiques.', '📚 Ingredientes: valor de tabla (NRC y tablas tropicales) y tu valor propio; si capturas el propio, ese manda. ➕ Ingrediente nuevo para agregar los tuyos.', '🧂 Premezclas: premixes y premezclas del catálogo, incluidas las medicadas (sin inyectables). Captura una vez su composición de etiqueta (tal cual) y su dosis; su precio sale de la lista que elijas.', '💾 Dietas guardadas: consulta, imprime o borra.', '🥣 Concentrado por batch (bovinos, ovinos, caprinos, equinos): en vez de la ración completa, formula la mezcla por tonelada (o el tamaño de batch que digas) a la proteína objetivo (15 %, 17 %, 20 %…), NDT, grasa, Ca y P. Ponle «mín %» a la premezcla (2 % = 20 kg por tonelada). Los ingredientes marcados se guardan aparte para cada modo.']], ['p', 'Son valores de referencia: revisa siempre la fórmula final con tu criterio técnico.']] },
+    { h: '🔎 Consulta rápida', b: [['p', 'Para contestarle rápido a un cliente: la lupa 🔎 de la barra de arriba (en cualquier pantalla), el botón «Consulta rápida» de Inicio o la tecla / en la computadora.'], ['ul', ['Escribe 2 o 3 letras del producto, la clave, el laboratorio o el código de barras (Enter abre el primero).', 'Ves todas sus presentaciones con precio (IVA incluido), lo disponible en tu sucursal (sin lo apartado), otras sucursales y lo que está por llegar.', 'En «Precio para» escribe el cliente y los precios cambian a su lista; vacío = Público en general.', 'Debajo sale la ficha: registro, dosis, indicaciones, tiempo de retiro y advertencias.', '📲 Enviar por WhatsApp arma el mensaje con presentaciones, precios y dosis (si elegiste cliente, abre su chat). 📋 Copiar texto lo deja listo para pegar.', '📝 Cotizar agrega el producto a la cotización que estás capturando o empieza una nueva con ese cliente.']]] },
     { h: 'Calculadora clínica', p: 'ventas', b: [['p', 'Botón verde 🐄 en la pantalla de inicio (y en el menú, en Venta y cobro). Tres pestañas:'], ['ul', ['💉 Dosis y envases: busca el producto, escribe el peso por animal y las cabezas. La app pone la dosis del producto (✅ revisada, o ⚠️ leída del texto del catálogo para que la verifiques) y calcula los ml por animal, el total, en cuántos sitios repartir y el tiempo de retiro. Abajo salen todas las presentaciones del producto con cuántas llevar, lo que sobra, la existencia y el precio en la lista que elijas; la que más conviene va marcada. 🛒 Venta o 📝 Cotizar las agrega con esa cantidad.', 'Si el producto no tiene dosis, captúrala a mano (por peso: ml por cada X kg; por animal: dosis fija, p. ej. vacunas).', 'Quien edita productos abre «💾 Guardar la dosis de la etiqueta» para dejarla como dosis revisada en todas las presentaciones (vía, retiro en carne y leche, máximo por sitio y por animal, nota).', '🍼 Hidratación de becerros: peso y grado de deshidratación → litros para reponer, mantenimiento, total del día y cuánto por toma.', '🧴 Desinfectantes y baños: litros de agua y dilución (1:X o por litro) → cuánto producto poner.', '💊 Receta: «Agregar a la receta» junta cada producto con su indicación y cuántos envases surtir; «✍️ Hacer la receta» abre la receta ya llenada. Al guardarla, «🛒 Venderle» o «📝 Cotizar» pasan los productos con esas cantidades.', 'Dónde se captura la dosis: en la calculadora (sección «💾 Guardar la dosis de la etiqueta») o desde la ficha del producto con «🐄 Dosis para la calculadora».', '📋 Copiar resumen para WhatsApp en cada pestaña. Funciona sin señal (guardar una dosis sí necesita conexión).']], ['p', 'Es una herramienta de apoyo: siempre verifica la etiqueta del producto.']] },
       { h: 'Ventas', p: 'ventas', b: [['p', 'Lista de notas con filtros por fecha, cliente y estado. Al abrir una nota puedes cobrar, entregar, imprimir, mandar el PDF, ver sus cobros y solicitar factura.'], ['p', 'También puedes cancelar notas y hacer devoluciones.', 'ventas_cancelar']] },
       { h: '🌐 Pedidos del portal de clientes', p: 'ventas', b: [['p', 'Tus clientes entran a app.interesveterinario.com/portal con su correo (les llega un código de 6 dígitos, sin contraseñas). Ven solo lo suyo: saldo, notas por pagar, compras, facturas en PDF y XML, pagos y su estado de cuenta en PDF; además pueden pedir productos SIN ver precios.'], ['ol', ['Dar acceso: ficha del cliente › 🌐 Portal de clientes › «Dar acceso e invitar por correo» (el cliente necesita correo en su ficha).', 'Cuando pide, te llega un correo (al vendedor del cliente y al gerente de su sucursal) y el pedido aparece en Ventas › 🌐 Pedidos del portal (con el número en el menú).', 'Toca «Hacer cotización» o «Hacer nota»: se arma con su lista de precios; revisa existencias, ajusta y guarda. Al guardar, el pedido queda Atendido y al cliente le llega un aviso.', 'También puedes marcarlo En proceso, Ya lo atendí o Cancelar (con motivo, le llega al cliente).']], ['p', 'Quitar acceso: en la misma sección de su ficha.']] },
@@ -14432,6 +14435,96 @@ const App = (() => {
     <button class="btn chico" onclick="App.pdfFicha('${esc(id)}')">📄 PDF sencillo</button></div></div>`;
   function verFicha(id) { S.fqId = id; ir('ficha'); }
   function fqOtra() { S.fqId = ''; V.ficha(); }
+  /* ---------- 🔎 CONSULTA RÁPIDA: precio, existencia y ficha de un producto en una sola tarjeta (lupa de arriba, botón de Inicio o tecla /) ---------- */
+  const puedeConsulta = () => ['ventas', 'cotizaciones', 'inventario', 'listas_precios'].some(x => puede(x));
+  /** Lista de precios que le toca al cliente (igual que al elegirlo en la venta); sin cliente, Público. */
+  const cqLista = () => { const c = S.cq && S.cq.cli ? cliente(S.cq.cli) : null; if (!c) return 'Publico';
+    return listaSocioCli(c, sucTrabajo()) || (c.lista && (D().catalogos.listas || []).indexOf(c.lista) >= 0 ? c.lista : (D().catalogos.listaBase || 'Publico')); };
+  const cqPres = p => { const t = String(p.nombre || ''), i = t.indexOf(','); return (i >= 0 ? t.slice(i + 1) : p.unidad || t).replace(/\.\s*$/, '').trim() || t; };
+  /** Todas las presentaciones del mismo producto (mismo laboratorio y nombre base). */
+  const cqGrupo = id => { const p0 = prod(id); if (!p0) return []; const k = claveProd(p0);
+    return (D().productos || []).filter(p => p.activo !== false && p.activo !== 'NO' && claveProd(p) === k).sort((a, b) => a.nombre.localeCompare(b.nombre)); };
+  function consulta() {
+    if (!S.token || !S.datos) return;
+    if (!puedeConsulta()) return toast('Tu perfil no tiene acceso a la consulta de productos', true);
+    S.cq = S.cq || { cli: '', id: '' };
+    const c = S.cq.cli ? cliente(S.cq.cli) : null;
+    modal('🔎 Consulta rápida', `<input id="cqTxt" type="search" autocomplete="off" placeholder="🔎 Producto, clave, laboratorio o código de barras" style="width:100%;font-size:17px">
+      <label class="peq" style="display:block;margin-top:8px">Precio para<input id="cqCli" type="search" autocomplete="off" placeholder="Público en general · escribe el nombre del cliente para ver su precio" value="${esc(c ? (c.nombre || c.razon || '') : '')}"></label>
+      <div id="cqCliRes" class="fq-res"></div><div id="cqRes" class="fq-res"></div><div id="cqCard"></div>`);
+    const t = $('#cqTxt'), ci = $('#cqCli');
+    t.oninput = () => { const l = fqLista(t.value), el = $('#cqRes'); if (!el) return;
+      el.innerHTML = !t.value.trim() ? '' : !l.length ? '<p class="muted">Sin resultados</p>' :
+        l.map(p => `<button class="fq-item" onclick="App.cqVer('${esc(p.id)}')"><b>${esc(p.base)}</b><small>${esc([p.lab, p.cat, p.total > 1 ? p.total + ' presentaciones' : ''].filter(Boolean).join(' · '))}</small></button>`).join(''); };
+    t.onkeydown = ev => { if (ev.key === 'Enter') { const l = fqLista(t.value); if (l.length) { ev.preventDefault(); cqVer(l[0].id); } } };
+    ci.oninput = () => { const q = ci.value.trim().toLowerCase(), el = $('#cqCliRes'); if (!el) return;
+      if (!q) { el.innerHTML = ''; if (S.cq.cli) { S.cq.cli = ''; if (S.cq.id) cqVer(S.cq.id); } return; }
+      const pal = q.split(/\s+/), l = (D().clientes || []).filter(x => { const s = ((x.nombre || '') + ' ' + (x.razon || '') + ' ' + (x.rfc || '')).toLowerCase(); return pal.every(w => s.indexOf(w) >= 0); }).slice(0, 8);
+      el.innerHTML = l.length ? l.map(x => `<button class="fq-item" onclick="App.cqCliente('${esc(x.id)}')"><b>${esc(x.nombre || x.razon)}</b><small>${esc(x.lista || '')}</small></button>`).join('') : '<p class="muted peq">Sin clientes con ese nombre</p>'; };
+    if (S.cq.id && prod(S.cq.id)) cqVer(S.cq.id); else setTimeout(() => t.focus(), 50);
+  }
+  function cqCliente(id) { S.cq.cli = id; const c = cliente(id); if ($('#cqCli')) $('#cqCli').value = c ? (c.nombre || c.razon || '') : ''; if ($('#cqCliRes')) $('#cqCliRes').innerHTML = '';
+    if (S.cq.id) cqVer(S.cq.id); else if ($('#cqTxt')) $('#cqTxt').focus(); }
+  async function cqVer(id) {
+    S.cq.id = id; const el = $('#cqCard'); if (!el) return; if ($('#cqRes')) $('#cqRes').innerHTML = '';
+    const g = cqGrupo(id), p0 = prod(id) || {}, suc = sucTrabajo(), lista = cqLista(), c = S.cq.cli ? cliente(S.cq.cli) : null;
+    const filas = g.map(p => { const pr = precioVta(p, lista), ex = existencia(p.id, suc), ap = apartado(p.id, suc), disp = r2(ex - ap), otras = existOtras(p.id, suc);
+      return `<tr><td><b>${esc(cqPres(p))}</b><br><small class="muted">${esc(p.id)}</small></td>
+        <td class="num">${pr ? `<b>${$$(r2(pr * (1 + (p.iva || 0))))}</b>${p.iva ? `<br><small class="muted">${$$(pr)} + IVA</small>` : '<br><small class="muted">IVA 0 %</small>'}` : '<span class="muted">Sin precio</span>'}</td>
+        <td class="num"><b class="${disp > 0 ? '' : 'error'}">${nf(disp)}</b>${ap > 0 ? `<br><small class="muted">📌 ${nf(ap)} apartadas</small>` : ''}</td>
+        <td><small>${otras ? esc(otras.replace('Otras sucursales: ', '')) : '<span class="muted">—</span>'}${porLlegarHtml(p.id, suc)}</small></td></tr>`; }).join('');
+    el.innerHTML = `<div class="tarjeta" style="margin-top:10px"><h3 style="margin:0">${esc(baseProd(p0.nombre))}</h3>
+      <p class="muted peq" style="margin:2px 0 8px">${esc([p0.lab, p0.categoria].filter(Boolean).join(' · '))} · Precio de la lista <b>${esc(lista)}</b>${c ? ' (' + esc(c.nombre || c.razon) + ')' : ''} · Existencia en <b>${esc(sucNom(suc))}</b></p>
+      <div class="tabla-cont"><table><thead><tr><th>Presentación</th><th class="num">Precio (con IVA)</th><th class="num">Disponible</th><th>Otras sucursales</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <div id="cqFicha" class="peq" style="margin-top:8px"><span class="muted">Cargando ficha…</span></div>
+      <div class="acciones" style="justify-content:flex-start;flex-wrap:wrap;margin-top:12px">
+        <button class="btn primario" onclick="App.cqWhats()">📲 Enviar por WhatsApp</button>
+        ${puede('cotizaciones') ? `<button class="btn" onclick="App.cqCotizar()">📝 Cotizar</button>` : ''}
+        <button class="btn" onclick="App.cqCopiar()">📋 Copiar texto</button>
+        <button class="btn" onclick="App.fichaDiseno('${esc(id)}')">🖼️ Ficha con diseño</button>
+        <span id="cqLab"></span>
+        <button class="btn" onclick="App.cqOtro()">🔎 Buscar otro</button></div></div>`;
+    S.fichas = S.fichas || {}; let f = S.fichas[id];
+    if (!f) { try { f = S.fichas[id] = await pedir('fichaProducto', { id: id }); } catch (e) { f = null; } }
+    if (S.cq.id !== id || !$('#cqFicha')) return;
+    $('#cqFicha').innerHTML = !f ? '<span class="muted">La ficha (dosis, indicaciones) requiere conexión.</span>' :
+      (f.registro ? `<p style="margin:0 0 4px"><small class="muted">No. de registro</small> <b>${esc(f.registro)}</b></p>` : '') +
+      ((f.secciones || []).length ? f.secciones.map(x => `<h4 class="fq-sec" style="margin:8px 0 2px">${esc(x[0])}</h4><p class="fq-txt" style="margin:0">${esc(x[1])}</p>`).join('') : '<span class="muted">Este producto aún no tiene especificaciones capturadas.</span>');
+    if (f && f.fichaLab && $('#cqLab')) $('#cqLab').innerHTML = `<button class="btn" onclick="App.fichaLab('${esc(f.fichaId || f.id)}')">📑 Ficha técnica</button>`;
+  }
+  function cqOtro() { S.cq.id = ''; if ($('#cqCard')) $('#cqCard').innerHTML = ''; const t = $('#cqTxt'); if (t) { t.value = ''; t.focus(); } }
+  /** Mensaje listo para el cliente: presentaciones con precio (IVA incluido), dosis y disponibilidad. */
+  function cqTexto() {
+    const id = S.cq.id, g = cqGrupo(id), p0 = prod(id) || {}, lista = cqLista(), suc = sucTrabajo(), f = (S.fichas || {})[id];
+    const l = ['*' + baseProd(p0.nombre) + '*' + (p0.lab ? ' (' + p0.lab + ')' : '')];
+    g.forEach(p => { const pr = precioVta(p, lista); if (pr) l.push('• ' + cqPres(p) + ': ' + $$(r2(pr * (1 + (p.iva || 0)))) + (p.iva ? ' IVA incluido' : '') + (r2(existencia(p.id, suc) - apartado(p.id, suc)) > 0 ? '' : ' (sobre pedido)')); });
+    const dosis = f && (f.secciones || []).find(x => /dosis/i.test(x[0]));
+    if (dosis) l.push('', '💉 Dosis: ' + String(dosis[1]).slice(0, 600));
+    l.push('', 'Precios vigentes al ' + new Date().toLocaleDateString('es-MX') + '.', 'Interés Veterinario® · ' + sucNom(suc));
+    return l.join('\n');
+  }
+  function cqWhats() { const c = S.cq.cli ? cliente(S.cq.cli) : null, tel = String((c && (c.cel || c.tel)) || '').replace(/\D/g, '').slice(-10);
+    window.open(WA_BASE + (tel.length === 10 ? '52' + tel : '') + '?text=' + encodeURIComponent(cqTexto()), '_blank'); }
+  function cqCopiar() { const t = cqTexto(); try { navigator.clipboard.writeText(t).then(() => toast('📋 Texto copiado: pégalo en el chat'), () => prompt('Copia el texto:', t)); } catch (e) { prompt('Copia el texto:', t); } }
+  /** Lleva el producto a una cotización: se agrega a la que estás capturando o empieza una nueva con el cliente elegido. */
+  function cqCotizar() {
+    const id = S.cq.id, p = prod(id); if (!p) return;
+    let v = S.cot || LS.get('borrador_cot', null);
+    if (!v || (D().permitidas || []).indexOf(v.suc) < 0 || v.editId || (S.cq.cli && v.cli && v.cli !== S.cq.cli) || !(v.lineas || []).length) {
+      if (v && v.editId && (v.lineas || []).length && !confirm('Estás editando la cotización ' + v.editFolio + '. ¿Empezar una cotización NUEVA con este producto? (la que editabas no se toca)')) return;
+      if (v && !v.editId && (v.lineas || []).length && S.cq.cli && v.cli && v.cli !== S.cq.cli && !confirm('Tienes una cotización en captura para otro cliente. ¿Reemplazarla por una nueva?')) return;
+      v = cotNueva(); }
+    if (S.cq.cli && !v.cli) { v.cli = S.cq.cli; v.lista = cqLista(); }
+    const ya = v.lineas.find(l => l.id === id);
+    if (ya) ya.cant = Number(ya.cant) + 1; else v.lineas.push({ id: id, cant: 1, precio: precioVta(p, v.lista), desc: 0 });
+    S.cot = v; guardarBorradorCot(); cerrarModal(); S.tabCot = 'nueva'; ir('cotizaciones', true); toast('📝 ' + p.nombre + ' en la cotización: pon la cantidad');
+  }
+  /** Tecla «/» (fuera de un campo de texto) abre la Consulta rápida. */
+  document.addEventListener('keydown', e => {
+    const a = document.activeElement || {}, m = $('#modal');
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(a.tagName || '') || a.isContentEditable || (m && !m.classList.contains('oculto'))) return;
+    if (S.token && S.datos && puedeConsulta()) { e.preventDefault(); consulta(); }
+  });
   function pdfFicha(id) {
     const f = (S.fichas || {})[id] || { base: id };
     generarPdf('pdfFicha', { id: id }, { texto: 'Ficha de producto: ' + f.base + (f.lab ? ' (' + f.lab + ')' : '') + ' — Interés Veterinario®', asunto: 'Ficha de producto ' + f.base, volver: 'App.cerrarModal()' });
@@ -20945,7 +21038,7 @@ const App = (() => {
     vistaCot: t => V.cotizaciones(t), cargarCotizaciones, abrirCot: i => verCotizacion(S.lista[i].id), verCot: verCotizacion, pendienteCot, pdfCot, editarCot, cotAVenta, quitarCotVenta, cancelarCot, reabrirCot, ligarCot, limpiarCot, guardarCot,
     limpiarVenta, guardarVenta, ventaNuevaPara, corregirClienteNota, abrirVenta: i => verVenta(S.lista[i].id), vistaVentas: t => V.ventas(t), buscarEdoCta, filtrarTramo, abrirEdoCta: i => verEdoCta(S.lista[i].idCliente), verEdoCta, pdfEdoCta, recordatorioEC, buscarUtilidad, abrirUtilidad: i => verUtilidad(S.lista[i].id), verVentaId: id => verVenta(id), cancelarVenta,
     formCancelarLinea, cancelarLinea, entregarVenta, formEnvio, guardarEnvio, formCobro, guardarCobro, buscarVentas, buscarCobros, abrirCobro: i => verCobro(S.lista[i].id), verCobro, verAdjCob, subirAdjCob, quitarAdjCob, verAdj, subirAdj, quitarAdj, volverAdj: (t, id) => ADJ[t].volver(id), pdfNota, pdfCobro, editarNota,
-    vistaCompras: t => V.compras(t), buscarCompras, formEnvioCompra, guardarEnvioCompra, actualizarApp, actualizarAhora, vistaCreditos, verCorrida, abrirCredito, formCredito, crLeerPdf, crPrev: () => pintarPrevCorrida(), guardarCredito, quitarCredito, buscarPagosProv, verPagoProv, formEditarPago, guardarEdicionPago, abrirPagoProv: i => verPagoProv(S.lista[i].id), pagosSinAdj, verCxP, verCxC, abrirCompra: i => verCompra(S.lista[i].id), abrirCompraId: verCompra, formFacturaCompra, guardarFacturaCompra, recibirCompra, editarCompra, editarCompraId, cancelarCompra, salirEdicionCompra, formPagoProv, guardarPagoProv, formNotaCredito, ncPorcentaje, leerXmlNC, guardarNotaCredito, limpiarCompra, guardarCompra,
+    vistaCompras: t => V.compras(t), consulta, cqVer, cqCliente, cqOtro, cqWhats, cqCopiar, cqCotizar, buscarCompras, formEnvioCompra, guardarEnvioCompra, actualizarApp, actualizarAhora, vistaCreditos, verCorrida, abrirCredito, formCredito, crLeerPdf, crPrev: () => pintarPrevCorrida(), guardarCredito, quitarCredito, buscarPagosProv, verPagoProv, formEditarPago, guardarEdicionPago, abrirPagoProv: i => verPagoProv(S.lista[i].id), pagosSinAdj, verCxP, verCxC, abrirCompra: i => verCompra(S.lista[i].id), abrirCompraId: verCompra, formFacturaCompra, guardarFacturaCompra, recibirCompra, editarCompra, editarCompraId, cancelarCompra, salirEdicionCompra, formPagoProv, guardarPagoProv, formNotaCredito, ncPorcentaje, leerXmlNC, guardarNotaCredito, limpiarCompra, guardarCompra,
     logoTransparente,
     pdfCompra: (id, conCostos) => { const d = S.ultimaCompra || {}; generarPdf('pdfCompra', conCostos ? { ID_O_Compra: id, conCostos: true } : { ID_O_Compra: id }, { asunto: 'Orden de compra ' + (d.folio || ''), texto: 'Interés Veterinario® — Orden de compra ' + (d.folio || ''), volver: `App.abrirCompraId('${id}')` }); },
     bajarPortafolios, bajarPortafolio, compartirPortafolio, abrirPortafolio, quitarPortafolioLocal, quitarPortafolioDrive, eliminarPortafolio,

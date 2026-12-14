@@ -1357,3 +1357,9 @@ tr.resaltar td{background:var(--aviso-suave,#fbefc9)!important;font-weight:600}
 @media (max-width: 600px) { .nu-tabs { grid-template-columns: repeat(2, 1fr); } .nu-ing { grid-template-columns: 1fr 64px 52px 52px; } .nu-op-tit { flex-direction: column; } .nu-op-cost { text-align: left; } }
 .nu-gr summary { cursor: pointer; font-weight: 700; }
 .kpi.clic.on { border-color: var(--marca); box-shadow: 0 0 0 2px var(--marca) inset; }
+
+/* 🔎 Consulta rápida */
+.btn-consulta { cursor: pointer; font-size: 13px; color: var(--texto); }
+.btn-consulta:hover { border-color: var(--marca); }
+.bienv-cta.bienv-cta4 { margin-top: 10px; background: linear-gradient(120deg, #1d4f8a, #123a6b); color: #fff; }
+.bienv-cta4 > span { background: none; }
