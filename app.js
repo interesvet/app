@@ -1191,6 +1191,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 480, f: '14/12/2026', t: [{ x: '📱 Consulta rápida en el celular: si el catálogo todavía está cargando, ahora avisa «Cargando el catálogo…» y se abre sola en cuanto termina (antes no hacía nada). Si algo falla, lo dice en pantalla.', p: 'inventario' }] },
     { v: 479, f: '14/12/2026', t: [{ x: '📦 Consulta rápida con lotes: la tarjeta del producto ahora muestra cada lote con existencia, su caducidad y cuánto falta para que venza (amarillo si está por caducar, rojo si ya caducó) y marca el que sale primero. El botón «Ver todas las sucursales» muestra los lotes de las demás.', p: 'inventario' }] },
     { v: 478, f: '14/12/2026', t: [{ x: '📋 Kárdex con conteos: en Sucursales › Inventario › Kardex ahora aparecen los conteos físicos como marcas en la línea de tiempo («contaron 4 · sistema 4 ✔ cuadró») y arriba el último conteo que cuadró y cuántos movimientos hubo desde entonces.', p: 'inventario' }, { x: '🔎 Investigar diferencias: en un conteo cerrado, cada producto con diferencia tiene el botón «🔎 Investigar»: muestra sus movimientos desde el último conteo que cuadró y pistas (error de lote, notas pendientes, traspasos en tránsito, ventas capturadas atrasadas, otra presentación). Se elige el motivo y, antes de ajustar, todas las diferencias deben tenerlo. Nuevo «📊 Diferencias por motivo» en Conteo físico.', p: 'inventario_fisico' }] },
     { v: 477, f: '14/12/2026', t: [{ x: '🔎 Consulta rápida: toca la lupa de arriba (en cualquier pantalla), el botón «Consulta rápida» de Inicio o la tecla / en la computadora. Escribe el producto y ves en una sola tarjeta todas sus presentaciones con precio (IVA incluido), lo disponible en tu sucursal y en las demás, y la ficha (dosis, indicaciones, retiro). Si escribes el cliente, sale el precio de su lista. Botones: 📲 Enviar por WhatsApp (mensaje ya armado con precios y dosis), 📝 Cotizar, 📋 Copiar texto y las fichas.' }] },
@@ -14511,8 +14512,20 @@ const App = (() => {
   const cqGrupo = id => { const p0 = prod(id); if (!p0) return []; const k = claveProd(p0);
     return (D().productos || []).filter(p => p.activo !== false && p.activo !== 'NO' && claveProd(p) === k).sort((a, b) => a.nombre.localeCompare(b.nombre)); };
   function consulta() {
-    if (!S.token || !S.datos) return;
+    // 📱 antes no hacía nada si el catálogo aún no cargaba: ahora avisa y abre sola en cuanto llega
+    if (!S.token) return toast('Inicia sesión para usar la consulta', true);
+    if (!S.datos || !(D().productos || []).length) {
+      toast('⏳ Cargando el catálogo… la consulta se abre en cuanto termine');
+      clearInterval(S.cqEspera); let n = 0;
+      S.cqEspera = setInterval(() => { if (S.datos && (D().productos || []).length) { clearInterval(S.cqEspera); consulta(); } else if (++n > 40) { clearInterval(S.cqEspera); toast('El catálogo no ha cargado: revisa tu conexión y toca 🔄', true); } }, 500);
+      return;
+    }
     if (!puedeConsulta()) return toast('Tu perfil no tiene acceso a la consulta de productos', true);
+    try { consultaAbrir(); } catch (e) { cqFallo(e); }
+  }
+  /** Si algo falla en la consulta se avisa en pantalla y se anota en 🐞 Errores de la app (antes podía quedarse sin responder). */
+  function cqFallo(e) { const m = (e && e.message) || String(e); toast('No se pudo mostrar la consulta: ' + m, true); try { errAnotar(m, (e && e.stack) || '', 'consulta'); } catch (er) {} }
+  function consultaAbrir() {
     S.cq = S.cq || { cli: '', id: '' };
     const c = S.cq.cli ? cliente(S.cq.cli) : null;
     modal('🔎 Consulta rápida', `<input id="cqTxt" type="search" autocomplete="off" placeholder="🔎 Producto, clave, laboratorio o código de barras" style="width:100%;font-size:17px">
@@ -14531,8 +14544,9 @@ const App = (() => {
   }
   function cqCliente(id) { S.cq.cli = id; const c = cliente(id); if ($('#cqCli')) $('#cqCli').value = c ? (c.nombre || c.razon || '') : ''; if ($('#cqCliRes')) $('#cqCliRes').innerHTML = '';
     if (S.cq.id) cqVer(S.cq.id); else if ($('#cqTxt')) $('#cqTxt').focus(); }
-  async function cqVer(id) {
-    S.cq.id = id; const el = $('#cqCard'); if (!el) return; if ($('#cqRes')) $('#cqRes').innerHTML = '';
+  async function cqVer(id) { try { await cqVerX(id); } catch (e) { cqFallo(e); const el = $('#cqCard'); if (el) el.innerHTML = '<p class="error">No se pudo mostrar este producto. Ya quedó anotado para revisarlo.</p>'; } }
+  async function cqVerX(id) {
+    S.cq = S.cq || { cli: '', id: '' }; S.cq.id = id; const el = $('#cqCard'); if (!el) return; if ($('#cqRes')) $('#cqRes').innerHTML = '';
     const g = cqGrupo(id), p0 = prod(id) || {}, suc = sucTrabajo(), lista = cqLista(), c = S.cq.cli ? cliente(S.cq.cli) : null;
     const filas = g.map(p => { const pr = precioVta(p, lista), ex = existencia(p.id, suc), ap = apartado(p.id, suc), disp = r2(ex - ap), otras = existOtras(p.id, suc);
       return `<tr><td><b>${esc(cqPres(p))}</b><br><small class="muted">${esc(p.id)}</small></td>
