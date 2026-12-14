@@ -275,7 +275,7 @@ const App = (() => {
   const CQ = (() => {
     const LECT = ('kardex listarVentas aniosRegistros pedidoSugerido seguimiento listarVisitas detalleVisita configReceta listarRecetas detalleReceta ' +
       'detalleVenta listarCobros cuentasPorCobrar adjuntosCobro estadosCuenta estadoCuentaCliente listarPagosProv detallePagoProv listarCompras ' +
-      'detalleCompra listarTraspasos detalleTraspaso reporteTraspasos listarConteos detalleConteo historialAjustes selListaPrecios historialPrecios ' +
+      'detalleCompra listarTraspasos detalleTraspaso reporteTraspasos listarConteos detalleConteo investigarDiferencia historialAjustes selListaPrecios historialPrecios ' +
       'listarMovimientos listarProveedores detalleCobro dashboard costosReales listarCotizaciones detalleCotizacion facturas detalleFactura facturasNota ' +
       'listarRequisiciones detalleRequisicion detalleDevolucion porFacturar listarVendedores utilidadVentas utilidadNota gastosDetalle gastos sucursalesResumen gruposGasto ' +
       'radar metas historialCliente registro comparativo analisis mapaClientes').split(' ');
@@ -1191,6 +1191,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 478, f: '14/12/2026', t: [{ x: '📋 Kárdex con conteos: en Sucursales › Inventario › Kardex ahora aparecen los conteos físicos como marcas en la línea de tiempo («contaron 4 · sistema 4 ✔ cuadró») y arriba el último conteo que cuadró y cuántos movimientos hubo desde entonces.', p: 'inventario' }, { x: '🔎 Investigar diferencias: en un conteo cerrado, cada producto con diferencia tiene el botón «🔎 Investigar»: muestra sus movimientos desde el último conteo que cuadró y pistas (error de lote, notas pendientes, traspasos en tránsito, ventas capturadas atrasadas, otra presentación). Se elige el motivo y, antes de ajustar, todas las diferencias deben tenerlo. Nuevo «📊 Diferencias por motivo» en Conteo físico.', p: 'inventario_fisico' }] },
     { v: 477, f: '14/12/2026', t: [{ x: '🔎 Consulta rápida: toca la lupa de arriba (en cualquier pantalla), el botón «Consulta rápida» de Inicio o la tecla / en la computadora. Escribe el producto y ves en una sola tarjeta todas sus presentaciones con precio (IVA incluido), lo disponible en tu sucursal y en las demás, y la ficha (dosis, indicaciones, retiro). Si escribes el cliente, sale el precio de su lista. Botones: 📲 Enviar por WhatsApp (mensaje ya armado con precios y dosis), 📝 Cotizar, 📋 Copiar texto y las fichas.' }] },
     { v: 476, f: '14/12/2026', t: [{ x: '📌 Las notas pendientes de entregar ahora APARTAN sus piezas: siguen en el anaquel (cuentan en la existencia y en el conteo físico), pero ninguna otra venta ni traspaso se las puede llevar. Al entregar la nota se descuentan del inventario; si se cancela la nota o el renglón, se liberan solas. En Inventario verás las columnas «📌 Apartado» y «Disponible», y en la venta y el traspaso cuántas hay apartadas.', p: 'ventas' }, { x: '🚚 Órdenes de compra: ahora tienen paquetería y número de guía. Se capturan al hacer la orden o después con «🚚 Capturar paquetería / guía» en la orden (aunque ya esté recibida), salen en la orden impresa y en la lista, y se puede buscar por guía. La guía también liga sola la factura de la fletera.', p: 'compras' }] },
     { v: 475, f: '13/12/2026', t: [{ x: '🧴 Precio libre para los gerentes también en DESINFECTANTES y ANTISÉPTICOS (como ya estaban las vacunas): el gerente de sucursal pone el precio que considere, sin el mínimo de su lista + 10 % y sin que la nota vaya a Por autorizar. Los vendedores y los demás productos siguen igual.', p: 'ventas' }] },
@@ -7784,6 +7785,7 @@ const App = (() => {
     { t: '4. Inventario y abasto', p: ['inventario', 'traspasos', 'compras', 'inventario_fisico', 'reclamaciones'], g: [
       { h: 'Cómo se calcula la existencia', p: 'inventario', b: [['p', 'La existencia sale de los movimientos (ventas, devoluciones, compras, traspasos, ajustes y mermas) por sucursal, lote y caducidad. Nunca cambies cantidades a mano en la hoja: usa ajustes o conteo físico.'], ['p', 'El valor del inventario (en Inventario y en Sucursales → Resumen) se calcula al precio de la lista asignada a cada sucursal, que es lo que le paga a Matriz; Matriz se valúa a Subdistribuidor.', 'ver_importes']] },
       { h: 'Inventario', p: 'inventario', b: [['p', 'Sucursales → Inventario: existencias por producto y lote, caducidades, productos sin rotación y riesgo de caducidad.']] },
+      { h: '🔎 Encontrar por qué no cuadra el inventario', p: 'inventario_fisico', b: [['p', 'Cuando el anaquel no coincide con la app, la pregunta es: ¿desde cuándo? La respuesta está en los conteos.'], ['ul', ['Kardex (Sucursales › Inventario › Kardex): los conteos aparecen como marcas «📋 Conteo físico ✔ cuadró» o con su diferencia. Lo que pasó está entre el último conteo que cuadró y hoy.', 'En un conteo cerrado, cada producto con diferencia tiene «🔎 Investigar»: sus movimientos desde el último conteo que cuadró y pistas de lo que pudo pasar (error de lote, nota pendiente sin marcar como entregada, traspaso en tránsito, ventas capturadas con días de atraso, venta con otra presentación).', 'Elige el motivo y escribe lo que encontraste. Antes de «Aplicar ajustes» todas las diferencias deben tener motivo.', '«📊 Diferencias por motivo» (en Conteo físico) junta los motivos, las sucursales y los productos que más fallan.']], ['p', 'Consejo: captura las ventas el mismo día (la app funciona sin señal) y haz conteos cortos cada semana de los productos de más valor; así una diferencia se encuentra en días, no en meses.']] },
       { h: '📌 Piezas apartadas (notas pendientes de entregar)', p: 'inventario', b: [['p', 'Cuando una nota de venta se guarda como «Pendiente» (se entrega después), sus piezas quedan apartadas: siguen en el anaquel y cuentan en la existencia y en el conteo físico, pero ninguna otra venta ni traspaso se las puede llevar.'], ['ul', ['En Inventario aparecen las columnas «📌 Apartado» y «Disponible» (existencia menos lo apartado).', 'En la venta y en el traspaso, junto a la existencia, ves cuántas piezas están apartadas.', 'Al marcar la nota como Entregada, las piezas se descuentan del inventario.', 'Si cancelas la nota o un renglón, las piezas se liberan solas.', 'Si guardas una nota pendiente y no alcanza lo disponible, la app te avisa: la nota no se podrá entregar completa hasta que llegue mercancía.']], ['p', 'Los traspasos «En tránsito» funcionan aparte: la mercancía sale de la sucursal de origen al registrarlos, entra al destino al marcarlos Entregados y regresa al origen si se cancelan.']] },
       { h: '📄 Convenios con sucursales', p: 'dueno', b: [['ol', ['Configuración › Sucursales › 📄 Convenios: toca la sucursal.', 'Captura los datos obligatorios del consignatario: nombre o razón social, RFC, identificación oficial y domicilio para notificaciones (y correo para avisos). Si es empresa, su representante legal y los datos del poder. Pon el lugar de firma.', 'Revisa vigencia, monto máximo y pagaré; ajusta cláusulas solo si esa sucursal lo necesita (la plantilla base no se toca).', '📄 Generar convenio: sale con declaraciones de ambas partes y 29 cláusulas. Fírmenlo en «✍️ Firmas digitales» y vuelve a generarlo para que las firmas queden en el PDF.']], ['ul', ['El pagaré se imprime y se firma con tinta (firma autógrafa) y tiene espacio para aval: una firma digital no lo hace válido.', 'Recomendado: que tu abogado revise el convenio y ratificar las firmas ante notario, sobre todo si hay pagaré.', 'La forma de facturar la ganancia de cada sucursal se define con la contadora.']]] },
       { h: 'Traspasos', p: 'traspasos', b: [['p', 'Envía mercancía de un almacén a otro. Queda en tránsito hasta que quien recibe toca Entregar. Cada traspaso tiene su folio.']] },
@@ -8396,7 +8398,7 @@ const App = (() => {
       <label>Categoría<select id="cnCat">${opts(cats.map(c => [c, c]), '', 'Todas')}</select></label><label>Laboratorio<select id="cnLab">${opts(labs.map(c => [c, c]), '', 'Todos')}</select></label>
       <label>Responsable<input id="cnResp" value="${esc(U().nombre)}"></label><label>Comentarios<input id="cnCom" placeholder="Ej. Conteo de cierre de mes"></label></div>
       <div class="acciones"><button class="btn primario" onclick="App.crearConteo()">📋 Iniciar conteo</button></div></div>
-      <div class="tarjeta"><h3>Conteos</h3><div id="cnLista"><div class="vacio">Cargando…</div></div></div>`;
+      <div class="tarjeta"><div class="fila" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Conteos</h3><button class="btn chico" onclick="App.reporteDif()">📊 Diferencias por motivo</button></div><div id="cnLista"><div class="vacio">Cargando…</div></div></div>`;
     try {
       const l = await pedir('listarConteos', {}, true); S.lista = l;
       const verC = verValInv();
@@ -8432,6 +8434,7 @@ const App = (() => {
     ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="folio-fila"><div class="folio">${esc(d.folio)}</div>
       <span class="etq ${abierto ? 'av' : d.estatus === 'Cancelado' ? 'mal' : 'ok'}">${esc(d.estatus)}</span></div>
       <p><b>${esc(d.sucNombre)}</b> · ${esc(d.alcance)} · inició ${esc(d.fecha)} ${esc(d.hora)} · responsable ${esc(d.responsable || '')}${d.cierre ? ' · cerró ' + esc(d.cerradoPor || '') + ' el ' + esc(d.cierre) : ''}${d.ajustes ? ' · ajustes ' + esc(d.ajustes) : ''}</p>
+      ${!abierto && d.estatus !== 'Cancelado' && sinMotivoConteo().length ? `<p class="peq" style="margin:4px 0">🔎 <b>${nf(sinMotivoConteo().length)} producto(s) con diferencia sin motivo.</b> Toca «🔎 Investigar» en cada uno: verás sus movimientos desde el último conteo que cuadró y las pistas de lo que pudo pasar. <a href="#" onclick="App.ctoVer('sinmot');return false">Ver cuáles</a></p>` : ''}
       ${abierto && d.movsDesde ? `<p class="error">⚠️ Ha habido ${d.movsDesde} movimiento(s) de estos productos en la sucursal desde que inició el conteo. Al cerrar se compara contra la existencia de ese momento.</p>` : ''}
       ${abierto ? `<div class="progreso"><div id="ctBarra" style="width:${d.lineas.length ? contados / d.lineas.length * 100 : 0}%"></div></div><p class="muted" id="ctAvance">${avanceConteo()}</p>` :
         `<div class="kpis"><div class="kpi clic" onclick="App.ctoVer('todos')" title="Ver todos los renglones"><small>Contados</small><b>${nf(r.contados)} / ${nf(r.renglones)}</b><span>${nf(r.coinciden)} coinciden · exactitud ${r.contados ? (r.coinciden / r.contados * 100).toFixed(1) : 0}%</span></div>
@@ -8449,7 +8452,7 @@ const App = (() => {
       </div></div>
       <div class="tarjeta no-imprimir"><div class="fila"><label>Buscar<input id="ctTxt" placeholder="Producto, clave o lote" value="${esc(S.ctoTxt || '')}"></label>
         <label>Mostrar<select id="ctFil">${opts(abierto ? [['todos', 'Todos'], ['pend', 'Por contar'], ['cont', 'Contados']].concat(S.ctoCiegas ? [] : [['dif', 'Con diferencia'], ['falt', 'Faltantes'], ['sob', 'Sobrantes']]) :
-          [['dif', 'Con diferencia'], ['falt', 'Faltantes'], ['sob', 'Sobrantes'], ['todos', 'Todos'], ['sin', 'Sin contar']], S.ctoFiltro)}</select></label>
+          [['dif', 'Con diferencia'], ['sinmot', 'Sin motivo (por investigar)'], ['falt', 'Faltantes'], ['sob', 'Sobrantes'], ['todos', 'Todos'], ['sin', 'Sin contar']], S.ctoFiltro)}</select></label>
         ${abierto ? `<label class="check fijo"><input type="checkbox" id="ctCiegas" ${S.ctoCiegas ? 'checked' : ''}> A ciegas (sin ver el sistema)</label>` : ''}</div></div>
       <div id="ctLineas"></div>`;
     if (!abierto && S.ctoFiltro === 'pend') S.ctoFiltro = 'dif';
@@ -8464,13 +8467,14 @@ const App = (() => {
     const vacio = v => v === null || v === '' || v === undefined;
     const dif = l => abierto ? (vacio(l.fisico) ? null : l.fisico - l.ini) : l.dif;
     const ls = d.lineas.map((l, i) => Object.assign({ i: i }, l)).filter(l => (!txt || coincide(l.prod + ' ' + l.nombre + ' ' + l.lote, txt)) &&
-      (f === 'todos' || (f === 'pend' && vacio(l.fisico)) || (f === 'cont' && !vacio(l.fisico)) || (f === 'sin' && vacio(l.fisico)) || (f === 'dif' && dif(l) !== null && Math.abs(dif(l)) > 1e-9) || (f === 'falt' && dif(l) !== null && dif(l) < -1e-9) || (f === 'sob' && dif(l) !== null && dif(l) > 1e-9)));
+      (f === 'todos' || (f === 'pend' && vacio(l.fisico)) || (f === 'cont' && !vacio(l.fisico)) || (f === 'sin' && vacio(l.fisico)) || (f === 'dif' && dif(l) !== null && Math.abs(dif(l)) > 1e-9) || (f === 'falt' && dif(l) !== null && dif(l) < -1e-9) || (f === 'sob' && dif(l) !== null && dif(l) > 1e-9) || (f === 'sinmot' && !abierto && l.dif !== null && Math.abs(l.dif) > 1e-9 && !l.motivo)));
     if (!abierto) {
       ($('#ctLineas') || {}).innerHTML = tabla([{ t: 'Producto', h: l => `<b>${esc(l.nombre)}</b><br><small class="muted">${esc(l.prod)}${l.agregado ? ' · agregado' : ''}</small>` }, { t: 'Lote', k: 'lote' }, { t: 'Cad.', k: 'cad' },
         { t: 'Sistema al contar', num: 1, h: l => nf(l.cierre !== null ? r2c(l.cierre - (l.mov || 0)) : l.ini) }, { t: 'Contado', num: 1, h: l => vacio(l.fisico) ? '<span class="muted">sin contar</span>' : nf(l.fisico) },
         { t: 'Movs. después', num: 1, cls: 'ocultar-movil', h: l => l.mov ? `<span class="etq av" title="Traspasos, ventas o compras después de contarlo: se respetan">${l.mov > 0 ? '+' : ''}${nf(l.mov)}</span>` : '' },
         { t: 'Diferencia', num: 1, h: l => l.dif === null ? '' : `<b class="${l.dif < 0 ? 'error' : ''}">${l.dif > 0 ? '+' : ''}${nf(l.dif)}</b>` }]
-        .concat(verC ? [{ t: 'Valor', num: 1, h: l => l.valor === null ? '' : $$(l.valor) }] : []).concat([{ t: 'Nota', k: 'nota', cls: 'ocultar-movil' }]), ls, { vacio: f === 'dif' ? 'Sin diferencias ✔' : 'Sin renglones' });
+        .concat(verC ? [{ t: 'Valor', num: 1, h: l => l.valor === null ? '' : $$(l.valor) }] : []).concat([{ t: 'Nota', k: 'nota', cls: 'ocultar-movil' },
+        { t: '¿Por qué?', h: l => l.dif === null || Math.abs(l.dif) < 1e-9 ? '' : `<button class="btn chico ${l.motivo ? '' : 'primario'}" onclick="App.investigarDif('${esc(l.prod)}')" title="${esc(l.motivoNota || 'Ver movimientos y pistas de lo que pudo pasar')}">${l.motivo ? '✔ ' + esc(l.motivo) : '🔎 Investigar'}</button>` }]), ls, { vacio: f === 'dif' ? 'Sin diferencias ✔' : f === 'sinmot' ? 'Todas las diferencias tienen motivo ✔' : 'Sin renglones' });
       return;
     }
     let cat = null;
@@ -8555,7 +8559,8 @@ const App = (() => {
     try { await pedir('eliminarConteo', { id: d.id }); LS.del(ctoDraftKey(d.id)); toast('🗑️ Conteo ' + d.folio + ' eliminado'); salirConteo(); } catch (e) {}
   }
   async function ajustarConteo() {
-    const r = S.cto.resumen;
+    const r = S.cto.resumen, faltan = sinMotivoConteo();
+    if (faltan.length) { toast('🔎 Antes de ajustar, investiga y pon el motivo de ' + faltan.length + ' producto(s) con diferencia', true); ctoVer('sinmot'); return; }
     if (!confirm('Se registrará una SALIDA por ajuste de ' + nf(r.faltPzs) + ' piezas y una ENTRADA por ajuste de ' + nf(r.sobPzs) + ' piezas para que el sistema quede igual a lo contado. ¿Continuar?')) return;
     try {
       let x;
@@ -8570,6 +8575,52 @@ const App = (() => {
       texto: 'Interés Veterinario® — ' + (hoja ? 'Hoja de conteo ' : 'Reporte de inventario físico ') + d.folio + ' · ' + d.sucNombre, volver: 'App.cerrarModal()' });
   }
   function salirConteo() { S.ctoId = null; S.cto = null; V.conteo(); }
+  /* ---------- 🔎 INVESTIGAR LA DIFERENCIA DE UN PRODUCTO EN UN CONTEO CERRADO ---------- */
+  async function investigarDif(idProd) {
+    const d = S.cto; if (!d) return;
+    let r; try { r = await pedir('investigarDiferencia', { id: d.id, prod: idProd }); } catch (e) { return; }
+    S.invDif = r;
+    const sg = x => (x > 0 ? '+' : '') + nf(x);
+    const desde = r.cuadro ? `desde el conteo <b>${esc(r.cuadro.folio)}</b> del ${esc(r.cuadro.fecha)}, que <b>cuadró</b> (contaron ${nf(r.cuadro.fisico)})`
+      : r.previo ? `desde el conteo anterior <b>${esc(r.previo.folio)}</b> del ${esc(r.previo.fecha)} (ese tampoco cuadró: ${sg(r.previo.dif)})` : 'de los últimos 90 días (no hay un conteo anterior de este producto)';
+    modal('🔎 Investigar diferencia · ' + esc(r.nombre), `<p style="margin-top:0"><b>${esc(r.sucNombre)}</b> · conteo ${esc(r.folio)} del ${esc(r.fechaConteo)} · diferencia <b class="${r.dif < 0 ? 'error' : ''}">${sg(r.dif)} pzs</b></p>
+      ${tabla([{ t: 'Lote', h: l => esc(l.lote) + (l.cad ? '<br><small class="muted">' + esc(l.cad) + '</small>' : '') }, { t: 'Sistema', num: 1, h: l => l.sistema === null ? '—' : nf(l.sistema) },
+        { t: 'Contado', num: 1, h: l => l.fisico === null ? '<span class="muted">sin contar</span>' : nf(l.fisico) }, { t: 'Diferencia', num: 1, h: l => l.dif === null || !l.dif ? (l.dif === 0 ? '0' : '') : `<b class="${l.dif < 0 ? 'error' : ''}">${sg(l.dif)}</b>` }], r.lotes)}
+      <h4 style="margin:14px 0 6px">Lo que pudo pasar</h4>
+      <div class="inv-pistas">${r.pistas.map(x => `<div class="inv-pista"><span>${x.i}</span><div>${esc(x.t)}</div></div>`).join('')}</div>
+      <h4 style="margin:14px 0 4px">Movimientos registrados</h4><p class="muted peq" style="margin:0 0 6px">De este producto en la sucursal, ${desde}, hasta este conteo.</p>
+      ${r.movs.length ? tabla([{ t: 'Fecha', h: m => esc(m.fecha) + (m.hora ? ' <small class="muted">' + esc(m.hora) + '</small>' : '') }, { t: 'Referencia', h: m => `<b>${esc(m.ref)}</b>` }, { t: 'Movimiento', k: 'tipo' }, { t: 'Lote', k: 'lote', cls: 'ocultar-movil' },
+        { t: 'Cant.', num: 1, h: m => `<span style="color:${m.cant < 0 ? 'var(--peligro)' : 'var(--ok)'}">${sg(m.cant)}</span>` }, { t: 'Usuario', k: 'usuario', cls: 'ocultar-movil' }], r.movs) : '<div class="vacio" style="padding:10px">Ningún movimiento registrado en ese tiempo.</div>'}
+      ${r.puedeMotivo ? `<h4 style="margin:14px 0 6px">¿Qué pasó?</h4><div class="rejilla"><label>Motivo<select id="idMot">${opts(r.motivos, r.motivo, 'Elige el motivo…')}</select></label>
+        <label>Nota (qué se encontró)<input id="idNota" maxlength="300" value="${esc(r.nota || '')}" placeholder="Ej. Se vendieron el 20/11, falta capturar la nota"></label></div>
+        <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Cerrar</button><button class="btn primario" onclick="App.guardarMotivoDif('${esc(r.prod)}')">💾 Guardar motivo</button></div>` : ''}`);
+  }
+  async function guardarMotivoDif(idProd) {
+    const motivo = $('#idMot').value, nota = $('#idNota').value.trim();
+    if (!motivo) return toast('Elige el motivo', true);
+    if (motivo === 'Otro' && !nota) return toast('Escribe qué pasó en la nota', true);
+    try { await pedir('motivoDiferencia', { id: S.cto.id, prod: idProd, motivo: motivo, nota: nota });
+      S.cto.lineas.forEach(l => { if (l.prod === idProd) { l.motivo = motivo; l.motivoNota = nota; } });
+      cerrarModal(); toast('✔ Motivo guardado'); pintarLineasConteo(); } catch (e) {}
+  }
+  /** Productos con diferencia que todavía no tienen motivo (en el conteo abierto en pantalla). */
+  const sinMotivoConteo = () => [...new Set(S.cto.lineas.filter(l => l.dif !== null && Math.abs(l.dif) > 1e-9 && !l.motivo).map(l => l.prod))];
+  /** 📊 Diferencias de los conteos por motivo, sucursal y producto. */
+  async function reporteDif() {
+    const des = S.rdDesde || new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10);
+    modal('📊 Diferencias de conteos', `<div class="fila" style="align-items:flex-end"><label>Desde<input type="date" id="rdDesde" value="${esc(des)}"></label>
+      ${U().todasSucursales ? `<label>Sucursal<select id="rdSuc">${optsSuc(S.rdSuc || '', false, 'Todas')}</select></label>` : ''}<button class="btn" onclick="App.reporteDifCargar()">Ver</button></div><div id="rdRes"><div class="vacio">Cargando…</div></div>`);
+    reporteDifCargar();
+  }
+  async function reporteDifCargar() {
+    S.rdDesde = $('#rdDesde').value; S.rdSuc = $('#rdSuc') ? $('#rdSuc').value : '';
+    let r; try { r = await pedir('reporteDiferencias', { desde: S.rdDesde, sucursal: S.rdSuc }); } catch (e) { ($('#rdRes') || {}).innerHTML = '<div class="vacio">Requiere conexión.</div>'; return; }
+    const cols = n => [{ t: n, h: g => `<b>${esc(g.nombre || g.k)}</b>` }, { t: 'Veces', num: 1, h: g => nf(g.veces) }, { t: 'Faltante', num: 1, h: g => g.falt ? `<span class="error">${nf(g.falt)} pzs</span>` : '—' }, { t: 'Sobrante', num: 1, h: g => g.sob ? nf(g.sob) + ' pzs' : '—' }]
+      .concat(r.verCosto ? [{ t: 'Valor neto', num: 1, h: g => $$(g.valor || 0) }] : []);
+    ($('#rdRes') || {}).innerHTML = !r.renglones ? `<div class="vacio">Sin diferencias en ${nf(r.conteos)} conteo(s) cerrado(s) desde el ${esc(r.desde)} ✔</div>` :
+      `<p class="muted peq">${nf(r.renglones)} producto(s) con diferencia en ${nf(r.conteos)} conteo(s) cerrado(s) desde el ${esc(r.desde)}. «Sin motivo» = todavía no se investigó.</p>
+      <h4>Por motivo</h4>${tabla(cols('Motivo'), r.motivos)}${r.sucursales.length > 1 ? '<h4>Por sucursal</h4>' + tabla(cols('Sucursal'), r.sucursales) : ''}<h4>Productos que más fallan</h4>${tabla(cols('Producto'), r.productos)}`;
+  }
 
   /* ---------- INVENTARIO ---------- */
   V.inventario = (tab) => {
@@ -8748,9 +8799,23 @@ const App = (() => {
     ($('#iCont') || {}).innerHTML = `<div class="tarjeta"><div class="fila"><label style="flex:3 1 260px">Producto<div class="buscador"><input id="ikProd" placeholder="Buscar producto" autocomplete="off" value="${idProd ? esc((prod(idProd) || {}).nombre) : ''}"></div></label>
       <label>Sucursal<select id="ikSuc">${U().todasSucursales ? optsSuc(sucFiltro(), false, 'Todas') : optsSuc(sucTrabajo())}</select></label></div></div><div class="espacio"></div><div id="ikRes"></div>`;
     let sel = idProd;
-    const cargar = async () => { if (!sel) return; try { const l = await pedir('kardex', { producto: sel, sucursal: $('#ikSuc').value });
-      ($('#ikRes') || {}).innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Referencia', k: 'ref' }, { t: 'Movimiento', k: 'tipo' }, { t: 'Sucursal', h: m => esc(sucNom(m.suc)) }, { t: 'Lote', k: 'lote' }, { t: 'Cad.', k: 'cad' },
-        { t: 'Cant.', num: 1, h: m => `<span style="color:${m.cant < 0 ? 'var(--peligro)' : 'var(--ok)'}">${m.cant > 0 ? '+' : ''}${nf(m.cant)}</span>` }, { t: 'Saldo', num: 1, h: m => `<b>${nf(m.saldo)}</b>` }, { t: 'Usuario', k: 'usuario' }], l); } catch (e) {} };
+    const cargar = async () => { if (!sel) return; try { const r0 = await pedir('kardex', { producto: sel, sucursal: $('#ikSuc').value, conConteos: 1 });
+      const r = Array.isArray(r0) ? { movs: r0, conteos: [] } : r0, cs = r.conteos || [];
+      // 📋 los conteos físicos van como marcas en la línea de tiempo (del más reciente al más antiguo, igual que los movimientos)
+      const l = r.movs.map(m => Object.assign({}, m)), marcas = cs.map(c => ({ cto: c, ts: c.ts }));
+      const filas = []; let j = marcas.length - 1;
+      l.forEach(m => { while (j >= 0 && m.ts && marcas[j].ts >= m.ts) filas.push(marcas[j--]); filas.push(m); });
+      while (j >= 0) filas.push(marcas[j--]);
+      const ult = cs[cs.length - 1], ok = cs.filter(c => Math.abs(c.dif) < 1e-9).pop(), desde = ok ? r.movs.filter(m => m.ts > ok.ts && m.suc === ok.suc).length : 0;
+      const sg = x => (x > 0 ? '+' : '') + nf(x);
+      ($('#ikRes') || {}).innerHTML = (cs.length ? `<div class="tarjeta peq" style="margin-bottom:8px">📋 ${ok ? `Último conteo que <b>cuadró</b>: <b>${esc(ok.folio)}</b> del ${esc(ok.fecha)} (contaron ${nf(ok.fisico)}). Desde entonces: <b>${nf(desde)}</b> movimiento(s).` : 'Ningún conteo de este producto ha cuadrado todavía.'}
+          ${ult && ult !== ok ? `<br>Último conteo: <b>${esc(ult.folio)}</b> del ${esc(ult.fecha)} · contaron ${nf(ult.fisico)}, el sistema decía ${nf(ult.sistema)} → <b class="error">${sg(ult.dif)}</b>${ult.motivo ? ' · ' + esc(ult.motivo) : ''}` : ''}</div>` : '') +
+        tabla([{ t: 'Fecha', h: m => m.cto ? `<b>${esc(m.cto.fecha)}</b>` : esc(m.fecha) }, { t: 'Referencia', h: m => m.cto ? `<b>${esc(m.cto.folio)}</b>` : esc(m.ref) },
+          { t: 'Movimiento', h: m => m.cto ? `<span class="etq ${Math.abs(m.cto.dif) < 1e-9 ? 'ok' : 'av'}">📋 Conteo físico ${Math.abs(m.cto.dif) < 1e-9 ? '✔ cuadró' : sg(m.cto.dif)}</span>` : esc(m.tipo) },
+          { t: 'Sucursal', h: m => esc(sucNom(m.cto ? m.cto.suc : m.suc)) }, { t: 'Lote', h: m => m.cto ? '' : esc(m.lote) }, { t: 'Cad.', h: m => m.cto ? '' : esc(m.cad) },
+          { t: 'Cant.', num: 1, h: m => m.cto ? '' : `<span style="color:${m.cant < 0 ? 'var(--peligro)' : 'var(--ok)'}">${m.cant > 0 ? '+' : ''}${nf(m.cant)}</span>` },
+          { t: 'Saldo', num: 1, h: m => m.cto ? `<small>contaron <b>${nf(m.cto.fisico)}</b><br>sistema ${nf(m.cto.sistema)}</small>` : `<b>${nf(m.saldo)}</b>` },
+          { t: 'Usuario', h: m => m.cto ? esc(m.cto.motivo || '') : esc(m.usuario || '') }], filas); } catch (e) {} };
     buscador($('#ikProd'), { fuente: fuenteProductos(null, null, false), alElegir: x => { sel = x.id; cargar(); } });
     $('#ikSuc').onchange = cargar; cargar();
   }
@@ -21048,7 +21113,7 @@ const App = (() => {
     vistaReq: t => V.requisiciones(t), cargarReq, exportReq, excelTraspasos, excelCobros, excelPiezas, cuadrarPiezas, confirmarEquiv, formCancelarFactura, guardarCancelarFactura, formSustituir, guardarSustituir, abrirPiezaNota: i => verVenta(S.lista[i].idVenta), abrirPiezaFactura: i => verFactura(S.piezasRep.sobran[i].idFactura), formGlobal, glSuma, glMarcar, glGuardar, abrirReq: i => verReq(S.lista[i].id), verReq, pdfReq, editarReq, reqATraspaso, reqAOrden, cancelarReq, reabrirReq, limpiarReq, guardarReq, quitarReqTr: () => { if (S.tr) { delete S.tr.req; V.traspasos('nuevo'); } }, quitarReqOc: () => { if (S.oc) { delete S.oc.req; V.compras('nueva'); } }, quitarCfdiOc: () => { if (S.oc) { delete S.oc.cfdi; V.compras('nueva'); } }, cargarAnCompras, tabAnCompras, ordenAnCompras, anProducto, anProveedor, excelAnCompras, ligarCfdi, sumaCfdi, aplicarRep, cambiarOrdenesCfdi, sumaCfdiCambio, guardarCambioCfdi, descartarCfdi, verPdfCfdi, ocDesdeCfdi,
     vistaTraspasos: t => V.traspasos(t), abrirTraspaso: i => verTraspaso(S.lista[i].folio), verTraspaso, entregarTraspaso, cancelarTraspaso, trSoloTransito, pdfTraspaso, formEditarTraspaso, guardarEdicionTraspaso, cargarTraspasos, pdfReporteTraspasos, limpiarTraspaso, guardarTraspaso,
     limpiarAjuste, guardarAjuste, crearConteo, abrirConteoI: i => abrirConteo(S.lista[i].id), guardarConteo: () => guardarConteo(false), formEncontrado, agregarEncontrado,
-    vistaAjustes: t => V.ajustes(t), buscarAjustes, abrirAjuste: verAjuste, formCerrarConteo, cerrarConteo, cancelarConteo, eliminarConteo, ajustarConteo, pdfConteo, salirConteo, vistaInventario: t => V.inventario(t), abrirExistencia: verLotes, invVerPL, invVerCad, invUsarReal, invMarcarCostos, invUsarRealMarcados,
+    vistaAjustes: t => V.ajustes(t), buscarAjustes, abrirAjuste: verAjuste, formCerrarConteo, cerrarConteo, cancelarConteo, eliminarConteo, ajustarConteo, investigarDif, guardarMotivoDif, reporteDif, reporteDifCargar, pdfConteo, salirConteo, vistaInventario: t => V.inventario(t), abrirExistencia: verLotes, invVerPL, invVerCad, invUsarReal, invMarcarCostos, invUsarRealMarcados,
     actualizarStock: async () => { await refrescarStock(); pintarExist(); toast('Existencias actualizadas'); },
     kardexDe: id => { cerrarModal(); S.tabInv = 'kardex'; V.inventario('kardex'); invKardex(id); },
     vistaProductos: t => V.productos(t), verFichaTecnica, leerMatriz, guardarListasImp, mzFiltro, mzCampo, mzSel, mzSelTodo, mzAltaSel, mzAltaTodo, mzAltaForm, mzAltaTodos, mzAltaGuardar, mzAplicar, mzSinMatriz, verHistPrecios, subirFoto, fotoNuevaPrev, abrirProducto: i => formProducto(i), formProducto, verFicha, pdfCatalogo, compartirPdfLocal, firmaArch, guardarProducto,

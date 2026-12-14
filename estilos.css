@@ -1363,3 +1363,8 @@ tr.resaltar td{background:var(--aviso-suave,#fbefc9)!important;font-weight:600}
 .btn-consulta:hover { border-color: var(--marca); }
 .bienv-cta.bienv-cta4 { margin-top: 10px; background: linear-gradient(120deg, #1d4f8a, #123a6b); color: #fff; }
 .bienv-cta4 > span { background: none; }
+
+/* 🔎 Investigar diferencias */
+.inv-pistas { display: grid; gap: 6px; }
+.inv-pista { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie-2); font-size: 14px; }
+.inv-pista > span { font-size: 18px; line-height: 1.2; }
