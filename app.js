@@ -943,6 +943,7 @@ const App = (() => {
     productos: { t: 'Productos', tabs: [
       { v: 'ficha', t: '🔎 Ficha rápida', p: ['inventario', 'listas_precios'] }, { v: 'productos', a: 'cat', t: '💊 Catálogo', p: 'listas_precios' }, { v: 'productos', a: 'port', t: '📚 Portafolio de productos', p: 'listas_precios' }, { v: 'precios', t: '💲 Lista de precios', p: 'listas_precios' },
       { v: 'productos', a: 'margen', t: '📊 Análisis de precios', p: 'analisis_precios' },
+      { v: 'productos', a: 'util', t: '💎 Mi utilidad real', p: 'dueno' },
       { v: 'matriz', t: '🔄 Actualizar desde Matriz', p: 'productos_editar' }] }
   };
   const grupoDe = v => Object.keys(GRUPOS).find(g => GRUPOS[g].tabs.some(t => t.v === v)) || null;
@@ -1186,6 +1187,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 474, f: '13/12/2026', t: [{ x: '💎 Mi utilidad real (solo para ti, en Productos): el costo real de cada producto con su parte del flete (repartido por el valor de cada producto de la orden) y las bonificaciones incluidas, y la utilidad en pesos y en % de cada lista de precios contra ese costo y contra tu «Costo + flete». Marca los productos cuya última compra todavía no tiene flete ligado. Se descarga en Excel.', p: 'dueno' }] },
     { v: 473, f: '12/12/2026', t: [{ x: '📥 El botón «Actualizar para ruta» de la pantalla de inicio ya responde al primer toque: antes, si llegaba un aviso justo cuando lo tocabas, el toque se perdía y había que pulsarlo varias veces. Ahora cambia enseguida a «⏳ Actualizando para ruta…» y, si lo vuelves a tocar mientras trabaja, solo te avisa que ya se está actualizando (no empieza otra vez).' }] },
     { v: 472, f: '11/12/2026', t: [{ x: '🎉 Fechas especiales en la página web (solo el dueño): en Configuración › 🌍 Página web › 🎉 Fechas especiales enciendes un adorno encima de la portada con tu título y tu mensaje (por ejemplo «¡Feliz Navidad!» y «Próspero Año Nuevo»). En Navidad, un trineo con renos dorados da vueltas alrededor del logo, siempre por detrás para no taparlo, y cae nieve. Con la casilla «Con música navideña y risa de Santa», la música de fondo de la página cambia a «We Wish You a Merry Christmas» y Santa se ríe una vez (y cada vez que alguien toca el trineo). Pones desde y hasta qué día se ve, y con «Vista previa» lo revisas antes de encenderlo.', p: 'dueno' }] },
     { v: 471, f: '10/12/2026', t: [{ x: '🔁 Más guardados a prueba de duplicados: traspasos, ajustes de inventario, mermas y altas de clientes. Si se pierde la respuesta del servidor y vuelves a tocar Guardar, no se registra dos veces; la app avisa «ya se había registrado».' }] },
@@ -7777,6 +7779,8 @@ const App = (() => {
       { h: '🐄 Precio socio ganadero / no socio', p: 'ventas', b: [['p', 'En las sucursales con esta opción activa (p. ej. SPB), al dar de alta al cliente se marca «¿Es socio ganadero?». En la venta, el socio compra a la lista «Socio ganadero» y quien no es socio a la lista «No socio»; si un producto aún no tiene ese precio, se cobra a precio público.'],
         ['p', 'La nota (pantalla, PDF y ticket) muestra por producto el precio público y el precio especial, y al final: Total de la venta (precio público), Descuento socio, Descuento adicional (si se dio un descuento o pronto pago) y el Total.'],
         ['p', 'Dueño: se activa en ⚙️ Configuración › Sucursales › toca la sucursal › «🐄 Precio socio ganadero / no socio».', 'dueno']] },
+      { h: '💎 Mi utilidad real (solo el dueño)', p: 'dueno', b: [['p', 'Productos › 💎 Mi utilidad real. Nadie más la ve (ni el Administrador ni la contadora). Por cada producto muestra su costo real, tu Costo + flete y, en cada lista de precios, la utilidad en pesos y en % contra el costo real (y, abajo, contra el Costo + flete).'],
+        ['ul', ['Costo real = lo pagado en la compra (con descuentos) + su parte del flete ÷ todas las piezas recibidas, incluidas las de bonificación ($0.01 … $0.10). Ej.: 10 frascos a $450 + 2 de bonificación, con $225 de flete → ($4,500 + $225) ÷ 12 = $393.75.', 'El flete es la factura ligada a la orden en Gastos › 🚚 (y el flete de la factura del proveedor); si cubre varias órdenes se reparte por su valor, y dentro de la orden por el valor de cada producto.', 'Costo base: la última compra (o el promedio de 12 meses).', '🚚 sin flete = la última compra todavía no tiene flete ligado: su costo sale más bajo de lo real. Lígalo en Gastos.', 'Filtra por laboratorio, categoría, utilidad baja o sin flete, y descárgalo en Excel.']]] },
       { h: '🖨️ Lista de precios para imprimir', p: 'listas_precios', b: [['p', 'Productos › 💲 Lista de precios: elige la lista (o «Todas las listas a la vez»), filtra por categoría o laboratorio, marca productos y toca 🖨️ Imprimir / PDF.'],
         ['p', 'En una sucursal solo aparecen las listas que el dueño le dio a esa sucursal; de esas, cada quien imprime la que quiera.', () => !U().todasSucursales],
         ['p', 'Dueño: en ⚙️ Configuración › Sucursales, debajo de la lista de sucursales, marca para cada una qué listas puede imprimir (💰 Costo sin flete y Costo + flete muestran tu costo; Socio ganadero y No socio son las de la sucursal SPB). Si no marcas nada, cada sucursal ve las de siempre (su lista y las más caras). La venta no cambia.', 'dueno'],
@@ -9076,10 +9080,10 @@ const App = (() => {
 
   /* ---------- PRODUCTOS ---------- */
   V.productos = (tab) => {
-    tab = tab || S.tabProd || 'cat'; if (tab === 'lista' || (tab === 'margen' && !puede('analisis_precios'))) tab = 'cat'; S.tabProd = tab;
+    tab = tab || S.tabProd || 'cat'; if (tab === 'lista' || (tab === 'margen' && !puede('analisis_precios')) || (tab === 'util' && (!puede('dueno') || esContador()))) tab = 'cat'; S.tabProd = tab;
     ($('#vista') || {}).innerHTML = `<div id="pCont"></div>`;
     if (S.vista === 'productos') pintarSubnav();
-    ({ cat: prodCatalogo, margen: prodMargen, port: prodPortafolio })[tab]();
+    ({ cat: prodCatalogo, margen: prodMargen, port: prodPortafolio, util: prodUtilReal })[tab]();
   };
   /* ---------- ACTUALIZAR PRECIOS DESDE LA MATRIZ (archivo "Matriz Listas de precios IV": pestañas «Lista de precios» y «Servicios») ---------- */
   V.matriz = () => {
@@ -12331,6 +12335,60 @@ const App = (() => {
           return `${$$(p.precios[x])}<br><span class="etq ${m < 10 ? 'mal' : m < 20 ? 'av' : 'ok'}">${m.toFixed(1)}%</span>`; } }))), l.slice(0, 800), { clic: 'App.abrirProducto' });
     };
     enlazarFiltros(pintar); $('#pfBajo').onchange = pintar; $('#pfBase').onchange = pintar; pintar();
+  }
+  /* ---------- 💎 MI UTILIDAD REAL (solo el dueño): utilidad de cada lista de precios contra el costo real de compra ----------
+   *  Costo real = lo pagado en la compra (con descuentos) + su parte del flete (repartido por valor entre los productos
+   *  de la orden) ÷ TODAS las piezas recibidas, incluidas las de bonificación ($0.01 … $0.10).
+   *  Base: la última compra (o el promedio de 12 meses). También se compara contra el «Costo + flete» del catálogo. */
+  async function prodUtilReal() {
+    if (!puede('dueno') || esContador()) return prodCatalogo();
+    ($('#pCont') || {}).innerHTML = filtrosProd(`<label>Costo base<select id="urBase"><option value="ult">Última compra</option><option value="prom">Promedio 12 meses</option></select></label>
+      <label class="check fijo"><input type="checkbox" id="urBajo"> Solo utilidad baja (&lt;10%)</label>
+      <label class="check fijo"><input type="checkbox" id="urSinFl"> Solo sin flete ligado</label>
+      <button class="btn fijo" id="urXls">📊 Excel</button>`) + '<div id="urNota"></div><div id="pRes"><div class="vacio">Calculando costos reales…</div></div>';
+    let R = S.miUtil && Date.now() - S.miUtilT < 600000 ? S.miUtil : null;
+    if (!R) { try { R = S.miUtil = await pedir('miUtilidadReal', {}); S.miUtilT = Date.now(); } catch (e) { ($('#pRes') || {}).innerHTML = `<div class="vacio">${esc(e.message || 'Requiere conexión')}</div>`; return; } }
+    if (!$('#urBase')) return;   // cambió de pantalla mientras cargaba
+    const CR = R.productos || {};
+    const listas = listasLP().filter(l => !/^costo/i.test(l));
+    const cf = p => Number(p.precios['Costo + flete']) || Number(p.costo) || 0;
+    const cr = p => CR[p.id] || null;
+    const base = p => { const c = cr(p); if (!c) return 0; return ($('#urBase').value === 'prom' ? c.promedio || c.ultimo : c.ultimo || c.promedio) || 0; };
+    const sinFl = p => { const c = cr(p); return !!(c && c.ult && !c.ult.fleteLigado); };
+    const util = (pr, co) => pr > 0 && co > 0 ? { u: pr - co, m: (pr - co) / pr * 100 } : null;
+    const etq = m => m < 10 ? 'mal' : m < 20 ? 'av' : 'ok';
+    ($('#urNota') || {}).innerHTML = `<div class="tarjeta"><p class="peq">🔒 <b>Solo tú ves esta pantalla.</b> <b>Costo real</b> = lo que pagaste en la compra (con descuentos) + su parte del flete (la factura de flete ligada a la orden se reparte según el valor de cada producto) ÷ <b>todas</b> las piezas recibidas, incluidas las de bonificación ($0.01 … $0.10).
+      <b>Utilidad</b> = precio de la lista − costo real · <b>%</b> = utilidad ÷ precio. Debajo, «vs C+F» es la utilidad contra tu «Costo + flete» del catálogo. <span class="etq mal">rojo</span> &lt; 10% · <span class="etq av">ámbar</span> &lt; 20%.
+      <span class="etq av">🚚 sin flete</span> = la última compra todavía no tiene factura de flete ligada (en Gastos › 🚚): su costo real sale más bajo de lo que es.</p></div>`;
+    const filtrar = () => { const bajo = $('#urBajo').checked, sf = $('#urSinFl').checked;
+      return prodFiltrados().filter(p => (!sf || sinFl(p)) && (!bajo || listas.some(l => { const x = util(Number(p.precios[l]) || 0, base(p)); return x && x.m < 10; }))); };
+    const pintar = () => {
+      const l = filtrar(), conC = l.filter(p => base(p) > 0).length, nSf = l.filter(sinFl).length;
+      const cols = [{ t: 'Producto', h: p => `<b>${esc(p.nombre)}</b><br><small class="muted">${esc(p.id)}${p.lab ? ' · ' + esc(p.lab) : ''}</small>` },
+        { t: 'Costo real', num: 1, h: p => { const c = cr(p); if (!c || !base(p)) return c ? '<span class="etq av">solo bonificación</span>' : '<span class="muted">sin compras</span>';
+          const u = c.ult; return `<b>${$$(base(p))}</b>` + (u && $('#urBase').value === 'ult' ? `<br><small class="muted">${$$(u.sinFlete)} + flete ${$$(u.flete)}<br>${nf(u.piezas - u.bonif)} pagadas${u.bonif ? ' + ' + nf(u.bonif) + ' bonif.' : ''}${u.especial ? ' (regalo)' : ''}<br>${esc(c.folio || '')} · ${esc(c.fecha || '')}</small>` : '')
+            + (sinFl(p) ? '<br><span class="etq av">🚚 sin flete</span>' : ''); } },
+        { t: $('#urBase').value === 'prom' ? 'Última compra' : 'Promedio 12 m', num: 1, cls: 'ocultar-movil', h: p => { const c = cr(p); const v = c && ($('#urBase').value === 'prom' ? c.ultimo : c.promedio); return v ? $$(v) : '<span class="muted">—</span>'; } },
+        { t: 'Costo + flete', num: 1, h: p => { const v = cf(p), b = base(p); if (!v) return '<span class="muted">—</span>'; if (!b) return $$(v);
+          const d = (v - b) / b * 100; return `${$$(v)}<br><span class="etq ${d < 0 ? 'mal' : 'ok'}" title="Cuánto está tu Costo + flete arriba (+) o abajo (−) del costo real">${d >= 0 ? '+' : ''}${d.toFixed(1)}%</span>`; } }];
+      listas.forEach(L => cols.push({ t: L, num: 1, h: p => { const pr = Number(p.precios[L]) || 0; if (!pr) return '<span class="muted">—</span>';
+        const x = util(pr, base(p)), y = util(pr, cf(p));
+        return `${$$(pr)}` + (x ? `<br><b class="etq ${etq(x.m)}">${$$(x.u)} · ${x.m.toFixed(1)}%</b>` : '') + (y ? `<br><small class="muted">vs C+F ${$$(y.u)} · ${y.m.toFixed(1)}%</small>` : ''); } }));
+      ($('#pRes') || {}).innerHTML = `<p class="muted">${nf(l.length)} productos · ${nf(conC)} con costo real${nSf ? ' · <span class="etq av">' + nf(nSf) + ' sin flete ligado</span>' : ''}</p>` + tabla(cols, l.slice(0, 800), { vacio: 'Ningún producto con esos filtros', clic: 'App.abrirProducto' });
+    };
+    $('#urXls').onclick = async () => {
+      const l = filtrar(), prom = $('#urBase').value === 'prom';
+      const colsX = [{ t: 'Clave', w: 14 }, { t: 'Producto', w: 44 }, { t: 'Laboratorio', w: 18 }, { t: 'Costo real (' + (prom ? 'promedio 12 m' : 'última compra') + ')', w: 16, fmt: 'mon' }, { t: 'Sin flete por pza', w: 14, fmt: 'mon' }, { t: 'Flete por pza', w: 12, fmt: 'mon' },
+        { t: 'Piezas pagadas', w: 10, fmt: 'num' }, { t: 'Bonificadas', w: 10, fmt: 'num' }, { t: 'O/C', w: 22 }, { t: 'Fecha', w: 12 }, { t: 'Flete ligado', w: 10 }, { t: prom ? 'Última compra' : 'Promedio 12 m', w: 14, fmt: 'mon' }, { t: 'Costo + flete', w: 14, fmt: 'mon' }];
+      listas.forEach(L => colsX.push({ t: L, w: 13, fmt: 'mon' }, { t: L + ' utilidad', w: 13, fmt: 'mon' }, { t: L + ' %', w: 9, fmt: 'num' }, { t: L + ' vs C+F', w: 13, fmt: 'mon' }));
+      const filas = l.map(p => { const c = cr(p) || {}, u = c.ult || {}, b = base(p), v = [p.id, p.nombre, p.lab || '', b || '', u.sinFlete || '', u.flete || '', u.piezas ? u.piezas - u.bonif : '', u.bonif || '', c.folio || '', c.fecha || '', c.ult ? (u.fleteLigado ? 'Sí' : 'No') : '', (prom ? c.ultimo : c.promedio) || '', cf(p) || ''];
+        listas.forEach(L => { const pr = Number(p.precios[L]) || 0, x = util(pr, b), y = util(pr, cf(p)); v.push(pr || '', x ? Math.round(x.u * 100) / 100 : '', x ? Math.round(x.m * 10) / 10 : '', y ? Math.round(y.u * 100) / 100 : ''); });
+        return { v: v }; });
+      const nom = 'Mi utilidad real ' + hoyISO();
+      try { toast('Armando el Excel…'); entregarArchivo(await excelLocal(nom, [{ nombre: 'Utilidad real', titulo: 'Mi utilidad real por lista de precios', sub: ['Costo base: ' + (prom ? 'promedio 12 meses' : 'última compra') + ' · flete prorrateado por valor · bonificaciones incluidas'], cols: colsX, filas: filas }]), nom + '.xlsx', 'Excel de utilidad real'); }
+      catch (e) { toast('No se pudo armar el Excel: ' + (e.message || e), true); }
+    };
+    enlazarFiltros(pintar); ['#urBase', '#urBajo', '#urSinFl'].forEach(x => $(x).onchange = pintar); pintar();
   }
   /* Costo de lista simbólico ($0 – $0.10): se propone el último costo real de compra (bonificadas y flete incluidos). */
   async function revisarCostosSimb() {
