@@ -1191,6 +1191,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 481, f: '14/12/2026', t: [{ x: '📱 Arreglado: en el celular, el botón «Consulta rápida» de la pantalla de bienvenida no respondía (la consulta se abría detrás). Ahora se abre al instante.', p: 'inventario' }] },
     { v: 480, f: '14/12/2026', t: [{ x: '📱 Consulta rápida en el celular: si el catálogo todavía está cargando, ahora avisa «Cargando el catálogo…» y se abre sola en cuanto termina (antes no hacía nada). Si algo falla, lo dice en pantalla.', p: 'inventario' }] },
     { v: 479, f: '14/12/2026', t: [{ x: '📦 Consulta rápida con lotes: la tarjeta del producto ahora muestra cada lote con existencia, su caducidad y cuánto falta para que venza (amarillo si está por caducar, rojo si ya caducó) y marca el que sale primero. El botón «Ver todas las sucursales» muestra los lotes de las demás.', p: 'inventario' }] },
     { v: 478, f: '14/12/2026', t: [{ x: '📋 Kárdex con conteos: en Sucursales › Inventario › Kardex ahora aparecen los conteos físicos como marcas en la línea de tiempo («contaron 4 · sistema 4 ✔ cuadró») y arriba el último conteo que cuadró y cuántos movimientos hubo desde entonces.', p: 'inventario' }, { x: '🔎 Investigar diferencias: en un conteo cerrado, cada producto con diferencia tiene el botón «🔎 Investigar»: muestra sus movimientos desde el último conteo que cuadró y pistas (error de lote, notas pendientes, traspasos en tránsito, ventas capturadas atrasadas, otra presentación). Se elige el motivo y, antes de ajustar, todas las diferencias deben tenerlo. Nuevo «📊 Diferencias por motivo» en Conteo físico.', p: 'inventario_fisico' }] },
@@ -14514,6 +14515,8 @@ const App = (() => {
   function consulta() {
     // 📱 antes no hacía nada si el catálogo aún no cargaba: ahora avisa y abre sola en cuanto llega
     if (!S.token) return toast('Inicia sesión para usar la consulta', true);
+    // 📱 en el celular la pantalla de bienvenida va encima de todo: se quita para que la consulta se vea (antes se abría debajo)
+    const bv = $('#bienvenida'); if (bv && !bv.classList.contains('oculto')) { bv.classList.add('oculto'); document.body.classList.remove('con-bienv'); if (!(($('#vista') || {}).innerHTML || '').trim()) ir('inicio'); }
     if (!S.datos || !(D().productos || []).length) {
       toast('⏳ Cargando el catálogo… la consulta se abre en cuanto termine');
       clearInterval(S.cqEspera); let n = 0;
