@@ -1191,6 +1191,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 484, f: '16/12/2026', t: [{ x: '🐄 Ficha con diseño y publicaciones: un producto solo para bovinos ya no muestra el ícono de ovino (la palabra «bovino» se confundía con «ovino»).' }] },
     { v: 483, f: '16/12/2026', t: [{ x: '🩺 Asesores técnicos de campo en la página web: los MVZ independientes se registran en interesveterinario.com y tú los autorizas en Configuración › 🌍 Página web › 🩺 Asesores MVZ. Autorizados, aparecen en el directorio de su estado y municipio (sin su teléfono). Tus clientes con cuenta los contactan desde la página: la solicitud le llega al asesor con copia a ti, al gerente de la sucursal de esa zona y al aliado del municipio. El asesor da seguimiento a sus clientes en «Mi panel de asesor» y cada nota también te llega en copia.', p: 'dueno' }] },
     { v: 482, f: '14/12/2026', t: [{ x: '🏬 Existencias de otras sucursales: los gerentes ya pueden ver cuántas piezas hay en las demás sucursales, con lote y caducidad (sin precios). En Inventario › 🏬 Otras sucursales y en la Consulta rápida («Otras sucursales» y «Ver todas las sucursales» en los lotes). El dueño puede quitarlo o darlo a otro perfil con el permiso «existencias_red».', p: 'inventario' }] },
     { v: 481, f: '14/12/2026', t: [{ x: '📱 Arreglado: en el celular, el botón «Consulta rápida» de la pantalla de bienvenida no respondía (la consulta se abría detrás). Ahora se abre al instante.', p: 'inventario' }] },
@@ -14711,14 +14712,17 @@ const App = (() => {
   const FD_ESP = { bovino: 'Bovinos', bovino_carne: 'Bovinos de carne', bovino_leche: 'Bovinos de leche', ovino: 'Ovinos', caprino: 'Caprinos', equino: 'Equinos', porcino: 'Porcinos', canino: 'Caninos', felino: 'Felinos', ave: 'Aves', abejas: 'Abejas' };
   /** Especies del texto libre del producto → claves con ícono (en orden fijo). */
   function fdEspecies(txt) {
-    const t = ' ' + String(txt || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ', out = [], has = re => re.test(t);
+    // sin las advertencias («no usar en ovinos», «contraindicado en equinos», «tóxico para…», «excepto…»): esas especies NO llevan ícono
+    const t = (' ' + String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ')
+      .replace(/\b(no\s+(se\s+)?(usar?|use|utilizar?|utilice|aplicar?|aplique|administrar?|administre|dar|suministrar?|apto|recomendad[oa]s?|indicad[oa]s?)|contraindicad[oa]s?|prohibid[oa]s?|toxic[oa]s?|excepto|salvo|menos\s+en|evitar?|peligros[oa]s?|nunca)\b[^.;\n]*/g, ' '), out = [], has = re => re.test(t);
     if (has(/todas las especies/)) return ['bovino', 'equino', 'ovino', 'caprino', 'porcino', 'canino', 'felino', 'ave'];
-    if (has(/bovin|ganado|vacas?\b|becerr|novill|toros?\b/)) {
+    if (has(/\bbovin|\bganado|\bvacas?\b|\bbecerr|\bnovill|\btoros?\b/)) {
       const c = has(/carne|engord/), l = has(/leche|lecher/);
       if (c && !l) out.push('bovino_carne'); else if (l && !c) out.push('bovino_leche'); else out.push('bovino');
     }
-    [['ovino', /ovin|borreg|corderos?/], ['caprino', /caprin|cabras?\b|chivos?\b/], ['equino', /equin|caball|yeguas?|potros?/], ['porcino', /porcin|cerdos?\b|lechon|marranos?/],
-      ['canino', /canin|perros?\b|cachorr/], ['felino', /felin|gatos?\b/], ['ave', /\baves?\b|pollos?|gallinas?|aviar|avicol|pavos?\b/], ['abejas', /abejas?|apicol|colmena/]]
+    // palabras completas: «bovino» contiene «ovin» y le ponía la oveja a productos solo para bovinos (p. ej. minerales con cobre, tóxicos en ovinos)
+    [['ovino', /\bovin|\bborreg|\bcorderos?\b/], ['caprino', /\bcaprin|\bcabras?\b|\bchivos?\b/], ['equino', /\bequin|\bcaball|\byeguas?\b|\bpotros?\b/], ['porcino', /\bporcin|\bcerdos?\b|\blechon|\bmarranos?\b/],
+      ['canino', /\bcanin|\bperros?\b|\bcachorr/], ['felino', /\bfelin|\bgatos?\b/], ['ave', /\baves?\b|\bpollos?\b|\bgallinas?\b|\baviar|\bavicol|\bpavos?\b/], ['abejas', /\babejas?\b|\bapicol|\bcolmena/]]
       .forEach(([k, re]) => { if (re.test(t)) out.push(k); });
     return out;
   }
