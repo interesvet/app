@@ -738,9 +738,9 @@ const App = (() => {
     const u = U() || {}, per = u.permisos || {};
     if (!(per.dueno || u.rol === 'Administrador' || u.rol === 'Gerente') || navigator.onLine === false || S.vacPidiendo) return;
     const k = 'vacres_' + (u.id || ''), c = LS.get(k, null), hoy = hoyISO();
-    if (c && c.d === hoy) { if (!S.vacRes || S.vacRes.semana !== c.r.semana) { S.vacRes = c.r; pintarBienvEstado(); } return; }
+    if (c && c.d === hoy && Date.now() - (c.t || 0) < 600000) { if (!S.vacRes || S.vacRes.semana !== c.r.semana) { S.vacRes = c.r; pintarBienvEstado(); } return; }
     S.vacPidiendo = true;
-    try { const r = await pedir('resumenVacunas', {}, true); S.vacRes = r; LS.set(k, { d: hoy, r: r }); pintarBienvEstado(); } catch (e) {} finally { S.vacPidiendo = false; }
+    try { const r = await pedir('resumenVacunas', {}, true); S.vacRes = r; LS.set(k, { d: hoy, t: Date.now(), r: r }); pintarBienvEstado(); } catch (e) {} finally { S.vacPidiendo = false; }
   }
 
 
@@ -1191,6 +1191,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 487, f: '22/12/2026', t: [{ x: '🔔 Avisos de la pantalla principal al día: «🔐 el mes aún no está cerrado», los convenios por vencer y las revacunaciones se vuelven a revisar con el servidor cada 10 minutos (antes una vez al día en cada equipo). Si cierras o reabres un mes en otro equipo, el aviso se corrige solo.' }] },
     { v: 486, f: '22/12/2026', t: [{ x: '⚡ Inicio se actualiza más rápido: cada vez que entras, ves al instante lo último guardado y en segundo plano se vuelven a leer el inventario, la cobranza y las caducidades. El resumen de ventas por mes se renueva cada 5 minutos (antes 20). Arriba dice «Datos al» con la hora.' }] },
     { v: 485, f: '16/12/2026', t: [{ x: '🩺 Asesores MVZ: ahora tú mismo das de alta a un asesor (➕ Agregar asesor), por ejemplo uno que te escribió por WhatsApp, y puedes ✏️ editar sus datos y zonas o 🗑️ eliminarlo de la lista. Configuración › 🌍 Página web › 🩺 Asesores MVZ.', p: 'dueno' }] },
     { v: 484, f: '16/12/2026', t: [{ x: '🐄 Ficha con diseño y publicaciones: un producto solo para bovinos ya no muestra el ícono de ovino (la palabra «bovino» se confundía con «ovino»).' }] },
@@ -5772,9 +5773,9 @@ const App = (() => {
   async function resumenConvenios() {
     const u = U() || {}; if (!(u.permisos || {}).dueno || navigator.onLine === false || S.convPidiendo) return;
     const k = 'convres_' + (u.id || ''), c = LS.get(k, null), hoy = hoyISO();
-    if (c && c.d === hoy) { if (!S.convRes) { S.convRes = c.r; pintarBienvEstado(); } return; }
+    if (c && c.d === hoy && Date.now() - (c.t || 0) < 600000) { if (!S.convRes) { S.convRes = c.r; pintarBienvEstado(); } return; }
     S.convPidiendo = true;
-    try { const r = await pedir('convenios', { resumen: 1 }, true); S.convRes = r; LS.set(k, { d: hoy, r: r }); pintarBienvEstado(); } catch (e) {} finally { S.convPidiendo = false; }
+    try { const r = await pedir('convenios', { resumen: 1 }, true); S.convRes = r; LS.set(k, { d: hoy, t: Date.now(), r: r }); pintarBienvEstado(); } catch (e) {} finally { S.convPidiendo = false; }
   }
   function convAvisoTxt() {
     const r = S.convRes; if (!r) return ''; const p = [];
@@ -5956,14 +5957,14 @@ const App = (() => {
   }
   async function cmReabrir(k) {
     const m = prompt('¿Por qué reabres el mes? (queda registrado)'); if (!m || !m.trim()) return;
-    try { await pedir('reabrirMes', { periodo: k, motivo: m.trim() }); toast('🔓 Mes reabierto'); cierreMes(); } catch (e) {}
+    try { await pedir('reabrirMes', { periodo: k, motivo: m.trim() }); toast('🔓 Mes reabierto'); LS.del('cmres_' + (U().id || '')); S.cmRes = null; resumenCierreMes(); cierreMes(); } catch (e) {}
   }
   async function resumenCierreMes() {
     const u = U() || {}; if (!(u.permisos || {}).dueno || navigator.onLine === false || S.cmPidiendo) return;
     const k = 'cmres_' + (u.id || ''), c = LS.get(k, null), hoy = hoyISO();
-    if (c && c.d === hoy) { if (!S.cmRes) { S.cmRes = c.r; pintarBienvEstado(); } return; }
+    if (c && c.d === hoy && Date.now() - (c.t || 0) < 600000) { if (!S.cmRes) { S.cmRes = c.r; pintarBienvEstado(); } return; }
     S.cmPidiendo = true;
-    try { const r = await pedir('cierresMes', { resumen: 1 }, true); S.cmRes = r; LS.set(k, { d: hoy, r: r }); pintarBienvEstado(); } catch (e) {} finally { S.cmPidiendo = false; }
+    try { const r = await pedir('cierresMes', { resumen: 1 }, true); S.cmRes = r; LS.set(k, { d: hoy, t: Date.now(), r: r }); pintarBienvEstado(); } catch (e) {} finally { S.cmPidiendo = false; }
   }
   function cmAvisoTxt() { const r = S.cmRes; return r && r.pendiente && r.dia >= 3 ? `<button class="bienv-vac" onclick="App.cmBienv()">🔐 ${esc(cmMes(r.mes))} aún no está cerrado ›</button>` : ''; }
   function cmBienv() { bienvIr('config'); setTimeout(cierreMes, 400); }
@@ -6076,7 +6077,7 @@ const App = (() => {
     const x = S.vacLista[i]; if (!x) return;
     try { await pedir('avisoVacuna', { claves: [x.clave], medio: medio || 'Otro' }); x.avisado = { fecha: fechaCorta(hoyISO()), usuario: U().nombre };
       const r = S.vac; r.semana = r.semana.filter(y => y.clave !== x.clave); r.proximos = r.proximos.filter(y => y.clave !== x.clave); if (r.vencidos) r.vencidos.forEach(y => { if (y.clave === x.clave) y.avisado = x.avisado; }); r.avisados.unshift(x);
-      r.totales.semana = r.semana.length; r.totales.proximos = r.proximos.length; if (S.vacRes) { S.vacRes.semana = r.totales.semana; LS.set('vacres_' + (U().id || ''), { d: hoyISO(), r: S.vacRes }); }
+      r.totales.semana = r.semana.length; r.totales.proximos = r.proximos.length; if (S.vacRes) { S.vacRes.semana = r.totales.semana; LS.set('vacres_' + (U().id || ''), { d: hoyISO(), t: Date.now(), r: S.vacRes }); }
       vacPintar(); toast('✔ Aviso registrado'); } catch (e) {}
   }
   function vacWhats(i) {
@@ -7750,7 +7751,7 @@ const App = (() => {
       { h: 'Face ID / huella', b: [['ol', ['⚙️ Mi cuenta → Activar Face ID / huella en este equipo.', 'Desde entonces se pide al abrir la app, al volver después de 5 minutos, al solicitar factura, al editar notas y al editar clientes.', 'Se activa por persona y por equipo; para quitarlo, el mismo botón dice «Quitar».']]] },
       { h: 'Dictar con la voz', b: [['ul', ['En cualquier campo de descripción (comentarios, hechos, notas) aparece un 🎤. Tócalo, habla y tócalo otra vez para terminar.', 'Necesita internet. Si no aparece, usa el 🎤 del teclado del teléfono.']]] }] },
     { t: '2. Venta y cobro', g: [
-      { h: 'Inicio', b: [['p', 'Resumen de tu día: ventas, cobros, avisos (lotes por caducar, notas por vencer, solicitudes) y accesos rápidos.'], ['p', 'Al entrar ves enseguida lo último guardado y la app vuelve a leer en segundo plano el inventario, la cobranza y las caducidades (cifras a hoy). El resumen de ventas por mes se renueva si tiene más de 5 minutos; «Datos al» dice la hora. ⟳ Actualizar lo vuelve a leer todo en ese momento.'], ['p', 'El Inventario valorizado de Inicio está al costo real de compra de cada lote (órdenes de compra recibidas, con descuentos, bonificaciones y flete). En Sucursales › Resumen cada sucursal se valoriza a su lista asignada (Matriz a Subdistribuidor); por eso las dos cifras son distintas.', 'ver_costos']] },
+      { h: 'Inicio', b: [['p', 'Resumen de tu día: ventas, cobros, avisos (lotes por caducar, notas por vencer, solicitudes) y accesos rápidos.'], ['p', 'Los avisos de arriba (mes sin cerrar, convenios, revacunaciones, eventos) se revisan con el servidor cada 10 minutos (eventos cada 30); si cerraste el mes en otro equipo, el aviso desaparece solo en ese lapso o al tocar 🔄.'], ['p', 'Al entrar ves enseguida lo último guardado y la app vuelve a leer en segundo plano el inventario, la cobranza y las caducidades (cifras a hoy). El resumen de ventas por mes se renueva si tiene más de 5 minutos; «Datos al» dice la hora. ⟳ Actualizar lo vuelve a leer todo en ese momento.'], ['p', 'El Inventario valorizado de Inicio está al costo real de compra de cada lote (órdenes de compra recibidas, con descuentos, bonificaciones y flete). En Sucursales › Resumen cada sucursal se valoriza a su lista asignada (Matriz a Subdistribuidor); por eso las dos cifras son distintas.', 'ver_costos']] },
       { h: 'Actividades del día', p: ['ventas', 'seguimiento', 'cobranza'], b: [['p', 'Una sola lista con lo que te toca hoy y lo atrasado: tus llamadas, reuniones y tareas; visitas programadas; próximos pasos con clientes y prospectos; llamadas de cobranza y cotizaciones por vencer.'],
         ['ul', ['➕ Nueva actividad: tipo, qué hacer, fecha, hora y cliente.', 'Marca la casilla al terminar, ⏭️ la pasa a mañana, ✕ la quita. 📞 llama y 💬 abre WhatsApp.']], ['p', 'Gerente: con «Ver el día de» revisas el día de tu gente y le asignas actividades.', esGerM]] },
       { h: 'Nueva venta', p: 'ventas', b: [['ol', ['Elige al cliente (o Venta público en general). Su lista de precios y crédito se cargan solos.', 'Agrega productos con el buscador; la app propone el lote que caduca primero. Ajusta cantidad y descuento. En sucursal el precio no baja de tu lista + 10 %, salvo las vacunas (BIOLÓGICOS), los DESINFECTANTES y los ANTISÉPTICOS: el gerente les pone el precio que considere, sin piso y sin que la nota vaya a Por autorizar.', 'Indica flete, forma de entrega y si se entrega ahora o queda pendiente de entrega.', '💾 Guardar venta. El folio sale con la serie de tu sucursal.', 'Desde la nota: imprime ticket 80 mm, genera PDF, compártelo por WhatsApp, cobra o pide la firma de quien recibe.']],
