@@ -1068,6 +1068,9 @@ label:has(> select[id$="Suc"]) > select:focus, label:has(input[id$="Cli"]) input
 .vac-inf { flex: 1 1 260px; min-width: 0; line-height: 1.5; }
 .vac-acc { display: flex; gap: 8px; flex-wrap: wrap; }
 .bienv-estado .bienv-vac { background: #5b9cf0; color: #fff; }
+.bienv-estado .bienv-web { background: #3aa845; animation: bienvLatido 2.4s ease-in-out infinite; }
+@keyframes bienvLatido { 0%, 100% { box-shadow: 0 0 0 0 rgba(58,168,69,.55); } 50% { box-shadow: 0 0 0 8px rgba(58,168,69,0); } }
+@media (prefers-reduced-motion: reduce) { .bienv-estado .bienv-web { animation: none; } }
 </style>
 /* Ficha rápida de producto (para mostrar al cliente) */
 .fq-res { display: grid; gap: 6px; margin-top: 8px; max-height: 50vh; overflow: auto; }
