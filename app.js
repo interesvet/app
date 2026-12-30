@@ -1191,6 +1191,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 488, f: '29/12/2026', t: [{ x: '🛠️ Productos: al tocar un producto en 📊 Análisis de precios o en 💎 Mi utilidad real se abre siempre ese producto (antes podía no abrir, o abrir otro).' }, { x: '🛠️ Comisiones: después de guardar una liquidación ya no se queda en pantalla la lista anterior; si la lista cambió, la app te pide volver a tocar 🧮 Calcular.' }] },
     { v: 487, f: '22/12/2026', t: [{ x: '🔔 Avisos de la pantalla principal al día: «🔐 el mes aún no está cerrado», los convenios por vencer y las revacunaciones se vuelven a revisar con el servidor cada 10 minutos (antes una vez al día en cada equipo). Si cierras o reabres un mes en otro equipo, el aviso se corrige solo.' }] },
     { v: 486, f: '22/12/2026', t: [{ x: '⚡ Inicio se actualiza más rápido: cada vez que entras, ves al instante lo último guardado y en segundo plano se vuelven a leer el inventario, la cobranza y las caducidades. El resumen de ventas por mes se renueva cada 5 minutos (antes 20). Arriba dice «Datos al» con la hora.' }] },
     { v: 485, f: '16/12/2026', t: [{ x: '🩺 Asesores MVZ: ahora tú mismo das de alta a un asesor (➕ Agregar asesor), por ejemplo uno que te escribió por WhatsApp, y puedes ✏️ editar sus datos y zonas o 🗑️ eliminarlo de la lista. Configuración › 🌍 Página web › 🩺 Asesores MVZ.', p: 'dueno' }] },
@@ -7816,7 +7817,7 @@ const App = (() => {
       { h: '🐄 Precio socio ganadero / no socio', p: 'ventas', b: [['p', 'En las sucursales con esta opción activa (p. ej. SPB), al dar de alta al cliente se marca «¿Es socio ganadero?». En la venta, el socio compra a la lista «Socio ganadero» y quien no es socio a la lista «No socio»; si un producto aún no tiene ese precio, se cobra a precio público.'],
         ['p', 'La nota (pantalla, PDF y ticket) muestra por producto el precio público y el precio especial, y al final: Total de la venta (precio público), Descuento socio, Descuento adicional (si se dio un descuento o pronto pago) y el Total.'],
         ['p', 'Dueño: se activa en ⚙️ Configuración › Sucursales › toca la sucursal › «🐄 Precio socio ganadero / no socio».', 'dueno']] },
-      { h: '💎 Mi utilidad real (solo el dueño)', p: 'dueno', b: [['p', 'Productos › 💎 Mi utilidad real. Nadie más la ve (ni el Administrador ni la contadora). Por cada producto muestra su costo real, tu Costo + flete y, en cada lista de precios, la utilidad en pesos y en % contra el costo real (y, abajo, contra el Costo + flete).'],
+      { h: '💎 Mi utilidad real (solo el dueño)', p: 'dueno', b: [['p', 'Toca cualquier producto de la tabla para abrir su ficha. Si la lista cambió mientras tanto, la app te pide tocarlo de nuevo.'], ['p', 'Productos › 💎 Mi utilidad real. Nadie más la ve (ni el Administrador ni la contadora). Por cada producto muestra su costo real, tu Costo + flete y, en cada lista de precios, la utilidad en pesos y en % contra el costo real (y, abajo, contra el Costo + flete).'],
         ['ul', ['Costo real = lo pagado en la compra (con descuentos) + su parte del flete ÷ todas las piezas recibidas, incluidas las de bonificación ($0.01 … $0.10). Ej.: 10 frascos a $450 + 2 de bonificación, con $225 de flete → ($4,500 + $225) ÷ 12 = $393.75.', 'El flete es la factura ligada a la orden en Gastos › 🚚 (y el flete de la factura del proveedor); si cubre varias órdenes se reparte por su valor, y dentro de la orden por el valor de cada producto.', 'Costo base: la última compra (o el promedio de 12 meses).', '🚚 sin flete registrado = la última compra no tiene flete ni en la factura del proveedor ni ligado en Gastos › 🚚. Si te la entregaron sin costo está bien; si pagaste flete, lígalo para que el costo salga completo.', 'Filtra por laboratorio, categoría, utilidad baja o sin flete, y descárgalo en Excel.']]] },
       { h: '🖨️ Lista de precios para imprimir', p: 'listas_precios', b: [['p', 'Productos › 💲 Lista de precios: elige la lista (o «Todas las listas a la vez»), filtra por categoría o laboratorio, marca productos y toca 🖨️ Imprimir / PDF.'],
         ['p', 'En una sucursal solo aparecen las listas que el dueño le dio a esa sucursal; de esas, cada quien imprime la que quiera.', () => !U().todasSucursales],
@@ -7848,7 +7849,7 @@ const App = (() => {
       { h: 'Bancos y Contable', p: esJefeM, b: [['p', 'Cuentas, cajas, comprobantes y conciliación; reportes para la contadora por periodo.'], ['p', '🛰️ Contabilidad del mes › SAT (metadata): carga el TXT/ZIP de metadata del SAT o el Excel de la consulta (puede ser el año completo) y ve qué falta en la app, qué se canceló en el SAT y el resumen oficial por tipo; ⬇️ Excel del cuadre.'], ['p', '🔗 Expediente por folio fiscal: el botón 🔗 junto a cualquier UUID abre todo lo ligado a esa factura (notas de crédito, pagos con su motivo, REP, cancelación, órdenes y banco).'], ['p', '📝 Motivo del comprobante de pago a proveedor: se lee del PDF o foto al subirlo; ✔ si menciona la orden o la factura, «revisar» si no. Para los anteriores: «🔍 Leer el motivo» en Compras › Pagos.'], ['p', '🧾 Contabilidad del mes › Notas de crédito: lista de todas las notas de crédito del periodo, recibidas y emitidas, con folio, UUID, a qué se aplicaron y totales; ⬇️ Descargar en Excel.'], ['p', '🧮 Contabilidad del mes › Gastos: al pie de cada lista salen las sumas de Subtotal, IVA y Total. «Gasto bruto, notas de crédito y neto» separa las facturas de gasto de sus notas de crédito (CFDI tipo Egreso), como lo pide la declaración, y «Notas de crédito recibidas» lista todas las del periodo (de gastos y de proveedores) con su UUID para compararlas con la metadata del SAT. En el banco se ve pagada la factura completa: la nota de crédito no regresa dinero, reduce el gasto y el IVA acreditable.']] },
       { h: '📝 Anotaciones de la contadora', p: 'bancos', b: [['p', 'La contadora anota cálculos, ajustes, preguntas o sugerencias (botón 📝 desde cualquier pantalla). Cada una lleva número (A-001…) y estado.'],
         ['ul', ['Abiertas (pendientes): Nueva, En revisión y Cambio en la app. El número rojo del menú cuenta las nuevas.', 'Para contestar: toca la anotación, escribe la respuesta y elige «✔ Responder y cerrar» (queda Hecha) o «Guardar» para dejarla En revisión mientras se corrige.', 'Se cierra al quedar Hecha o No procede; las cerradas se ven con el filtro «Hechas y no procede».', 'Toca un recuadro (Nuevas, En revisión, Cambio en la app, Hechas o No procede) para ver solo esas; tócalo otra vez para regresar a las pendientes.', 'Cambio en la app: lo que hay que pedir a Claude; «📋 Copiar para pedir cambios» arma el texto.']]] },
-      { h: 'Comisiones', p: 'dueno', b: [['p', 'Comisiones por vendedor o comisionista según lo vendido o lo cobrado.']] },
+      { h: 'Comisiones', p: 'dueno', b: [['p', 'Comisiones por vendedor o comisionista según lo vendido o lo cobrado.'], ['p', 'Al guardar una liquidación la lista se quita sola. Si ves «Esta lista ya cambió», toca 🧮 Calcular otra vez: así nunca pagas con una lista vieja.']] },
       { h: '📈 Visitas de la página web', p: 'dueno', b: [['p', 'Solo tú ves esta sección (Revisión y análisis › Visitas de la página web). Tiene dos botones: «Abrir Clarity», para ver cómo usan tu página (visitas, mapas de calor, grabaciones y clics en tus botones), y «Abrir Cloudflare», para ver cuánta gente entra por día y de dónde llega.'], ['p', 'Las visitas son anónimas. Los datos de quien se interesa llegan por WhatsApp o en Seguimiento › 🧲 Prospectos con origen «Página web». Abajo está la lista de eventos de Clarity y qué significa cada uno.']] },
       { h: '💎 Valuación y socios', p: 'dueno', b: [['p', 'Solo tú ves esta sección (Administración › Valuación y socios). Toma 12 meses de tu Dashboard, de todas las sucursales y sin IVA, y te dice cuánto vale tu negocio antes de aceptar un socio.'], ['p', 'Arriba eliges el alcance: 🏢 toda la empresa o una 🏬 sucursal (útil si el socio entra solo a una sucursal).'], ['ol', ['📈 Valuación: revisa las cifras del año (si la app tiene menos de 12 meses de datos se anualizan), captura efectivo, otras deudas y equipo, y marca los puntos que hacen atractivo tu negocio: con ellos se sugiere el múltiplo (de 3× hacia arriba).', 'Verás el valor de referencia = utilidad × múltiplo sugerido + capital de trabajo (inventario a costo sin caducados + lo que te deben − lo que debes), comparado con el flujo descontado a 5 años, el valor de activos (piso) y una referencia por ventas.', '🤝 Simular socio: escribe cuánto aporta y elige el esquema. Parte del negocio: su % y su reparto. Préstamo: pago mensual e intereses. Lote de mercancía: vueltas al año con la rotación real de tu inventario, lo que gana él y lo que le queda al negocio.', '🏬 Si te van a traspasar una sucursal, marca «Esta sucursal todavía no es mía» en el escenario: captura el % que vende arriba de tu precio y sus gastos al mes; su personal va como empleado (p. ej. comisión sobre las ventas a tu precio).', '👥 Escenarios: agrega participantes (socio financiero, socio laboral, mixto o empleado) con su dinero, sueldo fijo, % de comisión, ventas nuevas que traerá y % de la utilidad. El semáforo compara lo que te queda contra hoy: 🟢 no pierdes, 🟡 pierdes poco, 🔴 pierdes. Si pierdes, te dice cuántas ventas nuevas faltan. Crea varios escenarios (➕ Nuevo / ⧉ Duplicar) y compáralos en la tabla.', '📄 Convenio: completa nombres, ciudad, vigencia y aviso de salida, y descarga el borrador en PDF. Antes de firmar, que lo revisen tu contadora y un abogado.', '🗂️ Guardadas: guarda valuaciones y simulaciones para compararlas después.']]] },
       { h: 'Equipo', p: 'equipo', b: [['ul', ['Cada persona con su venta, cobranza, cartera, metas y comisión.', '➕ Alta de empleado: nombre, usuario, contraseña inicial, celular, perfil (Vendedor, Almacenista o Gerente Sucursal), sucursal, sueldo y meta. Hecha por el dueño queda activa al instante; hecha por un gerente va a Por autorizar.']]] },
@@ -9433,7 +9434,7 @@ const App = (() => {
   const enlazarFiltros = fn => ['#pfTxt', '#pfCat', '#pfLab', '#pfAct', '#pfLista'].forEach(s => enlazarFiltro(s, fn));
   function prodCatalogo() {
     ($('#pCont') || {}).innerHTML = filtrosProd((puede('productos_editar') ? '<button class="btn primario fijo" onclick="App.formProducto(null)">+ Nuevo producto</button>' : '') + (puede('productos_editar') || facM() ? '<button class="btn fijo" onclick="App.clavesSat()">🏷️ Claves del SAT</button>' : '')) + '<div id="pRes"></div>';
-    const pintar = () => { const l = prodFiltrados(); S.lista = l; const suc = sucFiltro();
+    const pintar = () => { const l = prodFiltrados(); S.lista = S.prodLista = l; const suc = sucFiltro();
       ($('#pRes') || {}).innerHTML = `<p class="muted">${l.length} productos</p>` + tabla([{ t: '', h: p => imgMini(p) }, { t: 'Clave', k: 'id' }, { t: 'Producto', h: p => `<b>${esc(p.nombre)}</b>` }, { t: 'Unidad', k: 'unidad', cls: 'ocultar-movil' },
         { t: 'Categoría', k: 'categoria', cls: 'ocultar-movil' }, { t: 'Laboratorio', k: 'lab', cls: 'ocultar-movil' }, { t: 'P. Público', num: 1, h: p => $$(p.precios.Publico) },
         { t: suc ? 'Exist. ' + sucNom(suc) : 'Exist. total', num: 1, h: p => nf(existencia(p.id, suc)) }, { t: 'Estado', h: p => `<span class="etq ${p.activo ? 'ok' : 'mal'}">${p.activo ? 'Activo' : 'Inactivo'}</span>` }], l.slice(0, 1000), { clic: 'App.abrirProducto' });
@@ -9518,7 +9519,7 @@ const App = (() => {
     const pintar = () => {
       const fi = $('#pfFicha').checked, el = $('#pfElegidos').checked;
       const l = prodFiltrados().filter(p => (!fi || p.ficha) && (!el || C.ids[p.id])).sort((a, b) => String(a.lab || '').localeCompare(String(b.lab || '')) || a.nombre.localeCompare(b.nombre));
-      const T = agruparPortafolio(l); S.lista = T.map(t => t.rep); S.portTarj = T;
+      const T = agruparPortafolio(l); S.lista = S.prodLista = T.map(t => t.rep); S.portTarj = T;
       const nf2 = T.filter(t => t.miembros.some(p => p.ficha)).length;
       ($('#pRes') || {}).innerHTML = `<p class="muted">${T.length} productos${l.length > T.length ? ' (' + l.length + ' presentaciones)' : ''} · ${nf2} con ficha técnica${T.length > 300 ? ' · se muestran los primeros 300: usa los filtros' : ''}</p><div class="port-grid">${T.slice(0, 300).map((t, i) => { const p = t.rep, todos = t.miembros.every(m => C.ids[m.id]); return `
         <div class="port-card${todos ? ' elegido' : ''}" onclick="App.abrirProducto(${i})">
@@ -12480,6 +12481,7 @@ const App = (() => {
     const pintar = () => {
       const bajo = $('#pfBajo').checked;
       const l = prodFiltrados().filter(p => !bajo || listas.some(x => { const m = mg(p, x); return m !== null && m < 10; }));
+      S.prodLista = l;
       const cols = [{ t: 'Producto', h: p => `<b>${esc(p.nombre)}</b><br><small class="muted">${esc(p.id)}</small>` }, { t: 'Costo lista', num: 1, h: p => $$(p.costo) + (simb(p) ? '<br><span class="etq mal" title="Costo de lista simbólico: corrígelo con Revisar y corregir">simbólico</span>' : '') }];
       if (CR) cols.push(
         { t: 'Costo real', num: 1, h: p => { const c = cr(p); if (!c) return '<span class="muted">sin compras</span>';
@@ -12520,6 +12522,7 @@ const App = (() => {
       return prodFiltrados().filter(p => (!sf || sinFl(p)) && (!bajo || listas.some(l => { const x = util(Number(p.precios[l]) || 0, base(p)); return x && x.m < 10; }))); };
     const pintar = () => {
       const l = filtrar(), conC = l.filter(p => base(p) > 0).length, nSf = l.filter(sinFl).length;
+      S.prodLista = l;
       const cols = [{ t: 'Producto', h: p => `<b>${esc(p.nombre)}</b><br><small class="muted">${esc(p.id)}${p.lab ? ' · ' + esc(p.lab) : ''}</small>` },
         { t: 'Costo real', num: 1, h: p => { const c = cr(p); if (!c || !base(p)) return c ? '<span class="etq av">solo bonificación</span>' : '<span class="muted">sin compras</span>';
           const u = c.ult; return `<b>${$$(base(p))}</b>` + (u && $('#urBase').value === 'ult' ? `<br><small class="muted">${$$(u.sinFlete)} + flete ${$$(u.flete)}<br>${nf(u.piezas - u.bonif)} pagadas${u.bonif ? ' + ' + nf(u.bonif) + ' bonif.' : ''}${u.especial ? ' (regalo)' : ''}<br>${esc(c.folio || '')} · ${esc(c.fecha || '')}</small>` : '')
@@ -12567,8 +12570,10 @@ const App = (() => {
       try { await refrescarDatos(true); } catch (e) {} if (S.vista === 'productos') ir('productos', true);
     } catch (e) { toast(e.message || 'No se pudo guardar', true); if (b) { b.disabled = false; b.textContent = '✔ Corregir seleccionados'; } }
   }
+  /** i = posición en la lista de productos que está en pantalla (S.prodLista: la llenan Catálogo, Portafolio, Análisis de precios y Mi utilidad real). */
   async function formProducto(i) {
-    const p = i === null ? null : S.lista[i];
+    const p = i === null ? null : (S.prodLista || [])[i];
+    if (i !== null && !p) return toast('La lista cambió: vuelve a tocar el producto', true);
     const editar = puede('productos_editar');
     let full = {};
     if (p) { try { full = await pedir('registro', { tabla: 'producto', id: p.id }); } catch (e) { full = { ID_Producto: p.id, Prod_Nombre: p.nombre }; } }
@@ -16502,16 +16507,19 @@ const App = (() => {
       : '<div class="vacio">No hay nada pendiente de comisión en ese periodo.</div>';
     lqBarra();
   }
-  function lqMarca(i, v) { const k = lqClave(S.lqCalc.lineas[i]); if (v) S.lqSel[k] = 1; else delete S.lqSel[k]; lqBarra(); }
-  function lqTodas(v) { S.lqSel = {}; if (v) S.lqCalc.lineas.forEach(x => S.lqSel[lqClave(x)] = 1); document.querySelectorAll('.lqChk').forEach(c => c.checked = v); lqBarra(); }
+  /** El cálculo ya se guardó o cambió y la tabla de la pantalla quedó vieja: pide volver a calcular. */
+  function lqVigente(i) { if (S.lqCalc && (i === undefined || S.lqCalc.lineas[i])) return true; toast('Esta lista ya cambió: toca 🧮 Calcular otra vez', true); return false; }
+  function lqMarca(i, v) { if (!lqVigente(i)) return; const k = lqClave(S.lqCalc.lineas[i]); if (v) S.lqSel[k] = 1; else delete S.lqSel[k]; lqBarra(); }
+  function lqTodas(v) { if (!lqVigente()) return; S.lqSel = {}; if (v) S.lqCalc.lineas.forEach(x => S.lqSel[lqClave(x)] = 1); document.querySelectorAll('.lqChk').forEach(c => c.checked = v); lqBarra(); }
   function lqBarra() {
-    const el = $('#lqBarra'); if (!el) return; const ix = S.lqCalc.lineas.map((x, i) => S.lqSel[lqClave(x)] ? i : -1).filter(i => i >= 0);
+    const el = $('#lqBarra'); if (!el || !S.lqCalc) return; const ix = S.lqCalc.lineas.map((x, i) => S.lqSel[lqClave(x)] ? i : -1).filter(i => i >= 0);
     el.classList.toggle('oculto', !ix.length); if (!ix.length) return;
     const t = ix.reduce((a, i) => a + S.lqCalc.lineas[i].comision, 0);
     el.innerHTML = `<div class="fila"><b class="fijo">${nf(ix.length)} seleccionada${ix.length === 1 ? '' : 's'} · ${$$(t)} de comisión</b><button class="btn primario fijo" onclick="App.lqPagar([${ix.join(',')}])">💵 Pagar seleccionadas</button></div>`;
   }
   /** Guarda una liquidación SOLO con esos renglones y abre su registro de pago (comprobante, N/C, recibo). */
   async function lqPagar(ix) {
+    if (!lqVigente()) return;
     const f = S.fCom, r = S.lqCalc, ls = ix.map(i => r.lineas[i]).filter(Boolean); if (!ls.length) return;
     const tot = ls.reduce((a, x) => a + x.comision, 0);
     if (!confirm('Registrar el pago de ' + (ls.length === 1 ? 'la nota ' + ls[0].folio : ls.length + ' notas') + ' a ' + r.comisionista.nombre + ' por ' + $$(tot) + (r.comisionista.factura ? ' (+ IVA − retenciones)' : '') + '?\nSe crea su liquidación y enseguida capturas el pago y el comprobante.')) return;
@@ -16520,6 +16528,7 @@ const App = (() => {
     catch (e) { if (/desconocida|solo/i.test(e.message || '')) toast('Se activa con el servidor 164', true); }
   }
   function lqAjustar(i) {
+    if (!lqVigente(i)) return;
     const x = S.lqCalc.lineas[i], c = S.lqCalc.comisionista;
     modal('✏️ Comisión de la nota ' + x.folio, `<p class="muted">${esc(x.cliente)} · ${esc(x.fecha)} · hoy le toca ${$$(x.comision)}${x.tipo === 'Cobro' ? ' (de este cobro)' : ''}</p>
       <label>Valor a pagar de esta nota completa $<input type="number" id="ajVal" min="0" step="0.01" placeholder="Ej. 1000"></label>
@@ -16527,6 +16536,7 @@ const App = (() => {
       <div class="acciones"><button class="btn" onclick="App.lqAjustarOk(${i}, true)">Volver a su regla normal</button><button class="btn" onclick="App.cerrarModal()">Cancelar</button><button class="btn primario" onclick="App.lqAjustarOk(${i})">Guardar</button></div>`);
   }
   async function lqAjustarOk(i, quitar) {
+    if (!lqVigente(i)) return;
     const x = S.lqCalc.lineas[i], v = $('#ajVal').value;
     if (!quitar && (v === '' || Number(v) < 0)) return toast('Captura el valor', true);
     try { await pedir('asignarNotasComi', { ids: [x.idVenta], idCom: S.fCom.id, tipo: quitar ? 'Regla' : 'Monto', valor: v }); toast('✔ Guardado'); cerrarModal(); comiCalcular(); } catch (e) {}
@@ -16534,7 +16544,7 @@ const App = (() => {
   async function comiGuardarLiq() {
     const f = S.fCom, r = S.lqCalc; if (!r) return;
     if (!confirm('¿Guardar la liquidación de ' + r.comisionista.nombre + ' por ' + $$(r.totales.total) + '?\nLo incluido ya no se volverá a liquidar (salvo que la canceles).')) return;
-    try { const g = await pedir('guardarLiquidacion', { id: f.id, desde: f.desde, hasta: f.hasta }); toast('✔ Liquidación ' + g.folio + ' guardada'); S.lqCalc = null; await cargarComis(true); verLiq(g.id); f.tab = 'liqs'; V.comisiones(); } catch (e) {}
+    try { const g = await pedir('guardarLiquidacion', { id: f.id, desde: f.desde, hasta: f.hasta }); toast('✔ Liquidación ' + g.folio + ' guardada'); S.lqCalc = null; S.lqSel = {}; ($('#lqRes') || {}).innerHTML = '<div class="vacio">Liquidación guardada, actualizando…</div>'; await cargarComis(true); verLiq(g.id); f.tab = 'liqs'; V.comisiones(); } catch (e) {}
   }
   /* --- 🧾 notas de venta (también anteriores): asignar comisionista y su % o monto --- */
   function pintarNotasCom() {
