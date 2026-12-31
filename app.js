@@ -1221,6 +1221,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 491, f: '31/12/2026', t: [{ x: '🔓 Los gerentes de sucursal ya pueden vender cualquier producto al precio que decidan, sin el mínimo de su lista + 10 % (ahora dice «sugerido»). Si el precio queda abajo de su lista, la app avisa para evitar errores de dedo y permite continuar. Los vendedores siguen con el mínimo y las listas de precios no cambian.', p: 'precio_editar' }] },
     { v: 490, f: '30/12/2026', t: [{ x: '📋 Conteo físico: antes de empezar, la app te muestra la última venta capturada, las notas sin entregar y los traspasos en camino, y pide confirmar que ya capturaste todo. Los conteos incompletos ahora dicen «Parcial» y cuántos renglones se contaron.', p: 'inventario_fisico' }, { x: '🚚 Traspasos de Matriz: salen «En tránsito» y entran a la sucursal cuando su gerente toca «✅ Recibí completo» (aviso en la pantalla principal). Si falta algo, «⚠️ Llegó incompleto» le avisa al dueño.', p: 'traspasos' }, { x: '📦 Inventario: las existencias se actualizan solas y dicen de qué hora son.', p: 'inventario' }, { x: '⛔ Lotes vencidos: al vender o traspasar uno, la app avisa y pide confirmar.' }] },
     { v: 489, f: '29/12/2026', t: [{ x: '🌍 Clientes nuevos de la página en un paso: cuando alguien llena «Quiero ser cliente», te sale en la pantalla principal un aviso verde «🌍 N solicitudes de la página por atender» y el correo trae el botón «✅ Dar de alta como cliente». Se abre con sus datos ya llenos: eliges su lista de precios, tocas «Crear cliente» y le mandas su bienvenida por WhatsApp. Si no te interesa, «🚫 No es cliente». Ahí mismo salen los registros por celular que esperan tu aprobación.' }] },
     { v: 488, f: '29/12/2026', t: [{ x: '🛠️ Productos: al tocar un producto en 📊 Análisis de precios o en 💎 Mi utilidad real se abre siempre ese producto (antes podía no abrir, o abrir otro).' }, { x: '🛠️ Comisiones: después de guardar una liquidación ya no se queda en pantalla la lista anterior; si la lista cambió, la app te pide volver a tocar 🧮 Calcular.' }] },
@@ -2430,7 +2431,27 @@ const App = (() => {
       tDesc: d.lista === 'Socio ganadero' ? 'Descuento socio ganadero' : 'Descuento precio especial (no socio)', tPrecio: d.lista === 'Socio ganadero' ? 'P. socio' : 'P. especial' };
   }
   /** Renglones con precio abajo del mínimo de la sucursal (texto para el aviso) o ''. */
-  const bajoMinimo = lineas => { const l = lineas.filter(x => { const p = prod(x.id); return p && p.pmin && Number(x.precio) * (1 - (Number(x.desc) || 0) / 100) < p.pmin - 0.005; });
+  /** 🔓 Gerente de sucursal: vende al precio que decida; el mínimo de su lista (+ 10 %) solo se sugiere. */
+  const precioLibreSuc = () => !!(D().catalogos || {}).precioLibre;
+  /** ⚠️ Abajo de la lista de su sucursal: avisa y sigue con «Continuar» (evita errores de dedo; no bloquea ni pide autorización). */
+  function confirmarBajoLista(lineas, descPC) {
+    const base = (D().catalogos || {}).listaBase;
+    const l = !precioLibreSuc() || !base ? [] : lineas.map(x => { const p = prod(x.id) || {}, b = Number((p.precios || {})[base]) || 0;
+      return { nombre: p.nombre || x.id, lista: b, asoc: p.asoc, precio: r2((Number(x.precio) || 0) * (1 - (Number(x.desc) || 0) / 100) * (1 - (Number(descPC) || 0) / 100)) }; }).filter(x => !x.asoc && x.precio > 0 && x.lista > 0 && x.precio < x.lista - 0.005);
+    if (!l.length) return Promise.resolve(true);
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'modal clave-modal';
+      d.innerHTML = `<div class="modal-caja" style="max-width:460px"><div class="modal-cab"><h3>⚠️ Precio abajo de tu lista</h3></div><div class="modal-cuerpo">
+        <p style="margin-top:0">Revisa que no sea un error de dedo:</p>
+        <table class="tabla-mini">${l.map(x => `<tr><td><b>${esc(x.nombre)}</b><br><small class="muted">Tu lista ${$$(x.lista)}</small></td><td class="num"><b>${$$(x.precio)}</b></td></tr>`).join('')}</table>
+        <p class="muted">Tu sucursal paga a Matriz el precio de su lista, aunque vendas más barato. La venta queda registrada con tu nombre.</p>
+        <div class="acciones"><button class="btn" data-a="no">Corregir</button><button class="btn primario" data-a="si">Continuar</button></div></div></div>`;
+      document.body.appendChild(d);
+      d.querySelector('[data-a="no"]').onclick = () => { d.remove(); res(false); };
+      d.querySelector('[data-a="si"]').onclick = () => { d.remove(); res(true); };
+    });
+  }
+  const bajoMinimo = lineas => { if (precioLibreSuc()) return ''; const l = lineas.filter(x => { const p = prod(x.id); return p && p.pmin && Number(x.precio) * (1 - (Number(x.desc) || 0) / 100) < p.pmin - 0.005; });
     return l.length ? l.map(x => prod(x.id).nombre.split(',')[0] + ' (mínimo ' + $$(prod(x.id).pmin) + ')').join(', ') : ''; };
   function elegirClienteVenta(id, forzar) {
     let v = S.venta; const c = cliente(id);
@@ -2478,7 +2499,7 @@ const App = (() => {
           <div class="nom"><b>${esc(p.nombre)}</b><small>${p.asoc ? '<span class="etq av">🤝 ' + esc(asocNom(p.asoc)) + '</span> ' : ''}${esc(l.id)} · Exist. ${nf(existencia(l.id, v.suc))}${apartadoHtml(l.id, v.suc)}${p.iva ? ' · IVA <span data-iva></span>' : ''}</small></div>
           <div>${p.usaLote === false && !ls.length ? '<small class="muted">Sin lote</small>' : `<select data-f="lote"><option value="">Auto (caduca primero)</option>${ls.map(x => `<option value="${esc(x.k)}" ${x.k === l.lote ? 'selected' : ''}>${esc(x.l)} · ${esc(x.c)}${x.q !== '' ? ' · ' + nf(x.q) : ''}</option>`).join('')}</select>`}</div>
           <div><input type="number" data-f="cant" min="0" step="any" value="${l.cant}" inputmode="decimal"></div>
-          <div><input type="number" data-f="precio" step="0.01" value="${l.precio}" ${editarPrecio ? '' : 'readonly'} inputmode="decimal"><span data-ref>${refPrecio(p.precios[v.lista], l.precio)}</span>${p.pmin ? `<small class="muted" title="Tu sucursal no vende abajo de su lista + 10 %">mín ${$$(p.pmin)}</small>` : ''}</div>
+          <div><input type="number" data-f="precio" step="0.01" value="${l.precio}" ${editarPrecio ? '' : 'readonly'} inputmode="decimal"><span data-ref>${refPrecio(p.precios[v.lista], l.precio)}</span>${p.pmin ? `<small class="muted" title="${precioLibreSuc() ? 'Precio sugerido: tu lista + 10 %. Puedes poner otro.' : 'Tu sucursal no vende abajo de su lista + 10 %'}">${precioLibreSuc() ? 'sugerido' : 'mín'} ${$$(p.pmin)}</small>` : ''}</div>
           <div><input type="number" data-f="desc" step="0.01" value="${l.desc}" ${editarPrecio ? '' : 'readonly'} inputmode="decimal"></div>
           <div class="num" data-imp></div>
           <div class="lin-btns">${existencia(l.id, v.suc) < (Number(l.cant) || 1) ? '<button class="icono" data-perdida title="No hay (o no alcanza): anotar venta perdida">📉</button>' : ''}${editarPrecio && !p.pmin ? '<button class="icono" data-regalo title="Sin cargo ($0.01)">🎁</button>' : ''}<button class="icono" data-del title="Quitar">✕</button></div></div>`;
@@ -2762,6 +2783,7 @@ const App = (() => {
     if (!v.lineas.length) return toast('Agrega productos', true);
     if (v.lineas.some(l => !(l.cant > 0))) return toast('Revisa las cantidades', true);
     { const bm = bajoMinimo(v.lineas); if (bm) return toast('Precio abajo del mínimo de tu sucursal (tu lista + 10 %): ' + bm, true); }
+    if (!aut && !(await confirmarBajoLista(v.lineas, v.descPC))) return;
     const t = calcVenta(v);
     const cobro = Math.min(Number(v.cobro.monto) || 0, t.total);
     const params = {
@@ -7831,7 +7853,7 @@ const App = (() => {
       { h: 'Inicio', b: [['p', 'Resumen de tu día: ventas, cobros, avisos (lotes por caducar, notas por vencer, solicitudes) y accesos rápidos.'], ['p', 'Los avisos de arriba (mes sin cerrar, convenios, revacunaciones, eventos) se revisan con el servidor cada 10 minutos (eventos cada 30); si cerraste el mes en otro equipo, el aviso desaparece solo en ese lapso o al tocar 🔄.'], ['p', 'Al entrar ves enseguida lo último guardado y la app vuelve a leer en segundo plano el inventario, la cobranza y las caducidades (cifras a hoy). El resumen de ventas por mes se renueva si tiene más de 5 minutos; «Datos al» dice la hora. ⟳ Actualizar lo vuelve a leer todo en ese momento.'], ['p', 'El Inventario valorizado de Inicio está al costo real de compra de cada lote (órdenes de compra recibidas, con descuentos, bonificaciones y flete). En Sucursales › Resumen cada sucursal se valoriza a su lista asignada (Matriz a Subdistribuidor); por eso las dos cifras son distintas.', 'ver_costos']] },
       { h: 'Actividades del día', p: ['ventas', 'seguimiento', 'cobranza'], b: [['p', 'Una sola lista con lo que te toca hoy y lo atrasado: tus llamadas, reuniones y tareas; visitas programadas; próximos pasos con clientes y prospectos; llamadas de cobranza y cotizaciones por vencer.'],
         ['ul', ['➕ Nueva actividad: tipo, qué hacer, fecha, hora y cliente.', 'Marca la casilla al terminar, ⏭️ la pasa a mañana, ✕ la quita. 📞 llama y 💬 abre WhatsApp.']], ['p', 'Gerente: con «Ver el día de» revisas el día de tu gente y le asignas actividades.', esGerM]] },
-      { h: 'Nueva venta', p: 'ventas', b: [['ol', ['Elige al cliente (o Venta público en general). Su lista de precios y crédito se cargan solos.', 'Agrega productos con el buscador; la app propone el lote que caduca primero. Ajusta cantidad y descuento. En sucursal el precio no baja de tu lista + 10 %, salvo las vacunas (BIOLÓGICOS), los DESINFECTANTES y los ANTISÉPTICOS: el gerente les pone el precio que considere, sin piso y sin que la nota vaya a Por autorizar.', 'Indica flete, forma de entrega y si se entrega ahora o queda pendiente de entrega.', '💾 Guardar venta. El folio sale con la serie de tu sucursal.', 'Desde la nota: imprime ticket 80 mm, genera PDF, compártelo por WhatsApp, cobra o pide la firma de quien recibe.']],
+      { h: 'Nueva venta', p: 'ventas', b: [['ol', ['Elige al cliente (o Venta público en general). Su lista de precios y crédito se cargan solos.', 'Agrega productos con el buscador; la app propone el lote que caduca primero. Ajusta cantidad y descuento. En sucursal la app sugiere tu lista + 10 %. El gerente puede poner el precio que decida en cualquier producto: si queda abajo de su lista, la app le avisa, continúa y la venta queda registrada con su nombre (la sucursal paga a Matriz el precio de su lista, venda como venda). El vendedor no puede bajar de ese mínimo.', 'Indica flete, forma de entrega y si se entrega ahora o queda pendiente de entrega.', '💾 Guardar venta. El folio sale con la serie de tu sucursal.', 'Desde la nota: imprime ticket 80 mm, genera PDF, compártelo por WhatsApp, cobra o pide la firma de quien recibe.']],
         ['p', 'Puedes cambiar el precio en la venta. Si no tienes el permiso «vender abajo de la lista sin autorización», al bajarlo de la lista del cliente la nota se registra igual (también sin señal) y llega a Por autorizar para que el dueño la apruebe; si la rechaza, la nota se corrige o se cancela.', 'precio_editar']] },
       { h: 'Editar una nota', p: 'ventas_editar', b: [['p', 'En la nota toca ✏️ Editar. La pantalla muestra «Editando la nota X de CLIENTE · NO es venta nueva» y al guardar pide confirmar folio y total. Si eliges a otro cliente, la app te propone hacer una venta nueva y la nota original no se toca. Para salir sin cambios usa Salir sin guardar.']] },
       { h: 'Venta rápida', p: 'ventas', b: [['p', 'Pantalla de mostrador para vender en segundos a público en general: escanea o busca, cobra y entrega el ticket.']] },
@@ -14571,6 +14593,7 @@ const App = (() => {
     if (!v.lineas.length) return toast('Agrega productos', true);
     if (v.lineas.some(l => !(l.cant > 0))) return toast('Revisa las cantidades', true);
     { const bm = bajoMinimo(v.lineas); if (bm) return toast('Precio abajo del mínimo de tu sucursal (tu lista + 10 %): ' + bm, true); }
+    if (!aut && !(await confirmarBajoLista(v.lineas, 0))) return;
     const t = calcVenta(v); let monto = t.total, forma = '', banco = '', ref = '', term = '';
     if (v.pago === 'efectivo') {
       const rec = Number(v.recibido) || 0; forma = formaPor(/efectivo/i) || '1'; banco = bancoPor(/efecti/i) || 'EFECTI10';
@@ -21474,7 +21497,7 @@ const App = (() => {
     subDev, cargarDev, nuevaDevolucion, buscarNotaDev, elegirNotaDevI: i => elegirNotaDev(S.devRes[i].id), abrirDev: i => verDev(S.lista[i].id), verDev, pdfDev, guardarDev, cancelarCapturaDev,
     vistaReq: t => V.requisiciones(t), cargarReq, exportReq, excelTraspasos, excelCobros, excelPiezas, cuadrarPiezas, confirmarEquiv, formCancelarFactura, guardarCancelarFactura, formSustituir, guardarSustituir, abrirPiezaNota: i => verVenta(S.lista[i].idVenta), abrirPiezaFactura: i => verFactura(S.piezasRep.sobran[i].idFactura), formGlobal, glSuma, glMarcar, glGuardar, abrirReq: i => verReq(S.lista[i].id), verReq, pdfReq, editarReq, reqATraspaso, reqAOrden, cancelarReq, reabrirReq, limpiarReq, guardarReq, quitarReqTr: () => { if (S.tr) { delete S.tr.req; V.traspasos('nuevo'); } }, quitarReqOc: () => { if (S.oc) { delete S.oc.req; V.compras('nueva'); } }, quitarCfdiOc: () => { if (S.oc) { delete S.oc.cfdi; V.compras('nueva'); } }, cargarAnCompras, tabAnCompras, ordenAnCompras, anProducto, anProveedor, excelAnCompras, ligarCfdi, sumaCfdi, aplicarRep, cambiarOrdenesCfdi, sumaCfdiCambio, guardarCambioCfdi, descartarCfdi, verPdfCfdi, ocDesdeCfdi,
     vistaTraspasos: t => V.traspasos(t), abrirTraspaso: i => verTraspaso(S.lista[i].folio), verTraspaso, entregarTraspaso, formReportarTr, reportarTr, trRecLista, cancelarTraspaso, trSoloTransito, pdfTraspaso, formEditarTraspaso, guardarEdicionTraspaso, cargarTraspasos, pdfReporteTraspasos, limpiarTraspaso, guardarTraspaso,
-    limpiarAjuste, guardarAjuste, crearConteo, crearConteoOk, abrirConteoI: i => abrirConteo(S.lista[i].id), guardarConteo: () => guardarConteo(false), formEncontrado, agregarEncontrado,
+    limpiarAjuste, guardarAjuste, crearConteo, crearConteoOk, confirmarBajoLista, abrirConteoI: i => abrirConteo(S.lista[i].id), guardarConteo: () => guardarConteo(false), formEncontrado, agregarEncontrado,
     vistaAjustes: t => V.ajustes(t), buscarAjustes, abrirAjuste: verAjuste, invRedAct, formCerrarConteo, cerrarConteo, cancelarConteo, eliminarConteo, ajustarConteo, investigarDif, guardarMotivoDif, reporteDif, reporteDifCargar, pdfConteo, salirConteo, vistaInventario: t => V.inventario(t), abrirExistencia: verLotes, invVerPL, invVerCad, invUsarReal, invMarcarCostos, invUsarRealMarcados,
     actualizarStock: async () => { try { await refrescarDatos(); toast('Existencias actualizadas'); } catch (e) {} if ($('#ieRes') && $('#ieSuc')) pintarExist(); },
     kardexDe: id => { cerrarModal(); S.tabInv = 'kardex'; V.inventario('kardex'); invKardex(id); },
