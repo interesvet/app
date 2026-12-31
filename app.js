@@ -520,7 +520,7 @@ const App = (() => {
           if (!silencioso) cargando(false);
           const clave = await pedirClave(msg); if (!clave) { const x = new Error('Operación cancelada: falta tu contraseña'); x.cancelada = true; throw x; }
           if (!silencioso) cargando(true);
-          try { return await call(accion, Object.assign({}, params || {}, { __clave: clave })); }
+          try { return await callTope(accion, Object.assign({}, params || {}, { __clave: clave }), silencioso); }
           catch (e2) { const m2 = String(e2.message || ''); if (m2.indexOf('CLAVE_REQUERIDA::') !== 0) throw e2; msg = m2.slice(17); }
         }
         throw new Error('Contraseña incorrecta');
@@ -532,13 +532,21 @@ const App = (() => {
   /** 📄 Tope del convenio rebasado: solo el dueño lo autoriza; el monto autorizado es el nuevo tope. */
   async function callTope(accion, params, silencioso) {
     let p = Object.assign({}, params || {});
-    for (let i = 0; i < 3; i++) {
+    if (/^(guardarVenta|editarVenta|entregarVenta|guardarTraspaso)$/.test(accion)) p.avisaVencido = true;   // ⛔ que el servidor avise si va un lote vencido
+    for (let i = 0; i < 4; i++) {
       try { return await call(accion, p); }
       catch (e) {
-        const m = String(e.message || ''), tope = m.indexOf('TOPE_CONVENIO::') === 0, cierre = m.indexOf('PERIODO_CERRADO::') === 0;
-        if (!tope && !cierre) throw e;
-        let info = {}; try { info = JSON.parse(m.slice(tope ? 15 : 17)); } catch (x) {}
+        const m = String(e.message || ''), tope = m.indexOf('TOPE_CONVENIO::') === 0, cierre = m.indexOf('PERIODO_CERRADO::') === 0, venc = m.indexOf('LOTE_VENCIDO::') === 0;
+        if (!tope && !cierre && !venc) throw e;
+        let info = {}; try { info = JSON.parse(m.slice(venc ? 14 : tope ? 15 : 17)); } catch (x) {}
         if (!silencioso) cargando(false);
+        if (venc) {
+          const ok = await pedirVencidoOk(info);
+          if (!ok) { const x = new Error('No se guardó: revisa el lote vencido'); x.cancelada = true; throw x; }
+          p.aceptaVencido = true;
+          if (!silencioso) cargando(true);
+          continue;
+        }
         if (tope) {
           const n = await pedirTope(info);
           if (!n) { const x = new Error('No se guardó: no se autorizó rebasar el tope del convenio'); x.cancelada = true; throw x; }
@@ -552,6 +560,20 @@ const App = (() => {
       }
     }
     return await call(accion, p);
+  }
+  /** ⛔ Lote vencido en una venta o traspaso: avisa y pide confirmar (no lo prohíbe: la fecha puede estar mal capturada). */
+  function pedirVencidoOk(i) {
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'modal clave-modal';
+      d.innerHTML = `<div class="modal-caja" style="max-width:460px"><div class="modal-cab"><h3>⛔ Lote vencido</h3></div><div class="modal-cuerpo">
+        <p style="margin-top:0">Según la app, estos lotes ya vencieron:</p>
+        <table class="tabla-mini">${(i.lotes || []).map(x => `<tr><td><b>${esc(x.nombre)}</b><br><small class="muted">Lote ${esc(x.lote)} · venció el ${esc(x.cad)}</small></td><td class="num">${nf(x.q)} pza${x.q === 1 ? '' : 's'}</td></tr>`).join('')}</table>
+        <p class="muted">Revisa la fecha en el frasco. Si está vencido, no lo muevas. Si la fecha de la app está mal, puedes continuar: queda registrado con tu nombre.</p>
+        <div class="acciones"><button class="btn primario" data-a="no">Cancelar y revisar</button><button class="btn" data-a="si">Ya revisé el frasco, continuar</button></div></div></div>`;
+      document.body.appendChild(d);
+      d.querySelector('[data-a="no"]').onclick = () => { d.remove(); res(false); };
+      d.querySelector('[data-a="si"]').onclick = () => { d.remove(); res(true); };
+    });
   }
   /** 🔐 Cambio en un mes cerrado: el dueño confirma; queda en la bitácora del cierre. */
   function pedirCierreOk(i) {
@@ -625,13 +647,21 @@ const App = (() => {
   }
   async function refrescarDatos(silencioso) {
     const d = await pedir('bootstrap', {}, silencioso);
-    S.datos = d; LS.set('datos', d);
+    S.datos = d; S.stockT = Date.now(); LS.set('datos', d);
     if (!S.suc || d.permitidas.indexOf(S.suc) < 0) { S.suc = d.user.sucursal; LS.set('suc', S.suc); }
     return d;
   }
   async function refrescarStock() {
-    try { const st = await call('stock', {}); S.datos.stock = st; LS.set('datos', S.datos); } catch (e) {}
+    try { const st = await call('stock', {}); S.datos.stock = st; S.stockT = Date.now(); LS.set('datos', S.datos); } catch (e) {}
   }
+  /** 📦 Existencias abiertas en pantalla: se ponen al día solas (al entrar y cada 90 s) sin borrar la búsqueda ni los filtros. */
+  async function invAlDia(entrando) {
+    if (S.vista !== 'inventario' || S.invPid || !S.token || navigator.onLine === false || document.visibilityState !== 'visible' || (entrando && S.stockT && Date.now() - S.stockT < 20000)) return;
+    S.invPid = true;
+    try { await refrescarDatos(true); } catch (e) { /* sin señal: se queda la última */ } finally { S.invPid = false; }
+    if (S.vista === 'inventario' && $('#ieRes') && $('#ieSuc')) pintarExist();
+  }
+  const horaStock = () => S.stockT ? 'Existencias de las ' + new Date(S.stockT).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : 'Existencias guardadas en este equipo (sin actualizar)';
 
   /* ---------------- cola offline ---------------- */
   function encolar(tipo, params, desc) {
@@ -712,9 +742,9 @@ const App = (() => {
       ${rt ? `<span>🧭 Preparado para ruta <b>${haceTxt(rt.t)}</b> · ${nf((rt.listas || 0) + (rt.detalles || 0))} consultas guardadas</span>` : ''}
       ${n ? `<span>⟳ <b>${n}</b> por sincronizar${S.sincronizando ? ' (enviando…)' : ' · se envían solas con buena señal'}</span>` : '<span>✔ Todo sincronizado</span>'}
       <span data-lugar-ruta></span>
-      ${S.vacRes && S.vacRes.semana ? `<button class="bienv-vac" onclick="App.bienvIr('revacunas')">💉 Revacunaciones: <b>${S.vacRes.semana}</b> ganadero${S.vacRes.semana === 1 ? '' : 's'} por avisar esta semana ›</button>` : ''}${wsAvisoTxt()}${convAvisoTxt()}${cmAvisoTxt()}${evAvisoTxt()}`;
+      ${S.vacRes && S.vacRes.semana ? `<button class="bienv-vac" onclick="App.bienvIr('revacunas')">💉 Revacunaciones: <b>${S.vacRes.semana}</b> ganadero${S.vacRes.semana === 1 ? '' : 's'} por avisar esta semana ›</button>` : ''}${trRecTxt()}${wsAvisoTxt()}${convAvisoTxt()}${cmAvisoTxt()}${evAvisoTxt()}`;
     bienvBotonRuta(el, html);
-    resumenVacunas(); resumenConvenios(); resumenCierreMes(); resumenEventos(); resumenWebSol();
+    resumenVacunas(); resumenConvenios(); resumenCierreMes(); resumenEventos(); resumenWebSol(); resumenRecibir();
   }
   /**
    * El botón «📥 Actualizar para ruta» es siempre el mismo (no se borra y se vuelve a poner): si la pantalla de inicio
@@ -1191,6 +1221,7 @@ const App = (() => {
    *  p: permiso necesario para ver ese punto (sin p: todos).
    * ===================================================================================== */
   const NOVEDADES = [
+    { v: 490, f: '30/12/2026', t: [{ x: '📋 Conteo físico: antes de empezar, la app te muestra la última venta capturada, las notas sin entregar y los traspasos en camino, y pide confirmar que ya capturaste todo. Los conteos incompletos ahora dicen «Parcial» y cuántos renglones se contaron.', p: 'inventario_fisico' }, { x: '🚚 Traspasos de Matriz: salen «En tránsito» y entran a la sucursal cuando su gerente toca «✅ Recibí completo» (aviso en la pantalla principal). Si falta algo, «⚠️ Llegó incompleto» le avisa al dueño.', p: 'traspasos' }, { x: '📦 Inventario: las existencias se actualizan solas y dicen de qué hora son.', p: 'inventario' }, { x: '⛔ Lotes vencidos: al vender o traspasar uno, la app avisa y pide confirmar.' }] },
     { v: 489, f: '29/12/2026', t: [{ x: '🌍 Clientes nuevos de la página en un paso: cuando alguien llena «Quiero ser cliente», te sale en la pantalla principal un aviso verde «🌍 N solicitudes de la página por atender» y el correo trae el botón «✅ Dar de alta como cliente». Se abre con sus datos ya llenos: eliges su lista de precios, tocas «Crear cliente» y le mandas su bienvenida por WhatsApp. Si no te interesa, «🚫 No es cliente». Ahí mismo salen los registros por celular que esperan tu aprobación.' }] },
     { v: 488, f: '29/12/2026', t: [{ x: '🛠️ Productos: al tocar un producto en 📊 Análisis de precios o en 💎 Mi utilidad real se abre siempre ese producto (antes podía no abrir, o abrir otro).' }, { x: '🛠️ Comisiones: después de guardar una liquidación ya no se queda en pantalla la lista anterior; si la lista cambió, la app te pide volver a tocar 🧮 Calcular.' }] },
     { v: 487, f: '22/12/2026', t: [{ x: '🔔 Avisos de la pantalla principal al día: «🔐 el mes aún no está cerrado», los convenios por vencer y las revacunaciones se vuelven a revisar con el servidor cada 10 minutos (antes una vez al día en cada equipo). Si cierras o reabres un mes en otro equipo, el aviso se corrige solo.' }] },
@@ -5973,7 +6004,7 @@ const App = (() => {
   /* ---------- 🔚 CIERRE DE SUCURSAL (solo el dueño): lista de revisión, guía paso a paso, acta y reapertura ---------- */
   const CIERRE_GUIA = {
     existencia: { como: 'Primero haz un 📋 Conteo físico en la sucursal para que el sistema cuadre con lo que hay de verdad. Después, en 🚚 Traspasos, crea un traspaso con <b>origen</b> esta sucursal y <b>destino</b> Matriz (u otra sucursal) con todas las piezas. Cuando se reciba, la existencia queda en cero.', ir: 'traspasos', boton: '🚚 Ir a Traspasos' },
-    transito: { como: 'En 🚚 Traspasos márcalos como entregados cuando lleguen, o cancélalos si no salieron. Un traspaso en tránsito todavía no mueve el inventario.', ir: 'traspasos', boton: '🚚 Ir a Traspasos' },
+    transito: { como: 'En 🚚 Traspasos márcalos como entregados cuando lleguen, o cancélalos si no salieron. Un traspaso en tránsito ya salió del origen y todavía no entra al destino.', ir: 'traspasos', boton: '🚚 Ir a Traspasos' },
     saldos: { como: 'En Ventas › Notas de venta elige esta sucursal y marca <b>Solo con saldo</b>. Decide quién los va a cobrar y anótalo abajo en "¿Quién cobra los saldos?". Los cobros de sus notas se pueden seguir registrando después del cierre.', ir: 'saldos', boton: '💵 Ver notas con saldo' },
     cotizaciones: { como: 'En Cotizaciones conviértelas en venta antes de cerrar, o márcalas como perdidas o canceladas.', ir: 'cotizaciones', boton: '📝 Ir a Cotizaciones' },
     requisiciones: { como: 'En Requisiciones surte lo pendiente o ciérralas si ya no se van a surtir.', ir: 'requisiciones', boton: '📋 Ir a Requisiciones' },
@@ -7424,19 +7455,30 @@ const App = (() => {
       <label>No. de guía<input id="trGuia" value="${esc(t.guia)}" placeholder="Si va por paquetería"></label>
       ${verImpC() ? `<label>Costo de flete $<input type="number" id="trFlete" step="0.01" min="0" value="${esc(t.flete)}" placeholder="Costo estimado o real"></label>
       <label class="check fijo" style="align-self:end" title="Sí: el flete se suma al total del traspaso (lo paga la sucursal). No: lo absorbe Matriz."><input type="checkbox" id="trPagaFlete" ${t.pagaFlete !== false ? 'checked' : ''} style="width:auto"> La sucursal paga el flete</label>` : ''}</div>
-      <div class="fila" style="margin-top:8px"><label class="check fijo"><input type="checkbox" id="trEntregado" ${t.entregado ? 'checked' : ''} style="width:auto"> ✅ Ya se entregó: mover el inventario ahora</label>
-        <span class="muted peq" id="trEstTxt" style="flex:1 1 260px">${t.entregado ? 'Sale hoy de ' + esc(sucNom(t.ori)) + ' y entra a ' + esc(t.des ? sucNom(t.des) : 'la sucursal destino') + '.' : '🚚 Queda <b>En tránsito</b>: el inventario no se mueve hasta que lo marques <b>Entregado</b> (en ese momento sale del origen y entra al destino).'}</span></div></div>
+      <div class="fila" style="margin-top:8px"><label class="check fijo" id="trEntL"><input type="checkbox" id="trEntregado" ${t.entregado ? 'checked' : ''} style="width:auto"> ✅ Ya se entregó: mover el inventario ahora</label>
+        <span class="muted peq" id="trEstTxt" style="flex:1 1 260px"></span></div></div>
       <div class="tarjeta"><div class="buscador buscador-prod"><input id="trProd" enterkeyhint="search" placeholder="🔍 Agregar producto con existencia en origen…" autocomplete="off"></div><div class="espacio"></div><div class="doc-lineas" id="trLineas"></div>
-      <div class="acciones"><button class="btn peligro" onclick="App.limpiarTraspaso()">Descartar</button><button class="btn primario" id="trGuardar" onclick="App.guardarTraspaso()">${t.entregado ? '✅ Registrar y entregar' : '🚚 Registrar (en tránsito)'}</button></div></div>`;
+      <div class="acciones"><button class="btn peligro" onclick="App.limpiarTraspaso()">Descartar</button><button class="btn primario" id="trGuardar" onclick="App.guardarTraspaso()"></button></div></div>`;
     $('#trOri').onchange = e => { t.ori = e.target.value; t.lineas = []; V.traspasos('nuevo'); };
     mostrarFolio('trFolio', t.ori, 'Traspaso');
-    $('#trDes').onchange = e => { t.des = e.target.value; pintarLineasTr(); }; $('#trRec').oninput = e => t.recibio = e.target.value; $('#trCom').oninput = e => t.com = e.target.value;
+    $('#trDes').onchange = e => { t.des = e.target.value; trPintarEstado(); pintarLineasTr(); }; $('#trRec').oninput = e => t.recibio = e.target.value; $('#trCom').oninput = e => t.com = e.target.value;
     $('#trPaq').onchange = e => t.paq = e.target.value; $('#trGuia').oninput = e => t.guia = e.target.value; if ($('#trFlete')) $('#trFlete').oninput = e => t.flete = e.target.value;
     if ($('#trPagaFlete')) $('#trPagaFlete').onchange = e => t.pagaFlete = e.target.checked;
-    $('#trEntregado').onchange = e => { t.entregado = e.target.checked; ($('#trEstTxt') || {}).innerHTML = t.entregado ? 'Sale hoy de ' + esc(sucNom(t.ori)) + ' y entra a ' + esc(t.des ? sucNom(t.des) : 'la sucursal destino') + '.' : '🚚 Queda <b>En tránsito</b>: el inventario no se mueve hasta que lo marques <b>Entregado</b> (en ese momento sale del origen y entra al destino).'; ($('#trGuardar') || {}).innerHTML = t.entregado ? '✅ Registrar y entregar' : '🚚 Registrar (en tránsito)'; };
+    $('#trEntregado').onchange = e => { t.entregado = e.target.checked; trPintarEstado(); };
+    trPintarEstado();
     buscador($('#trProd'), { fuente: q => fuenteProductos(t.ori, null, false)(q).filter(x => existencia(x.id, t.ori) > 0), limpiar: true, alElegir: x => { t.lineas.push({ id: x.id, cant: 1, lote: '' }); pintarLineasTr(); } });
     pintarLineasTr();
   };
+  /** Envío de Matriz a una sucursal: siempre sale en tránsito y lo confirma quien recibe. */
+  const trConfirma = (ori, des) => !!des && esMatriz(ori) && !esMatriz(des);
+  function trPintarEstado() {
+    const t = S.tr, obl = trConfirma(t.ori, t.des); if (obl) t.entregado = false;
+    if ($('#trEntL')) $('#trEntL').style.display = obl ? 'none' : ''; if ($('#trEntregado')) $('#trEntregado').checked = !!t.entregado;
+    const des = esc(t.des ? sucNom(t.des) : 'la sucursal destino'), ori = esc(sucNom(t.ori));
+    ($('#trEstTxt') || {}).innerHTML = t.entregado ? 'Sale hoy de ' + ori + ' y entra a ' + des + '.' : obl ? '🚚 Sale hoy de ' + ori + ' y queda <b>En tránsito</b>. Entra a ' + des + ' cuando su gerente toque <b>«Recibí completo»</b>.'
+      : '🚚 Sale hoy de ' + ori + ' y queda <b>En tránsito</b>. Entra a ' + des + ' cuando se marque <b>Entregado</b>.';
+    ($('#trGuardar') || {}).innerHTML = t.entregado ? '✅ Registrar y entregar' : '🚚 Registrar (en tránsito)';
+  }
   function pintarLineasTr() {
     const t = S.tr, cont = $('#trLineas'), ep = puede('precio_editar') && verImpC();
     const listaDes = ((D().sucursales || []).find(s => s.id === t.des) || {}).lista;
@@ -7507,12 +7549,45 @@ const App = (() => {
   async function entregarTraspaso() {
     const d = S.trDet; if (!d) return;
     const rec = ($('#trEntRec') || {}).value || '';
-    if (!confirm('¿Marcar el traspaso ' + d.folio + ' como ENTREGADO?\n\nSale hoy de ' + d.origenNombre + ' y entra a ' + d.destinoNombre + '.')) return;
-    try { const r = await pedir('entregarTraspaso', { ID_Traspaso: d.id, folio: d.folio, Recibio: rec }); toast('✔ Traspaso ' + r.folio + ' entregado · inventario movido'); refrescarStock(); verTraspaso(d.folio); if ($('#trRes')) cargarTraspasos(); } catch (e) {}
+    if (!confirm('¿Marcar el traspaso ' + d.folio + ' como ENTREGADO?\n\nConfirmas que llegó completo. Las piezas entran hoy a ' + d.destinoNombre + '.')) return;
+    try { const r = await pedir('entregarTraspaso', { ID_Traspaso: d.id, folio: d.folio, Recibio: rec }); toast('✔ Traspaso ' + r.folio + ' entregado · inventario movido'); refrescarStock(); trRecRefrescar(); verTraspaso(d.folio); if ($('#trRes')) cargarTraspasos(); } catch (e) {}
+  }
+  /** ⚠️ Llegó incompleto: la sucursal anota lo que sí llegó; no mueve inventario y avisa al dueño. */
+  function formReportarTr() {
+    const d = S.trDet; if (!d) return;
+    modal('⚠️ ' + d.folio + ' llegó incompleto', `<p class="muted" style="margin-top:0">Pon cuántas piezas llegaron de cada producto. El traspaso sigue En tránsito, no entra nada a tu inventario y el dueño recibe el aviso para decidir.</p>
+      ${tabla([{ t: 'Producto', h: x => `<b>${esc(x.nombre)}</b><br><small class="muted">Lote ${esc(x.lote)}</small>` }, { t: 'Enviaron', num: 1, h: x => nf(x.cant) }, { t: 'Llegaron', num: 1, h: x => `<input type="number" min="0" step="1" inputmode="numeric" data-llego="${d.lineas.indexOf(x)}" value="${x.cant}" style="width:80px">` }], d.lineas)}
+      <label>Comentario<input id="trRepNota" placeholder="p. ej. una caja venía abierta"></label>
+      <div class="acciones"><button class="btn" onclick="App.verTraspaso('${esc(d.folio)}')">Volver</button><button class="btn primario" onclick="App.reportarTr()">⚠️ Avisar al dueño</button></div>`);
+  }
+  async function reportarTr() {
+    const d = S.trDet; if (!d) return;
+    const ls = d.lineas.map((l, i) => { const e = document.querySelector('[data-llego="' + i + '"]'), v = e ? String(e.value).trim() : ''; return { nombre: l.nombre, lote: l.lote, envio: l.cant, recibio: v === '' ? NaN : Number(v) }; });
+    if (ls.some(l => !(l.recibio >= 0))) return toast('Pon cuántas piezas llegaron de cada producto (0 si no llegó)', true);
+    const nota = $('#trRepNota').value.trim();
+    if (!ls.some(l => l.recibio !== l.envio) && nota.length < 3) return toast('Cambia lo que no llegó completo o escribe qué pasó', true);
+    try { await pedir('reportarTraspaso', { ID_Traspaso: d.id, folio: d.folio, lineas: ls, nota: nota }); toast('✔ Avisado al dueño. El traspaso sigue en tránsito'); trRecRefrescar(); verTraspaso(d.folio); } catch (e) {}
+  }
+  /** 🚚 Traspasos en camino a mi sucursal: aviso en la pantalla principal (se revisa cada 5 min). */
+  async function resumenRecibir(forzar) {
+    if (!U() || U().todasSucursales || !puede('traspasos') || navigator.onLine === false || S.trRecPid) return;
+    if (!forzar && S.trRecT && Date.now() - S.trRecT < 300000) return;
+    S.trRecPid = true; S.trRecT = Date.now();
+    try { const r = await pedir('traspasosPorRecibir', {}, true); S.trRec = r.traspasos || []; pintarBienvEstado(); } catch (e) {} finally { S.trRecPid = false; }
+  }
+  function trRecRefrescar() { resumenRecibir(true); }
+  const trRecTxt = () => { const n = (S.trRec || []).length; return n ? `<button class="bienv-vac" onclick="App.trRecLista()">🚚 <b>${n}</b> traspaso${n === 1 ? '' : 's'} por recibir ›</button>` : ''; };
+  async function trRecLista() {
+    wsOcultarBienv();
+    let r; try { r = await pedir('traspasosPorRecibir', {}); } catch (e) { return; }
+    S.trRec = r.traspasos || []; S.trRecT = Date.now(); pintarBienvEstado();
+    if (!S.trRec.length) return toast('✔ No hay traspasos por recibir');
+    modal('🚚 Por recibir (' + S.trRec.length + ')', tabla([{ t: 'Folio', h: x => `<b>${esc(x.folio)}</b><br><small class="muted">${esc(x.fecha)} · de ${esc(sucNom(x.origen))}${x.envio ? ' · ' + esc(x.envio) : ''}</small>${x.incidencia ? '<br><span class="etq av">⚠️ Reportado al dueño</span>' : ''}` },
+      { t: '', h: x => `<button class="btn chico primario" onclick="App.verTraspaso('${esc(x.folio)}')">Revisar</button>` }], S.trRec) + '<p class="muted peq">Cuenta lo que llegó y confírmalo: hasta entonces no aparece en tu inventario ni se puede vender.</p>');
   }
   async function cancelarTraspaso() {
     const d = S.trDet; if (!d) return;
-    const m = prompt('Motivo para cancelar el traspaso ' + d.folio + ' (no ha movido inventario):'); if (!m || !m.trim()) return;
+    const m = prompt('Motivo para cancelar el traspaso ' + d.folio + ' (las piezas regresan a ' + d.origenNombre + '):'); if (!m || !m.trim()) return;
     try { await pedir('cancelarTraspaso', { ID_Traspaso: d.id, folio: d.folio, motivo: m.trim() }); toast('✔ Traspaso ' + d.folio + ' cancelado'); verTraspaso(d.folio); if ($('#trRes')) cargarTraspasos(); } catch (e) {}
   }
   function pdfReporteTraspasos() {
@@ -7554,9 +7629,9 @@ const App = (() => {
           ${imp ? `<table class="tr-tot"><tr><td>Subtotal</td><td class="num">${$$(sub)}</td></tr><tr><td>IVA</td><td class="num">${$$(iva)}</td></tr><tr><td>Flete${absorbe ? `<small class="muted"> (lo absorbe Matriz${fleteCap ? ': ' + $$(fleteCap) : ''})</small>` : ''}</td><td class="num">${$$(flete)}</td></tr><tr class="total"><td>TOTAL</td><td class="num">${$$(total)}</td></tr></table>` : ''}</div>
         <div class="tr-firmas"><div><span></span><b>Entregó</b><small>Almacén ${esc(d.origenNombre)}</small></div><div><span></span><b>Transportista</b><small>${esc([d.envio, d.guia].filter(Boolean).join(' · ') || '—')}</small></div><div><div id="trFirmaImg" style="text-align:center;min-height:0"></div><span></span><b>Recibió</b><small>${d.recibio ? esc(d.recibio) + ' · ' : ''}Almacén ${esc(d.destinoNombre)}</small></div></div>
       </div></div>
-        ${transito && d.id && puede('traspasos') ? `<div class="tarjeta no-imprimir" style="border-color:var(--aviso);background:var(--aviso-suave)"><div class="fila"><div style="flex:3 1 260px">🚚 <b>En tránsito</b>: todavía no se mueve el inventario. Al marcarlo <b>Entregado</b> sale de ${esc(d.origenNombre)} y entra a ${esc(d.destinoNombre)} con fecha de hoy.</div>
-          <label class="fijo">Recibió<input id="trEntRec" value="${esc(d.recibio || '')}" placeholder="Nombre"></label>
-          <button class="btn primario fijo" onclick="App.entregarTraspaso()">✅ Marcar entregado</button><button class="btn peligro fijo" onclick="App.cancelarTraspaso()">✕ Cancelar</button></div></div>` : ''}
+        ${transito && d.id && puede('traspasos') ? `<div class="tarjeta no-imprimir" style="border-color:var(--aviso);background:var(--aviso-suave)"><div class="fila"><div style="flex:3 1 260px">🚚 <b>En tránsito</b>: ya salió de ${esc(d.origenNombre)} y entra a ${esc(d.destinoNombre)} cuando se confirme que llegó.${d.incidencia ? `<br><b>⚠️ Reportado:</b> ${esc(d.incidencia)}` + (puede('dueno') ? '<br><small>Si faltó mercancía: ✕ Cancelar (todo regresa a Matriz) y registra otro traspaso con lo que sí llegó. Si ya apareció, confírmalo completo.</small>' : '') : ''}${d.puedeRecibir === false ? `<br><small class="muted">Lo confirma ${esc(d.destinoNombre)} o el dueño.</small>` : ''}</div>
+          ${d.puedeRecibir === false ? '' : `<label class="fijo">Recibió<input id="trEntRec" value="${esc(d.recibio || '')}" placeholder="Nombre"></label>
+          <button class="btn primario fijo" onclick="App.entregarTraspaso()">${d.soloDestino ? '✅ Recibí completo' : '✅ Marcar entregado'}</button>${d.soloDestino ? '<button class="btn fijo" onclick="App.formReportarTr()">⚠️ Llegó incompleto</button>' : ''}`}${d.puedeCancelar === false ? '' : '<button class="btn peligro fijo" onclick="App.cancelarTraspaso()">✕ Cancelar</button>'}</div></div>` : ''}
         ${d.id ? bloqueArch('trGuia', d.id) + bloqueArch('trFirma', d.id) : ''}
         <div class="acciones no-imprimir">${d.editable && d.estatus !== 'Cancelado' ? `<button class="btn" onclick="App.formEditarTraspaso()">✏️ Editar envío y datos</button>` : ''}<button class="btn" onclick="App.imprimir()">🖨️ Imprimir</button><button class="btn primario" onclick="App.pdfTraspaso('${esc(d.folio)}')">📄 PDF para enviar</button></div>`);
       S.trDet = d; if (d.id && !transito) firmaDocEn('trFirma', d.id, '#trFirmaImg'); } catch (e) {}
@@ -7796,15 +7871,15 @@ const App = (() => {
       { h: 'Seguimiento (CRM)', p: 'seguimiento', b: [['ul', ['Por atender: clientes que ya deberían recomprar y clientes dormidos, con sugerencia de qué ofrecer.', 'Prospectos: Interesado → Contactado → Cotizado → En negociación → Ganado / Perdido, con valor estimado y próxima acción.', 'Interacciones: 📞 Registrar llamada / WhatsApp / nota; captura el resumen y el próximo paso con fecha (aparece en Actividades del día).', 'Visitas: programa visitas a ranchos y clínicas y regístralas con foto y ubicación.']]] }] },
     { t: '4. Inventario y abasto', p: ['inventario', 'traspasos', 'compras', 'inventario_fisico', 'reclamaciones'], g: [
       { h: 'Cómo se calcula la existencia', p: 'inventario', b: [['p', 'La existencia sale de los movimientos (ventas, devoluciones, compras, traspasos, ajustes y mermas) por sucursal, lote y caducidad. Nunca cambies cantidades a mano en la hoja: usa ajustes o conteo físico.'], ['p', 'El valor del inventario (en Inventario y en Sucursales → Resumen) se calcula al precio de la lista asignada a cada sucursal, que es lo que le paga a Matriz; Matriz se valúa a Subdistribuidor.', 'ver_importes']] },
-      { h: 'Inventario', p: 'inventario', b: [['p', 'Sucursales → Inventario: existencias por producto y lote, caducidades, productos sin rotación y riesgo de caducidad.']] },
+      { h: 'Inventario', p: 'inventario', b: [['p', 'Sucursales → Inventario: existencias por producto y lote, caducidades, productos sin rotación y riesgo de caducidad.'], ['p', '🕒 Las existencias se actualizan solas al entrar y cada minuto y medio, sin borrar tu búsqueda. Arriba dice de qué hora son. Sin señal se queda la última información guardada.']] },
       { h: '🏬 Existencias de otras sucursales', p: 'inventario', b: [['p', 'Para saber si otra sucursal tiene un producto antes de pedírselo o de mandar al cliente.'], ['ul', ['Inventario › 🏬 Otras sucursales: busca el producto y ve sus piezas por sucursal, lote y caducidad (y las apartadas por notas pendientes). «Solo por caducar o caducados» ayuda a mover lo que está por vencer.', 'En la Consulta rápida: la columna «Otras sucursales» y, en los lotes, «Ver todas las sucursales».', 'Solo piezas: no se ven precios ni costos de otras sucursales.', 'Para pedir producto, haz una 📝 Requisición de traspaso.', 'Lo tienen los perfiles con el permiso «existencias_red» (Gerente por omisión); el dueño lo cambia en Configuración › Permisos.']]] },
       { h: '🔎 Encontrar por qué no cuadra el inventario', p: 'inventario_fisico', b: [['p', 'Cuando el anaquel no coincide con la app, la pregunta es: ¿desde cuándo? La respuesta está en los conteos.'], ['ul', ['Kardex (Sucursales › Inventario › Kardex): los conteos aparecen como marcas «📋 Conteo físico ✔ cuadró» o con su diferencia. Lo que pasó está entre el último conteo que cuadró y hoy.', 'En un conteo cerrado, cada producto con diferencia tiene «🔎 Investigar»: sus movimientos desde el último conteo que cuadró y pistas de lo que pudo pasar (error de lote, nota pendiente sin marcar como entregada, traspaso en tránsito, ventas capturadas con días de atraso, venta con otra presentación).', 'Elige el motivo y escribe lo que encontraste. Antes de «Aplicar ajustes» todas las diferencias deben tener motivo.', '«📊 Diferencias por motivo» (en Conteo físico) junta los motivos, las sucursales y los productos que más fallan.']], ['p', 'Consejo: captura las ventas el mismo día (la app funciona sin señal) y haz conteos cortos cada semana de los productos de más valor; así una diferencia se encuentra en días, no en meses.']] },
       { h: '📌 Piezas apartadas (notas pendientes de entregar)', p: 'inventario', b: [['p', 'Cuando una nota de venta se guarda como «Pendiente» (se entrega después), sus piezas quedan apartadas: siguen en el anaquel y cuentan en la existencia y en el conteo físico, pero ninguna otra venta ni traspaso se las puede llevar.'], ['ul', ['En Inventario aparecen las columnas «📌 Apartado» y «Disponible» (existencia menos lo apartado).', 'En la venta y en el traspaso, junto a la existencia, ves cuántas piezas están apartadas.', 'Al marcar la nota como Entregada, las piezas se descuentan del inventario.', 'Si cancelas la nota o un renglón, las piezas se liberan solas.', 'Si guardas una nota pendiente y no alcanza lo disponible, la app te avisa: la nota no se podrá entregar completa hasta que llegue mercancía.']], ['p', 'Los traspasos «En tránsito» funcionan aparte: la mercancía sale de la sucursal de origen al registrarlos, entra al destino al marcarlos Entregados y regresa al origen si se cancelan.']] },
       { h: '📄 Convenios con sucursales', p: 'dueno', b: [['ol', ['Configuración › Sucursales › 📄 Convenios: toca la sucursal.', 'Captura los datos obligatorios del consignatario: nombre o razón social, RFC, identificación oficial y domicilio para notificaciones (y correo para avisos). Si es empresa, su representante legal y los datos del poder. Pon el lugar de firma.', 'Revisa vigencia, monto máximo y pagaré; ajusta cláusulas solo si esa sucursal lo necesita (la plantilla base no se toca).', '📄 Generar convenio: sale con declaraciones de ambas partes y 29 cláusulas. Fírmenlo en «✍️ Firmas digitales» y vuelve a generarlo para que las firmas queden en el PDF.']], ['ul', ['El pagaré se imprime y se firma con tinta (firma autógrafa) y tiene espacio para aval: una firma digital no lo hace válido.', 'Recomendado: que tu abogado revise el convenio y ratificar las firmas ante notario, sobre todo si hay pagaré.', 'La forma de facturar la ganancia de cada sucursal se define con la contadora.']]] },
-      { h: 'Traspasos', p: 'traspasos', b: [['p', 'Envía mercancía de un almacén a otro. Queda en tránsito hasta que quien recibe toca Entregar. Cada traspaso tiene su folio.']] },
+      { h: 'Traspasos', p: 'traspasos', b: [['p', 'Envía mercancía de un almacén a otro. Cada traspaso tiene su folio.'], ['ul', ['De Matriz a una sucursal siempre sale «En tránsito»: se descuenta de Matriz al enviarlo y entra a la sucursal cuando su gerente lo confirma. Mientras no se confirme, la sucursal no lo puede vender.', 'Gerente: en la pantalla principal sale «🚚 traspasos por recibir». Cuenta lo que llegó y toca «✅ Recibí completo».', 'Si falta algo, toca «⚠️ Llegó incompleto» y anota lo que sí llegó: no se mueve nada y el dueño recibe el aviso.', 'El dueño también puede confirmarlo. Si faltó mercancía, cancela el traspaso (todo regresa a Matriz) y registra otro con lo que sí llegó.', 'Entre sucursales o de una sucursal a Matriz funciona como siempre.', '⛔ Si va un lote vencido, la app avisa y pide confirmar (también al vender).']]] },
       { h: 'Requisición de traspaso', p: 'requisiciones', b: [['p', 'Pide productos a otra sucursal; lo que no hay pasa a compra.']] },
       { h: 'Ajustes y mermas', p: ['ajustes', 'mermas'], b: [['p', 'Entradas o salidas por diferencia, daño, caducidad o consumo, siempre con motivo.']] },
-      { h: 'Conteo físico', p: 'inventario_fisico', b: [['p', 'Crea el conteo (todo el inventario o una parte), captura lo contado, revisa diferencias y cierra; al cerrar se ajusta la existencia.']] },
+      { h: 'Conteo físico', p: 'inventario_fisico', b: [['p', 'Crea el conteo (todo el inventario o una parte), captura lo contado, revisa diferencias y cierra. Los ajustes los aplica el dueño.'], ['ul', ['Antes de empezar, la app muestra la última venta capturada, las notas sin entregar y los traspasos en camino. Captura todo lo que falte y confirma; queda guardado quién lo confirmó.', 'Lo que se vendió y no se ha capturado sale como faltante: la app no lo puede saber.', 'Si no se contaron todos los renglones, o solo una categoría o laboratorio, el conteo queda como «Parcial» y dice cuántos se contaron.']]] },
       { h: 'Cortes quincenales de sucursal', p: esGerM, b: [['p', 'Cada día 15 y último del mes (aunque caiga en fin de semana; periodos del 1 al 15 y del 16 al último) se arma solo, por sucursal, lo vendido en la quincena menos lo devuelto, a precio de la lista asignada a la sucursal. Los productos propios de la asociación no se cobran.'],
         ['ol', ['Gerente: le llega un correo. Abre Sucursales → 🧾 Cortes quincenales, revisa, puede ⟳ Recalcular y toca ✔ Autorizar y enviar.', 'Dueño / administrador: revisa y toca ✔ Aprobar y enviar o ↩️ Regresar con observaciones (vuelve al gerente). No hace falta esperar a que el gerente lo autorice.', 'Pago: 💵 Registrar pago con monto, forma, cuenta y comprobante. Con pagos parciales queda Parcial; liquidado, Pagado.']],
         ['p', '👁️ Ver cómo va el periodo actual muestra el corte en curso antes de la fecha.'], ['p', 'Cada venta cuenta en la fecha de su nota: si una nota se edita después (por ejemplo, se le agregan piezas), lo agregado se queda en el periodo de la nota y no pasa al siguiente corte.'], ['p', '📅 Cambiar fechas (dueño o administrador, antes de que haya pagos): mueve el «Desde» o el «Hasta» del corte, por ejemplo para empezar el día siguiente a una nota que ya se pagó aparte. Pide un motivo, no deja cruzar fechas con otro corte de la sucursal, recalcula respetando los precios ajustados, y el siguiente corte automático empieza el día siguiente al «Hasta».', esJefeM], ['p', '✏️ Ajustar precios (solo el dueño, antes de que haya pagos): cambia el costo de los productos que acordaste con el gerente y escribe el motivo. Es solo para ese corte (el catálogo no cambia); los renglones quedan con ✏️ y la lista de referencia, se respetan si alguien recalcula, y el historial guarda el antes y el después.', 'dueno'], ['p', 'El precio de cada producto sale del catálogo (la lista de la sucursal). Si cambiaste la Matriz de precios, primero aplica los cambios en Productos › 🔄 Actualizar desde Matriz y luego ⟳ Recalcular.'], ['p', '➕ Armar un corte a mano sirve para otro periodo; ⚙️ Configurar activa el armado automático y excluye sucursales que no pagan corte.', esJefeM]] },
@@ -8416,7 +8491,7 @@ const App = (() => {
       const l = await pedir('listarConteos', {}, true); S.lista = l;
       const verC = verValInv();
       ($('#cnLista') || {}).innerHTML = tabla([{ t: 'Fecha', k: 'fecha' }, { t: 'Folio', h: x => `<b>${esc(x.folio)}</b>` }, { t: 'Sucursal', h: x => esc(sucNom(x.suc)) },
-        { t: 'Alcance', k: 'alcance', cls: 'ocultar-movil' }, { t: 'Estatus', h: x => `<span class="etq ${x.estatus === 'Abierto' ? 'av' : x.estatus === 'Cancelado' ? 'mal' : 'ok'}">${esc(x.estatus)}</span>` },
+        { t: 'Alcance', k: 'alcance', cls: 'ocultar-movil' }, { t: 'Estatus', h: x => x.parcial ? `<span class="etq av">Parcial</span><br><small class="muted">${nf(x.contados)} de ${nf(x.renglones)}${x.estatus === 'Ajustado' ? ' · ajustado' : ''}</small>` : `<span class="etq ${x.estatus === 'Abierto' ? 'av' : x.estatus === 'Cancelado' ? 'mal' : 'ok'}">${esc(x.estatus)}</span>` },
         { t: 'Contados', num: 1, h: x => x.estatus === 'Abierto' ? '—' : nf(x.contados) + ' / ' + nf(x.renglones) },
         { t: 'Faltante', num: 1, h: x => x.faltPzs ? `<span class="error">${nf(x.faltPzs)} pzs${verC && x.faltVal !== null ? '<br>' + $$(x.faltVal) : ''}</span>` : '—' },
         { t: 'Sobrante', num: 1, h: x => x.sobPzs ? `${nf(x.sobPzs)} pzs${verC && x.sobVal !== null ? '<br>' + $$(x.sobVal) : ''}` : '—' }], l, { clic: 'App.abrirConteoI', vacio: 'Aún no hay conteos' });
@@ -8424,8 +8499,23 @@ const App = (() => {
   };
   async function crearConteo() {
     const p = { ID_Sucursal: $('#cnSuc').value, categoria: $('#cnCat').value, laboratorio: $('#cnLab').value, Responsable: $('#cnResp').value, Comentarios: $('#cnCom').value };
-    if (!confirm('¿Iniciar el conteo de ' + sucNom(p.ID_Sucursal) + (p.categoria ? ' · ' + p.categoria : '') + (p.laboratorio ? ' · ' + p.laboratorio : '') + '?')) return;
-    try { const r = await pedir('crearConteo', p); toast('✔ Conteo ' + r.folio + ' iniciado (' + r.renglones + ' renglones)'); abrirConteo(r.id); } catch (e) {}
+    let q; try { q = await pedir('preConteo', { ID_Sucursal: p.ID_Sucursal }); } catch (e) { return; }
+    S.ctoNuevo = p;
+    const u = q.ultimaVenta, li = (l, f) => '<ul style="margin:4px 0 0;padding-left:18px">' + l.slice(0, 8).map(f).join('') + (l.length > 8 ? '<li>y ' + nf(l.length - 8) + ' más</li>' : '') + '</ul>';
+    const pend = q.pendientes || [], tr = q.traspasos || [], g = q.ultimoGeneral;
+    modal('📋 Antes de contar · ' + sucNom(p.ID_Sucursal), `<p style="margin-top:0">Para que el conteo cuadre, todo lo que ya salió o ya llegó debe estar en la app.</p>
+      <div class="tarjeta"><b>🧾 Última venta capturada</b><br>${u ? `${esc(u.folio)} del ${esc(u.fecha)} · ${u.dias === 0 ? 'hoy' : 'hace ' + nf(u.dias) + ' día' + (u.dias === 1 ? '' : 's')}` : 'No hay ventas'}${u && u.dias > 0 ? '<p class="aviso-mal peq" style="display:block;margin:6px 0 0">⚠️ Si vendiste algo después y no lo has capturado, saldrá como faltante.</p>' : ''}</div>
+      <div class="tarjeta"><b>📌 Notas sin entregar: ${nf(pend.length)}</b>${pend.length ? li(pend, x => `<li>${esc(x.folio)} · ${esc(x.fecha)} · ${esc(x.cliente)}</li>`) + '<small class="muted">Si la mercancía ya salió, márcalas como entregadas antes de contar.</small>' : ''}</div>
+      <div class="tarjeta"><b>🚚 Traspasos en camino: ${nf(tr.length)}</b>${tr.length ? li(tr, x => `<li>${esc(x.folio)} · ${esc(x.fecha)} · ${x.entra ? 'viene de ' + esc(sucNom(x.origen)) : 'va a ' + esc(sucNom(x.destino))}</li>`) + '<small class="muted">Si ya llegaron, confírmalos antes de contar.</small>' : ''}</div>
+      <p class="muted peq">Último conteo general: ${g ? `${esc(g.fecha)} (${esc(g.folio)}, ${nf(g.contados)} de ${nf(g.renglones)} renglones)` : 'todavía no hay'}.${p.categoria || p.laboratorio ? ' Este conteo será <b>parcial</b>: solo ' + esc([p.categoria, p.laboratorio].filter(Boolean).join(' · ')) + '.' : ''}</p>
+      <label class="check"><input type="checkbox" id="cnConf" style="width:auto"> Ya capturé todo lo vendido y recibido hasta este momento</label>
+      <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Todavía no</button><button class="btn primario" onclick="App.crearConteoOk()">📋 Iniciar conteo</button></div>`);
+  }
+  async function crearConteoOk() {
+    const p = S.ctoNuevo; if (!p) return;
+    if (!($('#cnConf') || {}).checked) return toast('Confirma que ya capturaste todo lo vendido y recibido', true);
+    cerrarModal();
+    try { const r = await pedir('crearConteo', Object.assign({ capturado: true }, p)); toast('✔ Conteo ' + r.folio + ' iniciado (' + r.renglones + ' renglones)'); abrirConteo(r.id); } catch (e) {}
   }
   const ctoDraftKey = id => 'cto_' + id;
   async function abrirConteo(id) {
@@ -8445,7 +8535,8 @@ const App = (() => {
     const contados = d.lineas.filter(l => l.fisico !== null && l.fisico !== '').length, pend = d.lineas.filter(l => l.pend).length;
     const r = d.resumen;
     ($('#vista') || {}).innerHTML = `<div class="tarjeta"><div class="folio-fila"><div class="folio">${esc(d.folio)}</div>
-      <span class="etq ${abierto ? 'av' : d.estatus === 'Cancelado' ? 'mal' : 'ok'}">${esc(d.estatus)}</span></div>
+      <span class="etq ${abierto || d.parcial ? 'av' : d.estatus === 'Cancelado' ? 'mal' : 'ok'}">${d.parcial ? 'Parcial · ' + nf(r.contados) + ' de ' + nf(r.renglones) + (d.estatus === 'Ajustado' ? ' · ajustado' : '') : esc(d.estatus)}</span></div>
+      ${d.confirmo ? `<p class="muted peq" style="margin:4px 0">✔ Confirmó que ya había capturado todo lo vendido: ${esc(d.confirmo)}</p>` : ''}
       <p><b>${esc(d.sucNombre)}</b> · ${esc(d.alcance)} · inició ${esc(d.fecha)} ${esc(d.hora)} · responsable ${esc(d.responsable || '')}${d.cierre ? ' · cerró ' + esc(d.cerradoPor || '') + ' el ' + esc(d.cierre) : ''}${d.ajustes ? ' · ajustes ' + esc(d.ajustes) : ''}</p>
       ${!abierto && d.estatus !== 'Cancelado' && sinMotivoConteo().length ? `<p class="peq" style="margin:4px 0">🔎 <b>${nf(sinMotivoConteo().length)} producto(s) con diferencia sin motivo.</b> Toca «🔎 Investigar» en cada uno: verás sus movimientos desde el último conteo que cuadró y las pistas de lo que pudo pasar. <a href="#" onclick="App.ctoVer('sinmot');return false">Ver cuáles</a></p>` : ''}
       ${abierto && d.movsDesde ? `<p class="error">⚠️ Ha habido ${d.movsDesde} movimiento(s) de estos productos en la sucursal desde que inició el conteo. Al cerrar se compara contra la existencia de ese momento.</p>` : ''}
@@ -8547,7 +8638,7 @@ const App = (() => {
     const sin = S.cto.lineas.filter(l => l.fisico === null || l.fisico === '').length;
     modal('Cerrar conteo ' + S.cto.folio, `<p>Al cerrar se compara lo contado contra la existencia actual del sistema y ya no se puede capturar.</p>
       ${sin ? `<p><b>${nf(sin)}</b> renglones no tienen cantidad capturada. ¿Qué hacemos con ellos?</p>
-        <label class="check"><input type="radio" name="ccSin" value="no" checked> No tomarlos en cuenta (no se contaron)</label>
+        <label class="check"><input type="radio" name="ccSin" value="no" checked> No tomarlos en cuenta (no se contaron): el conteo quedará como <b>Parcial</b></label>
         <label class="check"><input type="radio" name="ccSin" value="cero"> Tomarlos como 0 piezas (no hay en anaquel → faltante)</label>` : '<p>Todos los renglones están contados ✔</p>'}
       ${U().permisos.dueno ? '' : '<p class="muted">Al cerrar firmarás el conteo y confirmarás con tu contraseña. Los ajustes al inventario los aplica el dueño después de revisarlo.</p>'}
       <div class="acciones"><button class="btn" onclick="App.cerrarModal()">Volver</button><button class="btn primario" onclick="App.cerrarConteo()">${U().permisos.dueno ? '✔ Cerrar conteo' : '✍️ Firmar y cerrar conteo'}</button></div>`);
@@ -8704,7 +8795,7 @@ const App = (() => {
       ${puede('ver_costos') && !valGer() ? `<label>💲 Valorizar a<select id="ieVal" onchange="App.invCambiarVal(this.value)"><option value="lista">Precio asignado a cada sucursal (Matriz: Subdistribuidor)</option><option value="costo" ${invModo() === 'costo' ? 'selected' : ''}>${U().costoLista ? 'Costo de lista' : 'Costo de compra'}</option></select></label>` : ''}
       <label class="check fijo"><input type="checkbox" id="ieMin"> Bajo mínimo</label><button class="btn fijo" onclick="App.actualizarStock()">⟳ Actualizar</button><button class="btn fijo" onclick="App.excelInventario()">📊 Exportar a Excel</button></div></div><div class="espacio"></div><div id="ieRes"></div>`;
     ['#ieSuc', '#ieTxt', '#ieCat', '#ieMin'].forEach(s => enlazarFiltro(s, pintarExist));
-    pintarExist();
+    pintarExist(); invAlDia(true);
   }
   /** Lista con la que se valoriza el inventario de cada sucursal: la que tiene asignada (lo que paga a Matriz); Matriz: Subdistribuidor. */
   const listaValSuc = id => { if (esMatriz(id)) return 'Subdistribuidor'; const x = (D().sucursales || []).find(o => o.id === id); return (x && x.lista) || 'Subdistribuidor'; };
@@ -8747,7 +8838,7 @@ const App = (() => {
     S.invPL = pl.l; S.invCad = cad.l; S.invProx = prox.l;
     const real = S.costosReales && S.costosReales.productos, neg = filas.filter(x => x.q < 0).length;
     const tarj = (ico, t, v, sub, fn, cls) => `<div class="kpi inv-k ${cls || ''}${fn ? ' kpi-clic' : ''}" ${fn ? `onclick="App.${fn}"` : ''}><small>${ico} ${t}</small><b>${v}</b><span>${sub}</span></div>`;
-    ($('#ieRes') || {}).innerHTML = `<div class="kpis">
+    ($('#ieRes') || {}).innerHTML = `<p class="muted peq" id="ieHora" style="margin:0 0 6px">🕒 ${esc(horaStock())} · se actualiza sola cada minuto y medio</p><div class="kpis">
         ${tarj('📦', 'En existencia' + (suc ? ' · ' + esc(sucNom(suc)) : ''), verC ? $$(valor) : nf(piezas) + ' pzas', (verC ? nf(piezas) + ' piezas · ' : '') + nf(pos.length) + ' productos' + (verC ? (invModo() === 'lista' ? ' · al precio de ' + (suc ? 'la lista ' + esc(listaValSuc(suc)) : 'cada sucursal (Matriz: Subdistribuidor)') : real ? ' · a costo real de compra' : ' · a costo de lista') : ''))}
         ${tarj('🚚', 'Por llegar (pedidos sin recibir)', verC ? $$(pl.v) : nf(pl.q) + ' pzas', (verC ? nf(pl.q) + ' piezas · ' : '') + nf(Object.keys(pl.oc).length) + ' órdenes de compra', pl.l.length ? 'invVerPL()' : '', 'av')}
         ${tarj('⛔', 'Caducados con existencia', verC ? $$(cad.v) : nf(cad.q) + ' pzas', (verC ? nf(cad.q) + ' piezas · ' : '') + nf(cad.l.length) + ' lotes', cad.l.length ? "invVerCad('cad')" : '', 'mal')}
@@ -20272,7 +20363,7 @@ const App = (() => {
     window.addEventListener('offline', () => marcarRed(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
     try { iniciarBarraDoc(); iniciarBuscadorMovil(); } catch (e) {}
-    setInterval(() => { if (S.token && navigator.onLine) { sincronizar(); if (['venta', 'inventario'].indexOf(S.vista) < 0) refrescarStock(); precargar(); } }, 90000);
+    setInterval(() => { if (S.token && navigator.onLine) { sincronizar(); if (S.vista === 'inventario') invAlDia(); else if (S.vista !== 'venta') refrescarStock(); precargar(); } }, 90000);
     window.addEventListener('online', () => { const el = $('#avisoCache'); if (el && !el.classList.contains('oculto')) el.querySelector('span').innerHTML = '🟢 <b>Ya hay conexión.</b> Toca “Actualizar” para ver la información al momento.'; setTimeout(precargar, 15000); });
     if (S.token && S.datos) {
       mostrarApp(); bioBloqueo();
@@ -21382,10 +21473,10 @@ const App = (() => {
     bienvenida, bienvIr, salirBienv, prepararRuta, cerrarVisor, zoomVisor, compartirVisor, verPdfLocal: () => { const x = S.pdfLocal; if (x) verPdf(x.bytes, x.nombre); },
     subDev, cargarDev, nuevaDevolucion, buscarNotaDev, elegirNotaDevI: i => elegirNotaDev(S.devRes[i].id), abrirDev: i => verDev(S.lista[i].id), verDev, pdfDev, guardarDev, cancelarCapturaDev,
     vistaReq: t => V.requisiciones(t), cargarReq, exportReq, excelTraspasos, excelCobros, excelPiezas, cuadrarPiezas, confirmarEquiv, formCancelarFactura, guardarCancelarFactura, formSustituir, guardarSustituir, abrirPiezaNota: i => verVenta(S.lista[i].idVenta), abrirPiezaFactura: i => verFactura(S.piezasRep.sobran[i].idFactura), formGlobal, glSuma, glMarcar, glGuardar, abrirReq: i => verReq(S.lista[i].id), verReq, pdfReq, editarReq, reqATraspaso, reqAOrden, cancelarReq, reabrirReq, limpiarReq, guardarReq, quitarReqTr: () => { if (S.tr) { delete S.tr.req; V.traspasos('nuevo'); } }, quitarReqOc: () => { if (S.oc) { delete S.oc.req; V.compras('nueva'); } }, quitarCfdiOc: () => { if (S.oc) { delete S.oc.cfdi; V.compras('nueva'); } }, cargarAnCompras, tabAnCompras, ordenAnCompras, anProducto, anProveedor, excelAnCompras, ligarCfdi, sumaCfdi, aplicarRep, cambiarOrdenesCfdi, sumaCfdiCambio, guardarCambioCfdi, descartarCfdi, verPdfCfdi, ocDesdeCfdi,
-    vistaTraspasos: t => V.traspasos(t), abrirTraspaso: i => verTraspaso(S.lista[i].folio), verTraspaso, entregarTraspaso, cancelarTraspaso, trSoloTransito, pdfTraspaso, formEditarTraspaso, guardarEdicionTraspaso, cargarTraspasos, pdfReporteTraspasos, limpiarTraspaso, guardarTraspaso,
-    limpiarAjuste, guardarAjuste, crearConteo, abrirConteoI: i => abrirConteo(S.lista[i].id), guardarConteo: () => guardarConteo(false), formEncontrado, agregarEncontrado,
+    vistaTraspasos: t => V.traspasos(t), abrirTraspaso: i => verTraspaso(S.lista[i].folio), verTraspaso, entregarTraspaso, formReportarTr, reportarTr, trRecLista, cancelarTraspaso, trSoloTransito, pdfTraspaso, formEditarTraspaso, guardarEdicionTraspaso, cargarTraspasos, pdfReporteTraspasos, limpiarTraspaso, guardarTraspaso,
+    limpiarAjuste, guardarAjuste, crearConteo, crearConteoOk, abrirConteoI: i => abrirConteo(S.lista[i].id), guardarConteo: () => guardarConteo(false), formEncontrado, agregarEncontrado,
     vistaAjustes: t => V.ajustes(t), buscarAjustes, abrirAjuste: verAjuste, invRedAct, formCerrarConteo, cerrarConteo, cancelarConteo, eliminarConteo, ajustarConteo, investigarDif, guardarMotivoDif, reporteDif, reporteDifCargar, pdfConteo, salirConteo, vistaInventario: t => V.inventario(t), abrirExistencia: verLotes, invVerPL, invVerCad, invUsarReal, invMarcarCostos, invUsarRealMarcados,
-    actualizarStock: async () => { await refrescarStock(); pintarExist(); toast('Existencias actualizadas'); },
+    actualizarStock: async () => { try { await refrescarDatos(); toast('Existencias actualizadas'); } catch (e) {} if ($('#ieRes') && $('#ieSuc')) pintarExist(); },
     kardexDe: id => { cerrarModal(); S.tabInv = 'kardex'; V.inventario('kardex'); invKardex(id); },
     vistaProductos: t => V.productos(t), verFichaTecnica, leerMatriz, guardarListasImp, mzFiltro, mzCampo, mzSel, mzSelTodo, mzAltaSel, mzAltaTodo, mzAltaForm, mzAltaTodos, mzAltaGuardar, mzAplicar, mzSinMatriz, verHistPrecios, subirFoto, fotoNuevaPrev, abrirProducto: i => formProducto(i), formProducto, verFicha, pdfCatalogo, compartirPdfLocal, firmaArch, guardarProducto,
     calcularPedido, pedTab, pedidoAOrden, pedidoATraspaso, riesgoATraspaso, riesgoAMerma,
